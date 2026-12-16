@@ -43,3 +43,11 @@ M2 (wk 3-4): Writing + trainer marking console; test series product + Razorpay e
 M3 (wk 5-6): Speaking (recording/upload/storage), OET specifics, analytics.
 M4 (wk 7-9): PTE item types (+ AI/auto-scoring where feasible), proctor events.
 M5 (wk 10): API + Flutter exam module, load test, security review.
+
+## 6. Status – M1 delivered (code complete, not yet run)
+Done: schema (`exam_*` tables), JSON test importer (draft -> publish), question types `mcq_single mcq_multi tfng ynng matching completion short_answer`,
+server-authoritative timer + autosave + resume, split-screen runner with navigator/flags, play-once private audio (signed stream), auto-scoring,
+IELTS raw->band tables (editable), results review, test series (Razorpay web checkout, idempotent entitlements), admin screens, unit tests (`tests/Unit/Exam`).
+Setup: `php artisan migrate && php artisan db:seed --class=ExamSeeder` then open `/exams` and `/admin/exams`.
+Next (M2): Writing tasks + trainer marking console; M3: Speaking recording; M4: PTE/OET specific types; richer in-browser builder UI.
+Known limits: audio "play once" is enforced in the browser only; one-way section locking and strict proctoring not yet in; no full-test (multi-skill) overall band yet.

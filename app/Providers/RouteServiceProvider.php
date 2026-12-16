@@ -61,6 +61,9 @@ class RouteServiceProvider extends ServiceProvider
                 ->namespace($this->namespace)
                 ->group(base_path('routes/player.php'));
 
+            Route::middleware(['web', 'webConfig'])
+                ->group(base_path('routes/exam.php'));
+
             Route::middleware(['web'])
                 ->group(base_path('routes/web.php'));
         });

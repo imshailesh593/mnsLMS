@@ -1,0 +1,39 @@
+<?php
+
+use App\Http\Controllers\Exam\AdminExamController;
+use App\Http\Controllers\Exam\StudentExamController;
+use Illuminate\Support\Facades\Route;
+
+// Public catalogue
+Route::get('exams', [StudentExamController::class, 'index'])->name('exam.index');
+Route::get('exams/test/{slug}', [StudentExamController::class, 'show'])->name('exam.show');
+
+// Signed audio (signature + owner check inside)
+Route::get('exams/attempts/{attempt}/audio/{part}', [StudentExamController::class, 'audio'])
+    ->middleware(['auth', 'throttle:120,1'])->whereNumber(['attempt', 'part'])->name('exam.audio');
+
+// Student exam runtime
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::post('exams/test/{slug}/start', [StudentExamController::class, 'start'])->middleware('throttle:20,1')->name('exam.start');
+    Route::get('exams/attempts/{attempt}', [StudentExamController::class, 'run'])->whereNumber('attempt')->name('exam.run');
+    Route::get('exams/attempts/{attempt}/data', [StudentExamController::class, 'data'])->whereNumber('attempt')->name('exam.data');
+    Route::post('exams/attempts/{attempt}/save', [StudentExamController::class, 'save'])->middleware('throttle:180,1')->whereNumber('attempt')->name('exam.save');
+    Route::post('exams/attempts/{attempt}/submit', [StudentExamController::class, 'submit'])->middleware('throttle:30,1')->whereNumber('attempt')->name('exam.submit');
+    Route::get('exams/attempts/{attempt}/result', [StudentExamController::class, 'result'])->whereNumber('attempt')->name('exam.result');
+    Route::post('exams/series/{id}/buy', [StudentExamController::class, 'buySeries'])->middleware('throttle:payments')->whereNumber('id')->name('exam.series.buy');
+});
+
+// Admin builder
+Route::prefix('admin/exams')->name('admin.exam.')->middleware(['auth', 'admin'])->group(function () {
+    Route::get('/', [AdminExamController::class, 'index'])->name('index');
+    Route::get('import', [AdminExamController::class, 'importForm'])->name('import.form');
+    Route::post('import', [AdminExamController::class, 'import'])->name('import');
+    Route::post('audio', [AdminExamController::class, 'uploadAudio'])->name('audio');
+    Route::post('tests/{test}/publish', [AdminExamController::class, 'togglePublish'])->name('publish');
+    Route::delete('tests/{test}', [AdminExamController::class, 'destroy'])->name('destroy');
+    Route::get('series/create', [AdminExamController::class, 'seriesCreate'])->name('series.create');
+    Route::post('series', [AdminExamController::class, 'seriesStore'])->name('series.store');
+    Route::post('series/{series}/toggle', [AdminExamController::class, 'seriesToggle'])->name('series.toggle');
+    Route::get('bands', [AdminExamController::class, 'bands'])->name('bands');
+    Route::put('bands/{table}', [AdminExamController::class, 'bandsUpdate'])->name('bands.update');
+});

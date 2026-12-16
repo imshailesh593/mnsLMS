@@ -1,0 +1,64 @@
+{
+  "exam": "ielts_academic",
+  "skill": "reading",
+  "title": "Sample: Urban Beekeeping (demo content)",
+  "description": "Short original demo test showing every supported question type. Replace with your own content.",
+  "duration_minutes": 20,
+  "is_free": true,
+  "sections": [
+    {
+      "title": "Passage 1",
+      "instructions": "<p>Read the passage and answer questions 1-9.</p>",
+      "parts": [
+        {
+          "title": "Urban Beekeeping",
+          "passage": "<p><strong>A.</strong> Over the last decade, beekeeping has moved from the countryside to the city. Rooftop hives now operate in more than forty major cities, run by hobbyists, restaurants and offices.</p><p><strong>B.</strong> City bees often produce more honey than rural ones. Gardens, parks and street trees flower at different times, giving bees food for most of the year, while farmland may offer a single crop for a few weeks.</p><p><strong>C.</strong> Critics warn that too many hives can compete with wild pollinators. Researchers recommend limiting hive density and planting more flowers rather than adding more bees.</p>",
+          "groups": [
+            {
+              "instruction": "<p>Do the following statements agree with the information in the passage? Choose TRUE, FALSE or NOT GIVEN.</p>",
+              "qtype": "tfng",
+              "questions": [
+                {"prompt": "Rooftop hives exist in more than forty cities.", "answer": "true", "explanation": "Paragraph A: 'more than forty major cities'."},
+                {"prompt": "Urban honey tastes sweeter than rural honey.", "answer": "not given"},
+                {"prompt": "Farmland offers food for bees all year round.", "answer": "false", "explanation": "Paragraph B: farmland may offer a single crop for a few weeks."}
+              ]
+            },
+            {
+              "instruction": "<p>Complete the sentences. Write NO MORE THAN TWO WORDS.</p>",
+              "qtype": "completion",
+              "config": {"word_limit": 2},
+              "questions": [
+                {"prompt": "Hives in cities are run by hobbyists, restaurants and ______.", "answer": ["offices", "office"]},
+                {"prompt": "Researchers suggest planting more ______ instead of adding bees.", "answer": ["flowers"]}
+              ]
+            },
+            {
+              "instruction": "<p>Choose the correct letter.</p>",
+              "qtype": "mcq_single",
+              "questions": [
+                {"prompt": "Why do city bees often make more honey?", "options": ["Cities are warmer", "Plants flower at different times", "There are fewer predators"], "answer": ["Plants flower at different times"]}
+              ]
+            },
+            {
+              "instruction": "<p>Which TWO concerns are raised about urban hives?</p>",
+              "qtype": "mcq_multi",
+              "questions": [
+                {"prompt": "Choose two.", "options": ["Competition with wild pollinators", "Noise", "Hive density", "Cost"], "answer": ["Competition with wild pollinators", "Hive density"], "marks": 2}
+              ]
+            },
+            {
+              "instruction": "<p>Match each paragraph to its main idea.</p>",
+              "qtype": "matching",
+              "config": {"options": ["Growth of rooftop hives", "Why city honey yields are high", "Limits on hive numbers"]},
+              "questions": [
+                {"prompt": "Paragraph A", "answer": ["Growth of rooftop hives"]},
+                {"prompt": "Paragraph B", "answer": ["Why city honey yields are high"]},
+                {"prompt": "Paragraph C", "answer": ["Limits on hive numbers"]}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
