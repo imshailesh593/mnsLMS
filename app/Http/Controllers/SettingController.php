@@ -587,38 +587,7 @@ class SettingController extends Controller
 
     public function about()
     {
-        $data['application_details'] = [
-            'purchase_code_status' => 'valid',
-            'support_expiry_date'  => 'Lifetime',
-            'customer_name'        => 'Sandipani',
-            'product_license'      => 'valid',
-            'license_type'         => 'Regular License',
-        ];
-
-        return view('admin.setting.about', $data);
-    }
-
-    function curl_request($code = '')
-    {
-        return true;
-    }
-
-    function save_valid_purchase_code($action_type, Request $request)
-    {
-        if ($action_type == 'update') {
-            $data['description'] = $request->purchase_code;
-
-            $status = $this->curl_request($data['description']);
-            if ($status) {
-                Setting::where('type', 'purchase_code')->update($data);
-                session()->flash('success', get_phrase('Purchase code has been updated'));
-                echo 1;
-            } else {
-                echo 0;
-            }
-        } else {
-            return view('admin.setting.save_purchase_code');
-        }
+        return view('admin.setting.about');
     }
 
     function api_configurations()

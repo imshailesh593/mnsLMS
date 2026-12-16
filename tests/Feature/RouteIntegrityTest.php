@@ -41,4 +41,16 @@ class RouteIntegrityTest extends TestCase
         }
         $this->assertSame([], $unknown, 'Unregistered middleware: ' . json_encode($unknown));
     }
+
+    public function test_there_is_no_licence_or_purchase_code_machinery(): void
+    {
+        $hits = [];
+        foreach (Route::getRoutes() as $route) {
+            if (preg_match('/purchase_code|license|licence|activation|envato/i', $route->uri() . ' ' . ($route->getName() ?? ''))) {
+                $hits[] = $route->uri();
+            }
+        }
+        $this->assertSame([], $hits, 'Licence / purchase-code routes found: ' . implode(', ', $hits));
+        $this->assertFileDoesNotExist(app_path('Http/Middleware/ActivationCheckMiddleware.php'));
+    }
 }

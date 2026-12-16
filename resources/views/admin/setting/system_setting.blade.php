@@ -84,11 +84,6 @@
                             </div>
 
                             <div class="fpb-7 mb-3">
-                                <label for="purchase_code">{{ get_phrase('Dex Code') }}<span class="form-label ol-form-label">*</span></label>
-                                <input type="text" name = "purchase_code" id = "purchase_code" class="form-control ol-form-control" value="{{ get_settings('purchase_code') }}" required>
-                            </div>
-                            
-                            <div class="fpb-7 mb-3">
                                 <label class="form-label ol-form-label" for="language">{{ get_phrase('System language') }}</label>
                                 <select class="form-control ol-form-control ol-select2" data-toggle="select2" name="language" id="language">
                                     @foreach(App\Models\Language::get() as $language)
