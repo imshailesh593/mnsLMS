@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Select Dropdown</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+        .dropdown-container {
+            position: relative;
+            width: 300px;
+        }
+        .dropdown {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            width: 100%;
+            background: white;
+            border: 1px solid #ccc;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            border-radius: 5px;
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .dropdown-content label {
+            display: block;
+            padding: 8px;
+            cursor: pointer;
+        }
+        .dropdown-content label:hover {
+            background: #f1f1f1;
+        }
+        .selected-items {
+            font-size: 14px;
+            color: #555;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            max-width: 250px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dropdown-container">
+    <div class="dropdown" id="multiSelectDropdown">
+        <span class="selected-items">Select Options</span>
+        ▼
+    </div>
+    <div class="dropdown-content" id="dropdownOptions">
+        <label><input type="checkbox" value="Apple"> Apple</label>
+        <label><input type="checkbox" value="Banana"> Banana</label>
+        <label><input type="checkbox" value="Cherry"> Cherry</label>
+        <label><input type="checkbox" value="Grapes"> Grapes</label>
+        <label><input type="checkbox" value="Mango"> Mango</label>
+    </div>
+</div>
+
+<script>
+$(document).ready(function(){
+    // Toggle dropdown visibility
+    $("#multiSelectDropdown").click(function(){
+        $("#dropdownOptions").toggle();
+    });
+
+    // Handle checkbox selection
+    $("#dropdownOptions input[type='checkbox']").change(function(){
+        let selected = [];
+        $("#dropdownOptions input[type='checkbox']:checked").each(function(){
+            selected.push($(this).val());
+        });
+
+        if(selected.length > 0) {
+            $(".selected-items").text(selected.join(", "));
+        } else {
+            $(".selected-items").text("Select Options");
+        }
+    });
+
+    // Close dropdown if clicked outside
+    $(document).click(function(e){
+        if (!$(e.target).closest(".dropdown-container").length) {
+            $("#dropdownOptions").hide();
+        }
+    });
+});
+</script>
+
+</body>
+</html>

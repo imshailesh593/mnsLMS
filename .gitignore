@@ -1,0 +1,72 @@
+# Laravel core
+/vendor
+/node_modules
+# /public/build
+/public/hot
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Storage (keep structure, ignore content)
+/storage/*.key
+/storage/logs/*
+/storage/framework/cache/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+
+# Cache
+/bootstrap/cache/*.php
+.phpunit.result.cache
+
+# Uploads (dynamic user content — keep placeholders, ignore real uploads)
+/public/uploads/*
+!/public/uploads/system/
+!/public/uploads/system/placeholder.png
+!/public/uploads/*/placeholder/
+!/public/uploads/*/placeholder/*
+!/public/uploads/*/optimized/placeholder/
+!/public/uploads/*/optimized/placeholder/*
+/upload/*
+
+# Logs
+*.log
+npm-debug.log
+yarn-error.log
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+/.idea
+/.vscode
+/.fleet
+
+# Homestead
+Homestead.json
+Homestead.yaml
+
+# Auth
+auth.json
+/public/uploads/*
+*.zip
+*.mp4
+*.mov
+# --- Secrets & data (never commit) ---
+.env
+.env.*
+!.env.example
+*.sql
+!database/schema/*.sql
+!public/assets/install.sql
+key.properties
+*.jks
+*.keystore
+google-services.json
+GoogleService-Info.plist
+/storage/*.key
+/u118448904_sandipani.sql
+mobile/**/build/
+mobile/**/.dart_tool/
+mobile/**/.idea/
+node_modules/
