@@ -138,7 +138,7 @@ class MobileApiController extends ApiController
 
     public function handoff(Request $request)
     {
-        $data = $request->validate(['type' => 'required|in:course,lesson,quiz,file,exams', 'id' => ['exclude_if:type,exams', 'required', 'integer', 'min:1']]);
+        $data = $request->validate(['type' => 'required|in:course,lesson,quiz,file,exams,exam_result', 'id' => ['exclude_if:type,exams', 'required', 'integer', 'min:1']]);
         $user = $this->resolveApiUser($request);
         if (!$user) {
             return response()->json(['status' => false, 'message' => 'Unauthorized'], 401);

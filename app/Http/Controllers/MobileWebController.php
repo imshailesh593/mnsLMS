@@ -43,6 +43,8 @@ class MobileWebController extends Controller
                 return redirect()->route('mobile.file', $entry['id']);
             case 'exams':
                 return redirect()->route('exam.index');
+            case 'exam_result':
+                return redirect()->route('exam.result', $entry['id']);   // ownership re-checked by the route
         }
         abort(404);
     }

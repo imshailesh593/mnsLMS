@@ -175,6 +175,9 @@ class SecurityRegressionTest extends TestCase
         $res->assertRedirect(route('exam.index'));
         $this->assertAuthenticatedAs($u);
         $this->assertSame(410, $this->statusOf(fn() => $this->get($url)));                          // single use
+
+        $rurl = $this->postJson('/api/handoff', ['type' => 'exam_result', 'id' => 7], $h)->assertOk()->json('url');
+        $this->get($rurl)->assertRedirect(route('exam.result', 7));
     }
 
     public function test_media_url_signature_and_entitlement(): void

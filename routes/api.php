@@ -71,6 +71,9 @@ Route::group([], function () {
     // One-time handoff to the website (checkout, lesson/quiz webviews, protected files)
     Route::post('/media_link', [MobileApiController::class, 'media_link'])->middleware('throttle:60,1');
     Route::post('/handoff', [MobileApiController::class, 'handoff'])->middleware('throttle:20,1');
+    // Mock test results (read-only; tests themselves run in the web view)
+    Route::get('/exam_results', [\App\Http\Controllers\ExamApiController::class, 'results'])->middleware('throttle:60,1');
+    Route::get('/exam_results/{attempt}', [\App\Http\Controllers\ExamApiController::class, 'result'])->middleware('throttle:60,1')->whereNumber('attempt');
     Route::post('/add_questions_reply/{question_id}', [MobileApiController::class, 'add_questions_reply']);
     Route::get('/my_bundle_course_details/{bundle_id}/{course_id}', fn() => response()->json([]));
 

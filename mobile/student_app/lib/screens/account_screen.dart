@@ -15,6 +15,7 @@ import '../providers/database_helper.dart';
 import 'downloaded_course_list.dart';
 import 'edit_password_screen.dart';
 import 'edit_profile_screen.dart';
+import 'exam_results_screen.dart';
 import 'package:http/http.dart' as http;
 
 class AccountScreen extends StatefulWidget {
@@ -275,6 +276,29 @@ class _AccountScreenState extends State<AccountScreen> {
                         //   ),
                         // ),
 
+                        SizedBox(
+                          height: 65,
+                          child: Padding(
+                            padding: const EdgeInsets.only(left: 10, right: 10),
+                            child: Card(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              elevation: 0.1,
+                              child: GestureDetector(
+                                child: const AccountListTile(
+                                  titleText: 'Mock Test Results',
+                                  icon: Icons.quiz_outlined,
+                                  actionType: 'exam_results',
+                                ),
+                                onTap: () {
+                                  Navigator.of(context)
+                                      .pushNamed(ExamResultsScreen.routeName);
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
                         SizedBox(
                           height: 65,
                           child: Padding(

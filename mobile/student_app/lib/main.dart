@@ -1,4 +1,5 @@
 import 'package:academy_app/providers/bundles.dart';
+import 'package:academy_app/screens/exam_results_screen.dart';
 import 'package:academy_app/providers/course_forum.dart';
 import 'package:academy_app/screens/account_remove_screen.dart';
 import 'package:academy_app/screens/auth_screen_private.dart';
@@ -112,6 +113,7 @@ class MyApp extends StatelessWidget {
             MyBundleCoursesListScreen.routeName: (ctx) =>
                 const MyBundleCoursesListScreen(),
             DeviceVerificationScreen.routeName: (context) => const DeviceVerificationScreen(),
+            ExamResultsScreen.routeName: (ctx) => const ExamResultsScreen(),
           },
         ),
       ),

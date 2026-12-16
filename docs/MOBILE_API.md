@@ -40,3 +40,18 @@ Microphone (Speaking section):
 
 No licence or purchase-code verification exists anywhere in the app or the API (`/api/addon_status` and the admin
 "about" page are static local stubs with no outbound calls).
+
+## Mock test results (native screens)
+
+Bearer-token, read-only, owner-only (404 for other people's attempts, 409 while an attempt is still in progress so no
+answer keys leak early):
+
+- `GET /api/exam_results` — submitted attempts (newest first, max 100): id, title, exam, skill, mode, submitted_at,
+  raw_score, max_score, band, marking (`none|pending|complete`).
+- `GET /api/exam_results/{attempt}` — adds `sections`, `skill_bands`, `types`, `tasks` (writing/speaking: status,
+  band, per-criterion scores, feedback, remark_status, can_remark — scores/feedback only once a trainer has marked) and
+  `review` (your answer vs correct answer + explanation for auto-marked questions).
+- `POST /api/handoff {type: "exam_result", id}` — one-time web link to the result page (used for "Request re-mark",
+  which stays a web action: one re-mark per task).
+
+App: Account → "Mock Test Results" (`lib/screens/exam_results_screen.dart`, models in `lib/providers/exam_results.dart`).
