@@ -19,10 +19,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('exams/attempts/{attempt}', [StudentExamController::class, 'run'])->whereNumber('attempt')->name('exam.run');
     Route::get('exams/attempts/{attempt}/data', [StudentExamController::class, 'data'])->whereNumber('attempt')->name('exam.data');
     Route::post('exams/attempts/{attempt}/save', [StudentExamController::class, 'save'])->middleware('throttle:180,1')->whereNumber('attempt')->name('exam.save');
+    Route::post('exams/attempts/{attempt}/speaking/{question}/chunk', [StudentExamController::class, 'uploadSpeakingChunk'])->middleware('throttle:180,1')->whereNumber(['attempt', 'question'])->name('exam.speaking.chunk');
     Route::post('exams/attempts/{attempt}/submit', [StudentExamController::class, 'submit'])->middleware('throttle:30,1')->whereNumber('attempt')->name('exam.submit');
     Route::get('exams/attempts/{attempt}/result', [StudentExamController::class, 'result'])->whereNumber('attempt')->name('exam.result');
+    Route::post('exams/attempts/{attempt}/evaluations/{evaluation}/remark', [StudentExamController::class, 'requestRemark'])->middleware('throttle:20,1')->whereNumber(['attempt', 'evaluation'])->name('exam.remark');
     Route::post('exams/series/{id}/buy', [StudentExamController::class, 'buySeries'])->middleware('throttle:payments')->whereNumber('id')->name('exam.series.buy');
 });
+
+// Speaking recording playback (student owner or admin/instructor marker)
+Route::get('exams/attempts/{attempt}/speaking/{question}/audio', [StudentExamController::class, 'speakingAudio'])
+    ->middleware(['auth', 'throttle:120,1'])->whereNumber(['attempt', 'question'])->name('exam.speaking.audio');
 
 // Admin builder
 Route::prefix('admin/exams')->name('admin.exam.')->middleware(['auth', 'admin'])->group(function () {
@@ -45,5 +51,6 @@ Route::prefix('marking')->name('marking.')->middleware(['auth', 'verified', 'thr
     Route::post('{evaluation}/claim', [MarkingController::class, 'claim'])->whereNumber('evaluation')->name('claim');
     Route::post('{evaluation}/release', [MarkingController::class, 'release'])->whereNumber('evaluation')->name('release');
     Route::get('{evaluation}', [MarkingController::class, 'show'])->whereNumber('evaluation')->name('show');
+    Route::post('{evaluation}/ai-prescore', [MarkingController::class, 'aiPreScore'])->whereNumber('evaluation')->name('ai_prescore');
     Route::post('{evaluation}', [MarkingController::class, 'submit'])->whereNumber('evaluation')->name('submit');
 });

@@ -9,7 +9,9 @@ use App\Models\Exam\ExamEvaluation;
 use App\Models\Exam\ExamGroup;
 use App\Models\Exam\ExamPart;
 use App\Models\Exam\ExamQuestion;
+use App\Models\Exam\SpeakingRecording;
 use App\Models\User;
+use App\Services\Exam\AiPreScorer;
 use App\Services\Exam\AttemptService;
 use App\Services\Exam\Rubrics;
 use Illuminate\Http\Request;
@@ -79,9 +81,12 @@ class MarkingController extends Controller
         $part     = ExamPart::findOrFail($group->part_id);
         $answer   = ExamAnswer::where('attempt_id', $attempt->id)->where('question_id', $question->id)->first();
         $text     = $answer && is_string($answer->answer) ? $answer->answer : '';
+        $recording = SpeakingRecording::where('attempt_id', $attempt->id)->where('question_id', $question->id)->where('status', 'ready')->first();
         return view('exam.marking.mark', [
             'e' => $evaluation, 'attempt' => $attempt, 'question' => $question, 'group' => $group, 'part' => $part,
             'text' => $text, 'student' => User::find($attempt->user_id), 'criteria' => Rubrics::criteria($evaluation->rubric),
+            'recording' => $recording,
+            'recordingUrl' => $recording ? route('exam.speaking.audio', [$attempt->id, $question->id]) : null,
             'locked' => $evaluation->status === 'marked',
         ]);
     }
@@ -98,11 +103,15 @@ class MarkingController extends Controller
             return back()->withInput()->with('error', $e->getMessage());
         }
 
-        $evaluation->update([
+        $updateData = [
             'status' => 'marked', 'marker_id' => $evaluation->marker_id ?: auth()->id(),
             'scores' => collect(Rubrics::criteria($evaluation->rubric))->map(fn($c, $k) => (float) $request->input("scores.$k"))->all(),
             'band' => $band, 'feedback' => $request->input('feedback'), 'marked_at' => now(),
-        ]);
+        ];
+        if ($evaluation->remark_status === 'requested') {
+            $updateData['remark_status'] = 'completed';
+        }
+        $evaluation->update($updateData);
         $svc->refreshWritingResult($evaluation->attempt_id);
 
         $attempt = ExamAttempt::find($evaluation->attempt_id);
@@ -116,5 +125,27 @@ class MarkingController extends Controller
             }
         }
         return redirect()->route('marking.queue')->with('success', 'Marked. Thank you.');
+    }
+
+    /** Optional Claude API pre-score ("indicative" only; trainer must still review and sign off). */
+    public function aiPreScore(ExamEvaluation $evaluation, AiPreScorer $ai)
+    {
+        $this->authorizeMarker();
+        abort_unless(auth()->user()->role === 'admin' || $evaluation->marker_id === auth()->id(), 403);
+
+        $question = ExamQuestion::findOrFail($evaluation->question_id);
+        $answer   = ExamAnswer::where('attempt_id', $evaluation->attempt_id)->where('question_id', $question->id)->first();
+        $text     = $answer && is_string($answer->answer) ? $answer->answer : '';
+        if (trim($text) === '') {
+            return back()->with('error', 'AI pre-score requires a text response.');
+        }
+
+        try {
+            $ai->preScore($evaluation, (string) $question->prompt, $text);
+            return back()->with('success', 'Indicative AI pre-score generated. Review and sign off below.');
+        } catch (\Throwable $e) {
+            Log::warning('AI pre-score failed', ['evaluation' => $evaluation->id, 'error' => $e->getMessage()]);
+            return back()->with('error', $e->getMessage());
+        }
     }
 }

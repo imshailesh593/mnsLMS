@@ -8,7 +8,11 @@ namespace App\Services\Exam;
  */
 class Scorer
 {
-    public const AUTO_TYPES = ['mcq_single', 'mcq_multi', 'tfng', 'ynng', 'matching', 'completion', 'short_answer'];
+    public const AUTO_TYPES = [
+        'mcq_single', 'mcq_multi', 'tfng', 'ynng', 'matching', 'completion', 'short_answer',
+        'pte_reorder', 'pte_highlight_incorrect', 'pte_fill_blanks_drag', 'pte_write_from_dictation',
+        'pte_select_missing', 'pte_highlight_summary',
+    ];
 
     public static function isAuto(string $type): bool
     {
@@ -46,12 +50,15 @@ class Scorer
             case 'tfng':
             case 'ynng':
             case 'matching':
+            case 'pte_select_missing':
+            case 'pte_highlight_summary':
                 $c = self::norm($correct);
                 $g = self::norm($given);
                 $ok = $g !== '' && $c === $g;
                 return [$ok ? $marks : 0.0, $ok];
 
             case 'mcq_multi':
+            case 'pte_highlight_incorrect':
                 $c = self::normList($correct);
                 $g = self::normList($given);
                 if (count($c) === 0) {
@@ -61,6 +68,58 @@ class Scorer
                 $wrong = count(array_diff($g, $c));
                 $score = min($marks, max(0, $right - $wrong) * ($marks / count($c)));
                 return [round($score, 2), $right === count($c) && $wrong === 0];
+
+            case 'pte_reorder':
+                $c = array_values(array_map([self::class, 'norm'], (array) $correct));
+                $g = array_values(array_map([self::class, 'norm'], (array) $given));
+                $pairs = max(0, count($c) - 1);
+                if ($pairs === 0 || count($g) < 2) {
+                    return [0.0, false];
+                }
+                $correctPairs = [];
+                for ($i = 0; $i < count($c) - 1; $i++) {
+                    $correctPairs[$c[$i] . '->' . $c[$i + 1]] = true;
+                }
+                $matched = 0;
+                for ($i = 0; $i < count($g) - 1; $i++) {
+                    if (isset($correctPairs[$g[$i] . '->' . $g[$i + 1]])) {
+                        $matched++;
+                    }
+                }
+                $score = round(($matched / $pairs) * $marks, 2);
+                return [$score, $matched === $pairs && count($g) === count($c)];
+
+            case 'pte_fill_blanks_drag':
+                $c = array_values(array_map([self::class, 'norm'], (array) $correct));
+                $g = array_values(array_map([self::class, 'norm'], (array) $given));
+                if (count($c) === 0) {
+                    return [0.0, false];
+                }
+                $matched = 0;
+                foreach ($c as $idx => $expected) {
+                    if (isset($g[$idx]) && $g[$idx] === $expected && $expected !== '') {
+                        $matched++;
+                    }
+                }
+                $score = round(($matched / count($c)) * $marks, 2);
+                return [$score, $matched === count($c)];
+
+            case 'pte_write_from_dictation':
+                $cWords = array_values(array_filter(preg_split('/\s+/u', self::norm($correct))));
+                $gWords = array_values(array_filter(preg_split('/\s+/u', self::norm($given))));
+                if (count($cWords) === 0 || count($gWords) === 0) {
+                    return [0.0, false];
+                }
+                $gBag = array_count_values($gWords);
+                $matched = 0;
+                foreach ($cWords as $w) {
+                    if (($gBag[$w] ?? 0) > 0) {
+                        $matched++;
+                        $gBag[$w]--;
+                    }
+                }
+                $score = round(($matched / count($cWords)) * $marks, 2);
+                return [$score, $matched === count($cWords) && count($gWords) === count($cWords)];
 
             case 'completion':
             case 'short_answer':

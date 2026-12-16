@@ -1,0 +1,71 @@
+{
+  "exam": "ielts_academic",
+  "skill": "speaking",
+  "title": "Sample: IELTS Speaking Full Mock (demo content)",
+  "description": "Three-part IELTS Speaking demo with Part 1 interview, Part 2 cue card (1 min prep + 2 min talk), and Part 3 discussion.",
+  "duration_minutes": 15,
+  "is_free": true,
+  "sections": [
+    {
+      "title": "Part 1: Introduction & Interview",
+      "instructions": "Listen/read the examiner questions and record your spoken answer.",
+      "parts": [
+        {
+          "title": "Part 1",
+          "passage": "<p><strong>Topic: Hometown &amp; Daily Routine</strong></p><p>Answer each question naturally in 20–40 seconds.</p>",
+          "groups": [
+            {
+              "qtype": "speaking_prompt",
+              "instruction": "Record a clear response for each Part 1 question.",
+              "config": { "rubric": "ielts_speaking", "prep_seconds": 0, "talk_seconds": 45, "weight": 1 },
+              "questions": [
+                { "prompt": "<p>Where is your hometown, and what do you like most about living there?</p>" },
+                { "prompt": "<p>How has your daily routine changed over the past few years?</p>" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Part 2: Individual Long Turn (Cue Card)",
+      "instructions": "You have 1 minute to prepare notes and up to 2 minutes to speak.",
+      "parts": [
+        {
+          "title": "Cue Card",
+          "passage": "<p><strong>Describe a skill you learned that helped you in your studies or work.</strong></p><ul><li>What the skill was</li><li>How and when you learned it</li><li>Who helped you learn it</li><li>And explain why this skill has been useful to you.</li></ul>",
+          "groups": [
+            {
+              "qtype": "speaking_prompt",
+              "instruction": "Use the 1-minute preparation timer, then record your 2-minute response.",
+              "config": { "rubric": "ielts_speaking", "prep_seconds": 60, "talk_seconds": 120, "weight": 2 },
+              "questions": [
+                { "prompt": "<p>Speak for 1–2 minutes about the skill described on the cue card.</p>" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Part 3: Two-way Discussion",
+      "instructions": "Discuss the broader ideas related to the Part 2 topic.",
+      "parts": [
+        {
+          "title": "Part 3",
+          "passage": "<p><strong>Follow-up Discussion: Learning &amp; Technology</strong></p>",
+          "groups": [
+            {
+              "qtype": "speaking_prompt",
+              "instruction": "Give developed, well-reasoned answers (45–60 seconds each).",
+              "config": { "rubric": "ielts_speaking", "prep_seconds": 0, "talk_seconds": 60, "weight": 1 },
+              "questions": [
+                { "prompt": "<p>Why do some people prefer learning practical skills from a mentor rather than online courses?</p>" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

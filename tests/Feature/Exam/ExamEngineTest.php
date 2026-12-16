@@ -25,6 +25,8 @@ class ExamEngineTest extends TestCase
         foreach ([
             'database/migrations/2014_10_12_000000_create_users_table.php',
             'database/migrations/2026_12_17_000001_create_test_engine_tables.php',
+            'database/migrations/2026_12_19_000001_create_exam_speaking_recordings_table.php',
+            'database/migrations/2026_12_21_000001_add_skill_to_exam_sections.php',
         ] as $path) {
             Artisan::call('migrate', ['--path' => $path, '--force' => true]);
         }
@@ -67,8 +69,8 @@ class ExamEngineTest extends TestCase
     public function test_import_creates_numbered_questions_and_draft_bands_exist(): void
     {
         $this->assertSame(10, ExamQuestion::where('marks', '>', 0)->count());   // 10 reading questions, 11 marks (multi-select is worth 2)
-        $this->assertSame(2, ExamQuestion::where('marks', 0)->count());          // 2 writing tasks (human-marked)
-        $this->assertSame(4, DB::table('exam_band_tables')->count());
+        $this->assertSame(6, ExamQuestion::where('marks', 0)->count());          // 2 writing + 4 speaking tasks (human-marked)
+        $this->assertSame(6, DB::table('exam_band_tables')->count());
     }
 
     public function test_full_attempt_is_graded_and_banded(): void

@@ -84,12 +84,40 @@ audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:60px;right:16px;backg
     if (g.qtype === 'tfng' || g.qtype === 'ynng') {
       const opts = g.qtype === 'tfng' ? [['true', 'TRUE'], ['false', 'FALSE'], ['not given', 'NOT GIVEN']] : [['yes', 'YES'], ['no', 'NO'], ['not given', 'NOT GIVEN']];
       opts.forEach(([v, l]) => { const i = el('input', { type: 'radio', name, value: v }); if (cur === v) i.checked = true; i.onchange = () => setAnswer(q.id, v); wrap.appendChild(el('label', {}, [i, document.createTextNode(' ' + l)])); });
-    } else if (g.qtype === 'mcq_single') {
+    } else if (g.qtype === 'mcq_single' || g.qtype === 'pte_select_missing' || g.qtype === 'pte_highlight_summary') {
       (q.options || []).forEach(o => { const i = el('input', { type: 'radio', name, value: o }); if (cur === o) i.checked = true; i.onchange = () => setAnswer(q.id, o); wrap.appendChild(el('label', {}, [i, document.createTextNode(' ' + o)])); });
-    } else if (g.qtype === 'mcq_multi') {
+    } else if (g.qtype === 'mcq_multi' || g.qtype === 'pte_highlight_incorrect') {
       const set = new Set(Array.isArray(cur) ? cur : []);
       (q.options || []).forEach(o => { const i = el('input', { type: 'checkbox', value: o }); if (set.has(o)) i.checked = true;
         i.onchange = () => { i.checked ? set.add(o) : set.delete(o); setAnswer(q.id, Array.from(set)); }; wrap.appendChild(el('label', {}, [i, document.createTextNode(' ' + o)])); });
+    } else if (g.qtype === 'pte_reorder') {
+      const list = Array.isArray(cur) && cur.length ? [...cur] : [...(q.options || [])];
+      const box = el('div', { style: 'display:flex;flex-direction:column;gap:6px;margin-top:6px' });
+      const draw = () => {
+        box.innerHTML = '';
+        list.forEach((item, idx) => {
+          const row = el('div', { style: 'display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc' });
+          const up = el('button', { type: 'button', text: '↑', style: 'padding:2px 8px;cursor:pointer' });
+          const dn = el('button', { type: 'button', text: '↓', style: 'padding:2px 8px;cursor:pointer' });
+          up.disabled = idx === 0; dn.disabled = idx === list.length - 1;
+          up.onclick = () => { [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]]; setAnswer(q.id, [...list]); draw(); };
+          dn.onclick = () => { [list[idx + 1], list[idx]] = [list[idx], list[idx + 1]]; setAnswer(q.id, [...list]); draw(); };
+          row.appendChild(up); row.appendChild(dn); row.appendChild(el('span', { text: item }));
+          box.appendChild(row);
+        });
+      };
+      draw(); wrap.appendChild(box);
+    } else if (g.qtype === 'pte_fill_blanks_drag') {
+      const opts = g.options || q.options || [];
+      const blanks = Math.max(1, Number(g.word_limit || 1));
+      const vals = Array.isArray(cur) ? [...cur] : Array(blanks).fill('');
+      for (let bi = 0; bi < blanks; bi++) {
+        const s = el('select', { style: 'margin-right:8px;margin-top:4px;padding:4px 8px' });
+        s.appendChild(el('option', { value: '', text: 'Blank ' + (bi + 1) + ' — choose —' }));
+        opts.forEach(o => { const op = el('option', { value: o, text: o }); if (vals[bi] === o) op.selected = true; s.appendChild(op); });
+        s.onchange = () => { vals[bi] = s.value; setAnswer(q.id, [...vals]); };
+        wrap.appendChild(s);
+      }
     } else if (g.qtype === 'matching') {
       const s = el('select', {}); s.appendChild(el('option', { value: '', text: '— choose —' }));
       (g.options || q.options || []).forEach(o => { const op = el('option', { value: o, text: o }); if (cur === o) op.selected = true; s.appendChild(op); });
@@ -102,6 +130,113 @@ audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:60px;right:16px;backg
         cnt.textContent = 'Words: ' + w + (g.min_words ? ' (minimum ' + g.min_words + ')' : ''); cnt.style.color = (g.min_words && w < g.min_words) ? '#b45309' : '#047857'; };
       ta.oninput = () => { setAnswer(q.id, ta.value); upd(); }; upd();
       wrap.appendChild(ta); wrap.appendChild(cnt);
+    } else if (g.qtype === 'speaking_prompt') {
+      const box = el('div', { style: 'background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin-top:8px' });
+      const statusEl = el('div', { style: 'font-size:13px;margin-bottom:8px;color:#475569', text: q.recording_url ? 'Recording saved on server.' : 'Check microphone permission, then record your response.' });
+      const timerEl = el('div', { style: 'font:600 15px ui-monospace,monospace;margin-bottom:8px;color:#111827' });
+      const controls = el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' });
+      const micBtn = el('button', { type: 'button', style: 'padding:6px 12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer', text: 'Check Mic' });
+      const prepSec = Number(g.prep_seconds || 0);
+      const talkSec = Number(g.talk_seconds || 60);
+      const prepBtn = prepSec > 0 ? el('button', { type: 'button', style: 'padding:6px 12px;border:1px solid #754ffe;color:#754ffe;background:#fff;border-radius:6px;cursor:pointer', text: 'Start ' + prepSec + 's Prep' }) : null;
+      const recBtn = el('button', { type: 'button', class: 'primary', text: q.recording_url ? 'Re-record' : 'Start Recording' });
+      const stopBtn = el('button', { type: 'button', style: 'padding:8px 14px;border:0;border-radius:8px;background:#b91c1c;color:#fff;cursor:pointer;display:none', text: 'Stop Recording' });
+      const audioEl = el('audio', { controls: 'true', style: 'margin-top:10px;' + (q.recording_url ? '' : 'display:none') });
+      if (q.recording_url) audioEl.src = q.recording_url;
+
+      let mediaStream = null, recorder = null, recTimer = null, prepTimer = null, elapsed = 0, chunkIdx = 0, uploadChain = Promise.resolve();
+      const fmtSec = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+      const uploadChunk = (blob, idx, isFinal, dur) => {
+        uploadChain = uploadChain.then(async () => {
+          const fd = new FormData();
+          fd.append('chunk', blob, 'chunk.webm');
+          fd.append('chunk_index', String(idx));
+          fd.append('is_final', isFinal ? '1' : '0');
+          fd.append('duration_seconds', String(dur));
+          fd.append('mime_type', blob.type || 'audio/webm');
+          const r = await fetch(q.chunk_url, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' }, body: fd });
+          const j = await r.json().catch(() => ({}));
+          if (r.status === 409 && j.result_url) { location.href = j.result_url; return; }
+          if (isFinal && j.ok) {
+            setAnswer(q.id, { recording: true, duration: dur });
+            if (j.recording_url) { audioEl.src = j.recording_url + '?t=' + Date.now(); audioEl.style.display = 'block'; }
+            statusEl.textContent = 'Recording uploaded (' + dur + 's).'; statusEl.style.color = '#047857';
+          }
+        }).catch(() => { statusEl.textContent = 'Upload error — please retry.'; statusEl.style.color = '#b91c1c'; });
+      };
+
+      const ensureMic = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          statusEl.textContent = 'Microphone recording is not supported in this browser.'; statusEl.style.color = '#b91c1c'; return null;
+        }
+        try {
+          if (!mediaStream) mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          statusEl.textContent = 'Microphone ready.'; statusEl.style.color = '#047857';
+          return mediaStream;
+        } catch (err) {
+          statusEl.textContent = 'Microphone permission denied: ' + (err.message || 'allow mic access'); statusEl.style.color = '#b91c1c'; return null;
+        }
+      };
+
+      const startRecording = async () => {
+        clearInterval(prepTimer);
+        const stream = await ensureMic();
+        if (!stream) return;
+        const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+        const localBlobs = [];
+        chunkIdx = 0; elapsed = 0;
+        recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) {
+            localBlobs.push(e.data);
+            if (recorder.state === 'recording') { uploadChunk(e.data, chunkIdx++, false, elapsed); }
+          }
+        };
+        recorder.onstop = () => {
+          clearInterval(recTimer);
+          const mimeType = (localBlobs[0] && localBlobs[0].type) || mime || 'audio/webm';
+          uploadChunk(new Blob([], { type: mimeType }), chunkIdx++, true, elapsed);
+          audioEl.src = URL.createObjectURL(new Blob(localBlobs, { type: mimeType }));
+          audioEl.style.display = 'block';
+          recBtn.style.display = 'inline-block'; recBtn.textContent = 'Re-record'; stopBtn.style.display = 'none';
+          if (prepBtn) prepBtn.disabled = false;
+        };
+        recorder.start(3000);
+        recBtn.style.display = 'none'; stopBtn.style.display = 'inline-block';
+        if (prepBtn) prepBtn.disabled = true;
+        statusEl.textContent = 'Recording in progress…'; statusEl.style.color = '#b91c1c';
+        timerEl.textContent = 'Talk time: ' + fmtSec(elapsed) + ' / ' + fmtSec(talkSec);
+        recTimer = setInterval(() => {
+          elapsed++;
+          timerEl.textContent = 'Talk time: ' + fmtSec(elapsed) + ' / ' + fmtSec(talkSec);
+          if (elapsed >= talkSec && recorder && recorder.state === 'recording') recorder.stop();
+        }, 1000);
+      };
+
+      micBtn.onclick = ensureMic;
+      recBtn.onclick = startRecording;
+      stopBtn.onclick = () => { if (recorder && recorder.state === 'recording') recorder.stop(); };
+      if (prepBtn) {
+        prepBtn.onclick = () => {
+          let pLeft = prepSec;
+          prepBtn.disabled = true;
+          timerEl.textContent = 'Preparation: ' + fmtSec(pLeft);
+          prepTimer = setInterval(() => {
+            pLeft--;
+            timerEl.textContent = 'Preparation: ' + fmtSec(Math.max(0, pLeft));
+            if (pLeft <= 0) { clearInterval(prepTimer); startRecording(); }
+          }, 1000);
+        };
+      }
+
+      controls.appendChild(micBtn);
+      if (prepBtn) controls.appendChild(prepBtn);
+      controls.appendChild(recBtn);
+      controls.appendChild(stopBtn);
+      box.appendChild(statusEl); box.appendChild(timerEl); box.appendChild(controls); box.appendChild(audioEl);
+      wrap.appendChild(box);
     } else { // completion / short_answer
       const i = el('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: '200', value: cur || '' });
       i.oninput = () => setAnswer(q.id, i.value); wrap.appendChild(i);

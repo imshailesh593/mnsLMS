@@ -27,6 +27,9 @@ class WritingMarkingTest extends TestCase
             'database/migrations/2014_10_12_000000_create_users_table.php',
             'database/migrations/2026_12_17_000001_create_test_engine_tables.php',
             'database/migrations/2026_12_18_000001_create_exam_evaluations_table.php',
+            'database/migrations/2026_12_19_000001_create_exam_speaking_recordings_table.php',
+            'database/migrations/2026_12_20_000001_add_remark_and_ai_prescore_to_exam_evaluations.php',
+            'database/migrations/2026_12_21_000001_add_skill_to_exam_sections.php',
         ] as $p) {
             Artisan::call('migrate', ['--path' => $p, '--force' => true]);
         }

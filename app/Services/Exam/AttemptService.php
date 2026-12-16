@@ -9,6 +9,7 @@ use App\Models\Exam\ExamAttempt;
 use App\Models\Exam\ExamQuestion;
 use App\Models\Exam\ExamTest;
 use App\Models\Exam\SeriesEntitlement;
+use App\Models\Exam\SpeakingRecording;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -133,7 +134,7 @@ class AttemptService
                 ->join('exam_parts as p', 'p.id', '=', 'g.part_id')
                 ->join('exam_sections as s', 's.id', '=', 'p.section_id')
                 ->where('s.test_id', $a->test_id)
-                ->select('q.id', 'q.answer', 'q.marks', 'g.qtype', 'g.config', 's.id as section_id', 's.title as section_title')
+                ->select('q.id', 'q.answer', 'q.marks', 'g.qtype', 'g.config', 's.id as section_id', 's.title as section_title', 's.skill as section_skill')
                 ->get();
             $answers = ExamAnswer::where('attempt_id', $a->id)->get()->keyBy('question_id');
 
@@ -145,13 +146,18 @@ class AttemptService
                 $res     = Scorer::score($r->qtype, json_decode($r->answer, true), $given, $marks, $config['word_limit'] ?? null);
 
                 $max += $marks;
-                $bySection[$r->section_id] ??= ['title' => $r->section_title, 'raw' => 0.0, 'max' => 0.0];
+                $bySection[$r->section_id] ??= ['title' => $r->section_title, 'skill' => $r->section_skill ?? null, 'raw' => 0.0, 'max' => 0.0];
                 $bySection[$r->section_id]['max'] += $marks;
                 $byType[$r->qtype] ??= ['correct' => 0, 'total' => 0];
                 $byType[$r->qtype]['total']++;
 
-                if ($res === null && $r->qtype === 'essay') {
-                    $pendingEssays[] = ['qid' => $r->id, 'config' => $config, 'text' => is_array($given) ? '' : (string) $given];
+                if ($res === null && ($r->qtype === 'essay' || $r->qtype === 'speaking_prompt')) {
+                    $pendingEssays[] = [
+                        'qid'    => $r->id,
+                        'qtype'  => $r->qtype,
+                        'config' => $config,
+                        'text'   => is_array($given) ? '' : (string) $given,
+                    ];
                     continue;
                 }
                 if ($res !== null) {
@@ -164,18 +170,47 @@ class AttemptService
             }
 
             $band = null;
+            $skillBands = [];
             if ($test && in_array($test->skill, ['listening', 'reading'], true)) {
                 $table = BandTable::where('exam_code', $test->examType->code)->where('skill', $test->skill)->first();
                 $band  = $table ? BandConverter::convert($table->rows, $raw) : null;
+            } elseif ($test && $test->skill === 'full') {
+                foreach ($bySection as $sec) {
+                    $secSkill = $sec['skill'] ?: $this->inferSkillFromTitle($sec['title']);
+                    if (in_array($secSkill, ['listening', 'reading'], true)) {
+                        $table = BandTable::where('exam_code', $test->examType->code)->where('skill', $secSkill)->first();
+                        if ($table) {
+                            $skillBands[$secSkill] = BandConverter::convert($table->rows, $sec['raw']);
+                        }
+                    }
+                }
+                if (!$pendingEssays && $skillBands && str_starts_with($test->examType->code, 'ielts_')) {
+                    $band = BandConverter::ieltsOverall(array_values($skillBands));
+                }
             }
 
             $a->forceFill([
                 'status' => 'submitted', 'submitted_at' => now(),
                 'raw_score' => round($raw, 2), 'max_score' => round($max, 2), 'band' => $band,
-                'result' => ['sections' => array_values($bySection), 'types' => $byType, 'marking' => $pendingEssays ? 'pending' : 'none'],
+                'result' => ['sections' => array_values($bySection), 'types' => $byType, 'skill_bands' => $skillBands, 'marking' => $pendingEssays ? 'pending' : 'none'],
             ])->save();
 
             foreach ($pendingEssays as $e) {
+                if (($e['qtype'] ?? 'essay') === 'speaking_prompt') {
+                    $hasRec = SpeakingRecording::where('attempt_id', $a->id)
+                        ->where('question_id', $e['qid'])
+                        ->where('status', 'ready')
+                        ->exists();
+                    ExamEvaluation::updateOrCreate(['attempt_id' => $a->id, 'question_id' => $e['qid']], [
+                        'rubric'     => $e['config']['rubric'] ?? 'ielts_speaking',
+                        'word_count' => 0,
+                        'status'     => $hasRec ? 'pending' : 'marked',
+                        'band'       => $hasRec ? null : 0,
+                        'marked_at'  => $hasRec ? null : now(),
+                        'feedback'   => $hasRec ? null : 'No recording was submitted for this task.',
+                    ]);
+                    continue;
+                }
                 $words = Rubrics::wordCount($e['text']);
                 $blank = $words === 0;
                 ExamEvaluation::updateOrCreate(['attempt_id' => $a->id, 'question_id' => $e['qid']], [
@@ -216,15 +251,55 @@ class AttemptService
         $update = ['result' => $result];
 
         if ($done) {
-            $isIelts = $evals->every(fn($e) => $e->rubric === 'ielts_writing');
-            if ($isIelts) {
-                $overall = Rubrics::weightedOverall($evals->map(fn($e) => [$e->band === null ? null : (float) $e->band, $weights[$e->question_id] ?? 1])->all());
-                $update['band'] = $overall;
-            } else {
-                $result['writing_scaled'] = round($evals->avg(fn($e) => (float) $e->band));
+            $test = ExamTest::with('examType')->find($a->test_id);
+            if ($test && $test->skill === 'full') {
+                $skillBands = $result['skill_bands'] ?? [];
+                $evalSections = DB::table('exam_questions as q')
+                    ->join('exam_groups as g', 'g.id', '=', 'q.group_id')
+                    ->join('exam_parts as p', 'p.id', '=', 'g.part_id')
+                    ->join('exam_sections as s', 's.id', '=', 'p.section_id')
+                    ->whereIn('q.id', $evals->pluck('question_id'))
+                    ->select('q.id', 's.skill', 's.title')
+                    ->get()->keyBy('id');
+
+                $grouped = [];
+                foreach ($evals as $ev) {
+                    $sec = $evalSections->get($ev->question_id);
+                    $sk = ($sec && $sec->skill) ? $sec->skill : $this->inferSkillFromTitle($sec->title ?? '');
+                    $grouped[$sk][] = [$ev->band === null ? null : (float) $ev->band, $weights[$ev->question_id] ?? 1];
+                }
+                foreach ($grouped as $sk => $items) {
+                    if ($sk !== '') {
+                        $skillBands[$sk] = Rubrics::weightedOverall($items);
+                    }
+                }
+                $result['skill_bands'] = $skillBands;
                 $update['result'] = $result;
+                if ($skillBands && str_starts_with($test->examType->code ?? '', 'ielts_')) {
+                    $update['band'] = BandConverter::ieltsOverall(array_values($skillBands));
+                }
+            } else {
+                $isIelts = $evals->every(fn($e) => str_starts_with($e->rubric, 'ielts_'));
+                if ($isIelts) {
+                    $overall = Rubrics::weightedOverall($evals->map(fn($e) => [$e->band === null ? null : (float) $e->band, $weights[$e->question_id] ?? 1])->all());
+                    $update['band'] = $overall;
+                } else {
+                    $result['writing_scaled'] = round($evals->avg(fn($e) => (float) $e->band));
+                    $update['result'] = $result;
+                }
             }
         }
         $a->forceFill($update)->save();
+    }
+
+    private function inferSkillFromTitle(string $title): string
+    {
+        $t = mb_strtolower($title);
+        foreach (['listening', 'reading', 'writing', 'speaking'] as $sk) {
+            if (str_contains($t, $sk)) {
+                return $sk;
+            }
+        }
+        return '';
     }
 }

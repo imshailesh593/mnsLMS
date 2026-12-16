@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../constants.dart';
+import '../models/common_functions.dart';
 
 class MyBundleCoursesListScreen extends StatefulWidget {
   static const routeName = '/my-bundle-course-list';

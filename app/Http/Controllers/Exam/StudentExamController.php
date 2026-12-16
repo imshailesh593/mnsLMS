@@ -3,17 +3,21 @@
 namespace App\Http\Controllers\Exam;
 
 use App\Http\Controllers\Controller;
+use App\Models\Exam\ExamAnswer;
 use App\Models\Exam\ExamAttempt;
+use App\Models\Exam\ExamEvaluation;
 use App\Models\Exam\ExamPart;
 use App\Models\Exam\ExamSeries;
 use App\Models\Exam\ExamTest;
 use App\Models\Exam\ExamType;
 use App\Models\Exam\SeriesEntitlement;
+use App\Models\Exam\SpeakingRecording;
 use App\Services\Exam\AttemptService;
 use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 
 class StudentExamController extends Controller
@@ -85,11 +89,12 @@ class StudentExamController extends Controller
 
         $test = ExamTest::with(['sections.parts.groups.questions'])->findOrFail($attempt->test_id);
         $saved = DB::table('exam_answers')->where('attempt_id', $attempt->id)->get()->keyBy('question_id');
+        $recordings = SpeakingRecording::where('attempt_id', $attempt->id)->where('status', 'ready')->get()->keyBy('question_id');
 
-        $sections = $test->sections->map(function ($s) use ($attempt) {
+        $sections = $test->sections->map(function ($s) use ($attempt, $recordings) {
             return [
                 'id' => $s->id, 'title' => $s->title, 'instructions' => HtmlSanitizer::clean($s->instructions),
-                'parts' => $s->parts->map(function (ExamPart $p) use ($attempt) {
+                'parts' => $s->parts->map(function (ExamPart $p) use ($attempt, $recordings) {
                     return [
                         'id' => $p->id, 'title' => $p->title,
                         'passage' => HtmlSanitizer::clean($p->passage),
@@ -101,9 +106,13 @@ class StudentExamController extends Controller
                             'options' => $g->config['options'] ?? null,
                             'word_limit' => $g->config['word_limit'] ?? null,
                             'min_words' => $g->config['min_words'] ?? null,
+                            'prep_seconds' => $g->config['prep_seconds'] ?? 0,
+                            'talk_seconds' => $g->config['talk_seconds'] ?? 60,
                             'questions' => $g->questions->map(fn($q) => [   // explicit whitelist: no `answer`
                                 'id' => $q->id, 'number' => $q->number,
                                 'prompt' => HtmlSanitizer::clean($q->prompt), 'options' => $q->options, 'marks' => $q->marks,
+                                'recording_url' => $recordings->has($q->id) ? route('exam.speaking.audio', [$attempt->id, $q->id]) : null,
+                                'chunk_url' => $g->qtype === 'speaking_prompt' ? route('exam.speaking.chunk', [$attempt->id, $q->id]) : null,
                             ])->values(),
                         ])->values(),
                     ];
@@ -132,6 +141,151 @@ class StudentExamController extends Controller
             return response()->json(['closed' => true, 'result_url' => route('exam.result', $attempt->id)], 409);
         }
         return response()->json(['ok' => true, 'remaining' => $this->svc->remainingSeconds($attempt)]);
+    }
+
+    /** Chunked MediaRecorder upload to private storage for speaking prompts. */
+    public function uploadSpeakingChunk(Request $request, ExamAttempt $attempt, int $question)
+    {
+        $this->mine($attempt);
+        if ($attempt->status !== 'in_progress') {
+            return response()->json(['closed' => true, 'result_url' => route('exam.result', $attempt->id)], 409);
+        }
+        if ($attempt->deadline_at && now()->greaterThan($attempt->deadline_at->copy()->addSeconds(AttemptService::GRACE_SECONDS))) {
+            $this->svc->finalize($attempt);
+            return response()->json(['closed' => true, 'result_url' => route('exam.result', $attempt->id)], 409);
+        }
+
+        $belongs = DB::table('exam_questions as q')
+            ->join('exam_groups as g', 'g.id', '=', 'q.group_id')
+            ->join('exam_parts as p', 'p.id', '=', 'g.part_id')
+            ->join('exam_sections as s', 's.id', '=', 'p.section_id')
+            ->where('s.test_id', $attempt->test_id)
+            ->where('q.id', $question)
+            ->where('g.qtype', 'speaking_prompt')
+            ->exists();
+        abort_unless($belongs, 404);
+
+        $request->validate([
+            'chunk'            => 'required|file|max:10240',
+            'chunk_index'      => 'required|integer|min:0|max:1000',
+            'is_final'         => 'nullable|boolean',
+            'duration_seconds' => 'nullable|integer|min:0|max:600',
+            'mime_type'        => 'nullable|string|max:100',
+        ]);
+
+        $mime = strtolower((string) $request->input('mime_type', 'audio/webm'));
+        $ext  = str_contains($mime, 'ogg') ? 'ogg' : (str_contains($mime, 'mp4') ? 'mp4' : 'webm');
+        $allowedMime = match ($ext) {
+            'ogg'  => 'audio/ogg',
+            'mp4'  => 'audio/mp4',
+            default => 'audio/webm',
+        };
+
+        $dir       = "exam/speaking/{$attempt->id}";
+        $partPath  = "{$dir}/{$question}.part";
+        $finalPath = "{$dir}/{$question}.{$ext}";
+        $disk      = Storage::disk('local');
+        $disk->makeDirectory($dir);
+
+        $chunkIndex = (int) $request->input('chunk_index', 0);
+        $bytes      = file_get_contents($request->file('chunk')->getRealPath());
+        $fullPart   = $disk->path($partPath);
+
+        $existing = SpeakingRecording::where('attempt_id', $attempt->id)->where('question_id', $question)->first();
+        if ($chunkIndex === 0) {
+            file_put_contents($fullPart, $bytes, LOCK_EX);
+        } else {
+            // chunks must arrive in order, and a final chunk needs a started recording
+            if (!is_file($fullPart) || !$existing || $existing->status !== 'uploading' || (int) $existing->chunks_received !== $chunkIndex) {
+                return response()->json(['error' => 'Out-of-order chunk; restart the recording.'], 409);
+            }
+            // Cap total recording size at 50 MB
+            if (is_file($fullPart) && filesize($fullPart) + strlen($bytes) > 52428800) {
+                return response()->json(['error' => 'Recording exceeds 50 MB limit.'], 422);
+            }
+            file_put_contents($fullPart, $bytes, FILE_APPEND | LOCK_EX);
+        }
+
+        $isFinal  = (bool) $request->boolean('is_final');
+        $duration = max(0, (int) $request->input('duration_seconds', 0));
+        $size     = is_file($fullPart) ? (int) filesize($fullPart) : strlen($bytes);
+
+        $rec = SpeakingRecording::updateOrCreate(
+            ['attempt_id' => $attempt->id, 'question_id' => $question],
+            [
+                'user_id'          => $attempt->user_id,
+                'storage_path'     => $isFinal ? $finalPath : $partPath,
+                'mime_type'        => $allowedMime,
+                'duration_seconds' => $duration,
+                'size_bytes'       => $size,
+                'chunks_received'  => $chunkIndex + 1,
+                'status'           => $isFinal ? 'ready' : 'uploading',
+            ]
+        );
+
+        if ($isFinal) {
+            $fullFinal = $disk->path($finalPath);
+            @rename($fullPart, $fullFinal);
+            ExamAnswer::updateOrCreate(
+                ['attempt_id' => $attempt->id, 'question_id' => $question],
+                ['answer' => ['recording_id' => $rec->id, 'duration' => $duration]]
+            );
+        }
+
+        return response()->json([
+            'ok'            => true,
+            'status'        => $rec->status,
+            'recording_url' => $isFinal ? route('exam.speaking.audio', [$attempt->id, $question]) : null,
+        ]);
+    }
+
+    /** Private playback of speaking recording for candidate owner or admin/instructor marker. */
+    public function speakingAudio(ExamAttempt $attempt, int $question)
+    {
+        $user = auth()->user();
+        $isOwner  = $user && (int) $attempt->user_id === (int) $user->id;
+        $isMarker = $user && ($user->role === 'admin' || ($user->role === 'instructor' && ExamEvaluation::where('attempt_id', $attempt->id)
+            ->where('question_id', $question)->where('marker_id', $user->id)->exists()));
+        abort_unless($isOwner || $isMarker, 403);
+
+        $rec = SpeakingRecording::where('attempt_id', $attempt->id)
+            ->where('question_id', $question)
+            ->where('status', 'ready')
+            ->firstOrFail();
+
+        $path = Storage::disk('local')->path($rec->storage_path);
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, [
+            'Content-Type'  => $rec->mime_type,
+            'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /** Student requests a re-mark on a marked Writing/Speaking evaluation. */
+    public function requestRemark(Request $request, ExamAttempt $attempt, ExamEvaluation $evaluation, AttemptService $svc)
+    {
+        $this->mine($attempt);
+        abort_unless((int) $evaluation->attempt_id === (int) $attempt->id, 404);
+        if ($evaluation->status !== 'marked' || $evaluation->remark_status !== null) {   // one re-mark per task
+            return back()->with('error', 'Re-mark is not available for this task.');
+        }
+
+        $data = $request->validate([
+            'reason' => 'required|string|min:10|max:1000',
+        ]);
+
+        $evaluation->update([
+            'status'              => 'pending',
+            'marker_id'           => null,
+            'claimed_at'          => null,
+            'remark_status'       => 'requested',
+            'remark_reason'       => $data['reason'],
+            'remark_requested_at' => now(),
+        ]);
+        $svc->refreshWritingResult($attempt->id);
+
+        return redirect()->route('exam.result', $attempt->id)->with('success', 'Re-mark requested. A trainer will review your response.');
     }
 
     public function submit(Request $request, ExamAttempt $attempt)

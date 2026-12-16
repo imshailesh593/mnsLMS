@@ -18,6 +18,16 @@ class Rubrics
             ],
             'step' => 0.5,
         ],
+        'ielts_speaking' => [
+            'label' => 'IELTS Speaking',
+            'criteria' => [
+                'fluency_coherence' => ['Fluency and Coherence', 9],
+                'lexical_resource'  => ['Lexical Resource', 9],
+                'grammatical_range' => ['Grammatical Range and Accuracy', 9],
+                'pronunciation'     => ['Pronunciation', 9],
+            ],
+            'step' => 0.5,
+        ],
         'oet_writing' => [
             'label' => 'OET Writing (indicative scaled score)',
             'criteria' => [
@@ -27,6 +37,37 @@ class Rubrics
                 'genre'        => ['Genre & Style', 7],
                 'organisation' => ['Organisation & Layout', 7],
                 'language'     => ['Language', 7],
+            ],
+            'step' => 1,
+        ],
+        'oet_speaking' => [
+            'label' => 'OET Speaking (indicative scaled score)',
+            'criteria' => [
+                'intelligibility' => ['Intelligibility', 6],
+                'fluency'         => ['Fluency', 6],
+                'appropriateness' => ['Appropriateness of Language', 6],
+                'grammar_expr'    => ['Resources of Grammar & Expression', 6],
+                'clinical_comm'   => ['Clinical Communication', 6],
+            ],
+            'step' => 1,
+        ],
+        'pte_writing' => [
+            'label' => 'PTE Writing (indicative 10-90)',
+            'criteria' => [
+                'content'    => ['Content', 3],
+                'form'       => ['Form', 2],
+                'grammar'    => ['Grammar', 2],
+                'vocabulary' => ['Vocabulary', 2],
+                'spelling'   => ['Spelling', 2],
+            ],
+            'step' => 1,
+        ],
+        'pte_speaking' => [
+            'label' => 'PTE Speaking (indicative 10-90)',
+            'criteria' => [
+                'content'       => ['Content', 5],
+                'pronunciation' => ['Pronunciation', 5],
+                'oral_fluency'  => ['Oral Fluency', 5],
             ],
             'step' => 1,
         ],
@@ -69,8 +110,11 @@ class Rubrics
             }
             $total += $v; $max += $top;
         }
-        if ($rubric === 'ielts_writing') {
+        if (str_starts_with($rubric, 'ielts_')) {
             return self::roundHalf($total / count($def['criteria']));
+        }
+        if (str_starts_with($rubric, 'pte_')) {
+            return (float) max(10, min(90, round(10 + ($total / $max) * 80)));
         }
         return (float) (round(($total / $max) * 500 / 10) * 10);
     }

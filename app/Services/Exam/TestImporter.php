@@ -16,8 +16,12 @@ use App\Services\Exam\Rubrics;
 /** Imports a test definition (JSON) as a DRAFT. See docs/examples/ielts_reading_sample.json. */
 class TestImporter
 {
-    public const QTYPES = ['mcq_single', 'mcq_multi', 'tfng', 'ynng', 'matching', 'completion', 'short_answer', 'essay'];
-    private const SKILLS = ['listening', 'reading', 'writing', 'full'];
+    public const QTYPES = [
+        'mcq_single', 'mcq_multi', 'tfng', 'ynng', 'matching', 'completion', 'short_answer', 'essay', 'speaking_prompt',
+        'pte_reorder', 'pte_highlight_incorrect', 'pte_fill_blanks_drag', 'pte_write_from_dictation',
+        'pte_select_missing', 'pte_highlight_summary',
+    ];
+    private const SKILLS = ['listening', 'reading', 'writing', 'speaking', 'full'];
 
     public function import(array $d, ?int $userId = null): ExamTest
     {
@@ -54,6 +58,7 @@ class TestImporter
             foreach ($d['sections'] as $si => $s) {
                 $section = ExamSection::create([
                     'test_id' => $test->id, 'title' => $s['title'] ?? 'Section ' . ($si + 1),
+                    'skill' => $s['skill'] ?? null,
                     'position' => $si, 'instructions' => $s['instructions'] ?? null,
                 ]);
                 foreach (($s['parts'] ?? []) as $pi => $p) {
@@ -66,12 +71,16 @@ class TestImporter
                         if (!in_array($qtype, self::QTYPES, true)) {
                             throw new InvalidArgumentException("Unsupported qtype '{$qtype}' (section " . ($si + 1) . ')');
                         }
-                        if ($qtype === 'essay') {
-                            $rubric = $g['config']['rubric'] ?? 'ielts_writing';
+                        if ($qtype === 'essay' || $qtype === 'speaking_prompt') {
+                            $defaultRubric = $qtype === 'speaking_prompt' ? 'ielts_speaking' : 'ielts_writing';
+                            $rubric = $g['config']['rubric'] ?? $defaultRubric;
                             if (!Rubrics::exists($rubric)) {
                                 throw new InvalidArgumentException("Unknown rubric '{$rubric}'");
                             }
-                            $g['config'] = array_merge(['rubric' => $rubric, 'min_words' => 150, 'weight' => 1], $g['config'] ?? []);
+                            $defaults = $qtype === 'speaking_prompt'
+                                ? ['rubric' => $rubric, 'prep_seconds' => 0, 'talk_seconds' => 60, 'weight' => 1]
+                                : ['rubric' => $rubric, 'min_words' => 150, 'weight' => 1];
+                            $g['config'] = array_merge($defaults, $g['config'] ?? []);
                         }
                         $group = ExamGroup::create([
                             'part_id' => $part->id, 'position' => $gi, 'instruction' => $g['instruction'] ?? null,
@@ -81,19 +90,19 @@ class TestImporter
                             throw new InvalidArgumentException('Every group needs questions');
                         }
                         foreach ($g['questions'] as $q) {
-                            if ($qtype === 'essay') {
+                            if ($qtype === 'essay' || $qtype === 'speaking_prompt') {
                                 $q['answer'] = [];            // human-marked: no answer key
                             } elseif (!array_key_exists('answer', $q) || $q['answer'] === '' || $q['answer'] === [] || $q['answer'] === null) {
                                 throw new InvalidArgumentException('Question ' . ($number + 1) . ' has no answer key');
                             }
                             $options = $q['options'] ?? ($g['config']['options'] ?? null);
-                            if (in_array($qtype, ['mcq_single', 'mcq_multi', 'matching'], true) && (!is_array($options) || count($options) < 2)) {
+                            if (in_array($qtype, ['mcq_single', 'mcq_multi', 'matching', 'pte_reorder', 'pte_highlight_incorrect', 'pte_fill_blanks_drag', 'pte_select_missing', 'pte_highlight_summary'], true) && (!is_array($options) || count($options) < 2)) {
                                 throw new InvalidArgumentException('Question ' . ($number + 1) . ' needs at least 2 options');
                             }
                             ExamQuestion::create([
                                 'group_id' => $group->id, 'number' => ++$number, 'prompt' => $q['prompt'] ?? null,
                                 'options' => $q['options'] ?? null, 'answer' => (array) $q['answer'],
-                                'marks' => $qtype === 'essay' ? 0 : (float) ($q['marks'] ?? 1), 'explanation' => $q['explanation'] ?? null,
+                                'marks' => ($qtype === 'essay' || $qtype === 'speaking_prompt') ? 0 : (float) ($q['marks'] ?? 1), 'explanation' => $q['explanation'] ?? null,
                             ]);
                         }
                     }
