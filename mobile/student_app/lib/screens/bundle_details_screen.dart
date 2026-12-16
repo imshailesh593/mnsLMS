@@ -190,9 +190,7 @@ class _BundleDetailsScreenState extends State<BundleDetailsScreen> {
                             if (authToken != null) {
                               if (bundles[0].subscriptionStatus == 'invalid' ||
                                   bundles[0].subscriptionStatus == 'expired') {
-                                final url =
-                                    '$BASE_URL/api/web_redirect_to_buy_bundle/$authToken/$bundleId/academybycreativeitem';
-                                _launchURL(url);
+                                CommonFunctions.showSuccessToast('Bundles are not available yet.');
                               } else {
                                 CommonFunctions.showSuccessToast(
                                     'Already purchased. Check My Course.');

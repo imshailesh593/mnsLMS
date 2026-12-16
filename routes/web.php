@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\frontend\HomeController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\RazorpayWebhookController;
+use App\Http\Controllers\MobileWebController;
+use App\Http\Controllers\student\QuizController as StudentQuizController;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
@@ -24,6 +26,17 @@ use App\Http\Controllers\student\PurchaseController;
 Route::post('/webhook/razorpay', [RazorpayWebhookController::class, 'handle'])
     ->middleware('web')
     ->name('webhook.razorpay');
+
+// Mobile app -> website handoff (one-time nonce, 90s, session login)
+Route::get('/m/h/{nonce}', [MobileWebController::class, 'handoff'])->middleware('throttle:30,1')->where('nonce', '[A-Za-z0-9]{64}')->name('mobile.handoff');
+Route::middleware(['auth'])->prefix('m')->group(function () {
+    Route::get('lesson/{id}', [MobileWebController::class, 'lesson'])->whereNumber('id')->name('mobile.lesson');
+    Route::get('quiz/{id}', [MobileWebController::class, 'quiz'])->whereNumber('id')->name('mobile.quiz');
+    Route::get('file/{id}', [MobileWebController::class, 'file'])->whereNumber('id')->name('mobile.file');
+    Route::post('quiz/{id}/submit', [StudentQuizController::class, 'quiz_submit'])->whereNumber('id')->name('mobile.quiz.submit');
+});
+
+Route::get('/m/media/{lesson}/{user}', [MobileWebController::class, 'media'])->middleware(['signed', 'throttle:120,1'])->whereNumber(['lesson', 'user'])->name('mobile.media');
 
 //Cache clear route
 Route::get('/clear-cache', function () {

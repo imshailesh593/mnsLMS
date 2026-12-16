@@ -582,7 +582,7 @@ function section_wise_lessons($section_id = "", $user_id = "")
         $response[$key]['section_id'] = $lesson->section_id;
         $response[$key]['video_type'] = ($lesson->video_type == "" ? "" : $lesson->video_type);
         if ($lesson->lesson_type == 'system-video') {
-            $response[$key]['video_url'] = ($lesson->lesson_src == "" ? "" : url('/public/assets/upload/lesson_file/videos') . '/' . $lesson->lesson_src);
+            $response[$key]['video_url'] = ($lesson->lesson_src == "" || !$user_id) ? "" : \Illuminate\Support\Facades\URL::temporarySignedRoute('mobile.media', now()->addHours(6), ['lesson' => $lesson->id, 'user' => (int) $user_id]);
         } else {
             $response[$key]['video_url'] = ($lesson->lesson_src == "" ? "" : $lesson->lesson_src);
         }

@@ -1,0 +1,27 @@
+# Mobile API contract (student app)
+
+Auth: `POST /api/login` {email, password, device_id} -> Sanctum token (hashed in DB, 30-day expiry, one token per device).
+Send it as `Authorization: Bearer <token>` (legacy `auth_token` body/query param still accepted - migrate the app off query-string tokens).
+
+| Endpoint | Purpose |
+|---|---|
+| POST /api/signup | Creates account; if `student_email_verification` setting is on, emails a 6-digit code (30 min) and returns `email_verification: enable` |
+| POST /api/verify_email_address {email, verification_code} | Verifies email (5 tries) |
+| POST /api/resend_verification_code {email} | Always generic response, 60 s cooldown |
+| POST /api/login | New device (not first, not trusted) -> token has only the `device-pending` ability, `device_verification: needed-verification`, code emailed |
+| POST /api/new_login_confirmation/submit {new_device_verification_code, auth_token} | Promotes the token to full access; max 3 trusted devices (oldest revoked) |
+| POST /api/new_login_confirmation/resend | 60 s cooldown |
+| POST /api/handoff {type: course\|lesson\|quiz\|file, id} | Returns a one-time (90 s) URL `/m/h/{nonce}` that logs the user into the website session and redirects: course -> cart/web checkout (Razorpay), lesson/quiz -> mobile web pages, file -> protected download |
+| POST /api/media_link {lesson_id} | Signed 30-min URL to stream/download a system-hosted video; entitlement re-checked on every request |
+| GET /api/sections?course_id= | Now requires enrollment (or free/own course); system video URLs are signed 6 h links |
+| POST /api/add_questions_reply/{id} | Forum reply (enrolled users only) |
+| POST /api/account_disable {account_password} | Disables account and revokes all tokens |
+| Forum endpoints | All require auth + enrollment |
+
+Purchases: web checkout only. App calls `/api/handoff` (type=course), opens the URL in the system browser; the user completes Razorpay on the website; enrollment is created by the verified redirect/webhook, and the app refreshes `my_courses` on resume.
+Bundles: backend has no bundle feature (empty lists); purchase buttons show "not available". Test Series will replace this.
+
+## Known limitations / follow-ups
+- Legacy `auth_token` query-string usage across the app should move to the Authorization header (tokens end up in server logs otherwise).
+- System-hosted lesson videos/attachments are still reachable by direct public URL; moving them to private storage + signed URLs also requires switching the web player to the same signed route.
+- Flutter/PHP were not available in the build environment: none of the above has been compiled or run yet. Run `php artisan migrate` (adds `mobile_devices`), `flutter pub get && flutter analyze`, then smoke-test each flow.

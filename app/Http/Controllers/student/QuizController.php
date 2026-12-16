@@ -20,8 +20,8 @@ class QuizController extends Controller
 
         $retake = (int) $lesson->retake;
         $submit = QuizSubmission::where('quiz_id', $quiz_id)->where('user_id', auth()->id())->count();
-        // allowed attempts = 1 + retake
-        if ($submit >= $retake + 1) {
+        // attempts allowed = retake (min 1), matching the quiz UI
+        if ($submit >= max(1, $retake)) {
             Session::flash('warning', get_phrase('Attempt has been over.'));
             return redirect()->back();
         }
@@ -59,6 +59,9 @@ class QuizController extends Controller
             } elseif ($question->type == 'fill_blanks') {
                 $c = array_values((array) $correct);
                 $s = array_values((array) $submitted);
+                if (count($s) === 1 && count($c) > 1) {
+                    $s = array_map('trim', explode(',', (string) $s[0]));
+                }
                 $isCorrect = count($c) === count($s);
                 if ($isCorrect) {
                     foreach ($c as $i => $ans) {

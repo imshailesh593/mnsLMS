@@ -28,72 +28,129 @@ use Illuminate\Support\Facades\Log;
 class ApiController extends Controller
 {
 
-    protected function resolveApiUser(Request $request, ?string $tokenOverride = null): ?User
+    /**
+     * Resolve the API user from a Sanctum token (Authorization: Bearer, or auth_token param for legacy app builds).
+     * Tokens are stored hashed; plaintext lookups were removed. Device-pending tokens only work when $allowPending.
+     */
+    protected function resolveApiUser(Request $request, ?string $tokenOverride = null, bool $allowPending = false): ?User
     {
-        $sanctumUser = auth('sanctum')->user();
-        if ($sanctumUser instanceof User) {
-            return $sanctumUser;
-        }
-
-        $token = $tokenOverride ?: $request->input('auth_token') ?: $request->bearerToken();
-        if (!$token) {
+        $token = $tokenOverride ?: $request->bearerToken() ?: $request->input('auth_token');
+        if (!is_string($token) || $token === '') {
             return null;
         }
 
-        if (class_exists(\Laravel\Sanctum\PersonalAccessToken::class)) {
-            $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
-            if ($accessToken && $accessToken->tokenable instanceof User) {
-                return $accessToken->tokenable;
-            }
+        $accessToken = \Laravel\Sanctum\PersonalAccessToken::findToken($token);
+        if (!$accessToken || !($accessToken->tokenable instanceof User)) {
+            return null;
+        }
+        if ($accessToken->expires_at && $accessToken->expires_at->isPast()) {
+            return null;
+        }
+        if (!$allowPending && !$accessToken->can('*')) {
+            return null;
         }
 
-        return User::where('authToken', $token)->where('status', 1)->first();
+        $user = $accessToken->tokenable;
+        if ((int) $user->status !== 1) {
+            return null;
+        }
+        return $user;
     }
 
     //student login function
     public function login(Request $request)
     {
         $fields = $request->validate([
-            'email' => 'required|string',
-            'password' => 'required|string',
+            'email' => 'required|string|max:255',
+            'password' => 'required|string|max:255',
+            'device_id' => 'nullable|string|max:128',
         ]);
 
-        // Check email
         $user = User::where('email', $fields['email'])->where('status', 1)->first();
 
-        // Check password
-        if (!$user || !Hash::check($fields['password'], $user->password)) {
+        // Same response for unknown user and wrong password (no account enumeration)
+        if (!$user || !Hash::check($fields['password'], $user->password) || $user->role !== 'student') {
             return response()->json([
-                'message' => $user ? 'Invalid credentials!' : 'User not found!',
+                'message' => 'Invalid credentials!',
                 'validity' => 0,
-                'device_verification' => 'needed',
+                'device_verification' => 'Invalid credentials',
             ], 401);
-        } elseif ($user->role == 'student') {
-            $token = $user->createToken('mobile-app')->plainTextToken;
-            $user->authToken = $token;
-            $user->save();
+        }
 
-            $user->photo = get_photo('user_image', $user->photo);
-            $nameParts = explode(' ', trim((string) $user->name), 2);
-
+        if (get_settings('student_email_verification') == 1 && !$user->email_verified_at) {
             return response()->json([
-                'message' => 'Login successful',
-                'user' => $user,
-                'token' => $token,
-                'user_id' => (string) $user->id,
-                'first_name' => $nameParts[0] ?? $user->name,
-                'last_name' => $nameParts[1] ?? '',
-                'email' => $user->email,
-                'role' => $user->role,
-                'validity' => 1,
-                'device_verification' => 'verified',
-            ], 200);
-        } else {
-            return response()->json([
-                'message' => 'User not found!',
+                'message' => 'Please verify your email address first.',
                 'validity' => 0,
-                'device_verification' => 'needed',
-            ], 400);
+                'device_verification' => 'Please verify your email address first',
+            ], 403);
+        }
+
+        // --- device trust ---
+        $deviceId   = preg_replace('/[^A-Za-z0-9\-_]/', '', (string) ($fields['device_id'] ?? ''));
+        $deviceHash = hash('sha256', $deviceId !== '' ? $deviceId : ('ua:' . $request->userAgent()));
+        $now        = now();
+        $trusted    = DB::table('mobile_devices')->where('user_id', $user->id)->where('device_hash', $deviceHash)->whereNotNull('verified_at')->first();
+        $hasTrusted = DB::table('mobile_devices')->where('user_id', $user->id)->whereNotNull('verified_at')->exists();
+
+        $needsVerification = false;
+        if ($trusted) {
+            DB::table('mobile_devices')->where('id', $trusted->id)->update(['last_seen_at' => $now, 'ip' => $request->ip(), 'updated_at' => $now]);
+        } elseif (!$hasTrusted) {
+            // first ever device is trusted automatically
+            DB::table('mobile_devices')->updateOrInsert(
+                ['user_id' => $user->id, 'device_hash' => $deviceHash],
+                ['verified_at' => $now, 'last_seen_at' => $now, 'ip' => $request->ip(), 'created_at' => $now, 'updated_at' => $now]
+            );
+        } else {
+            $needsVerification = true;
+            DB::table('mobile_devices')->updateOrInsert(
+                ['user_id' => $user->id, 'device_hash' => $deviceHash],
+                ['verified_at' => null, 'ip' => $request->ip(), 'created_at' => $now, 'updated_at' => $now]
+            );
+        }
+
+        $expires = now()->addDays(30);
+        $token   = $user->createToken('mobile:' . $deviceHash, $needsVerification ? ['device-pending'] : ['*'], $expires)->plainTextToken;
+
+        if ($needsVerification) {
+            $this->sendDeviceCode($user, $deviceHash);
+        }
+
+        $nameParts = explode(' ', trim((string) $user->name), 2);
+
+        return response()->json([
+            'message' => $needsVerification ? 'New device detected. Enter the code we emailed you.' : 'Login successful',
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'photo' => get_photo('user_image', $user->photo),
+                'role' => $user->role,
+            ],
+            'token' => $token,
+            'user_id' => (string) $user->id,
+            'first_name' => $nameParts[0] ?? $user->name,
+            'last_name' => $nameParts[1] ?? '',
+            'email' => $user->email,
+            'role' => $user->role,
+            'validity' => 1,
+            'device_verification' => $needsVerification ? 'needed-verification' : 'verified',
+        ], 200);
+    }
+
+    protected function sendDeviceCode(User $user, string $deviceHash): void
+    {
+        $code = (string) random_int(100000, 999999);
+        \Cache::put('devcode:' . $user->id . ':' . $deviceHash, ['hash' => Hash::make($code), 'tries' => 0], now()->addMinutes(15));
+        $this->mailCode($user->email, 'Your new-device login code', "Your verification code is {$code}. It expires in 15 minutes. If this was not you, change your password immediately.");
+    }
+
+    protected function mailCode(string $to, string $subject, string $body): void
+    {
+        try {
+            \Mail::raw($body, fn($m) => $m->to($to)->subject($subject));
+        } catch (\Throwable $e) {
+            Log::error('Mail send failed', ['to_hash' => sha1($to), 'error' => $e->getMessage()]);
         }
     }
 
@@ -128,19 +185,31 @@ class ApiController extends Controller
             'password' => Hash::make($request->password),
         ];
 
-        if (get_settings('student_email_verification') != 1) {
+        $verify = get_settings('student_email_verification') == 1;
+        if (!$verify) {
             $user_data['email_verified_at'] = date('Y-m-d H:i:s');
         }
 
         $user = User::create($user_data);
 
+        if ($user && $verify) {
+            $this->sendEmailCode($user);
+        }
+
         return response()->json([
             'success' => (bool) $user,
             'status' => $user ? 1 : 0,
             'validity' => (bool) $user,
-            'email_verification' => 'disable',
-            'message' => 'user create successfully',
+            'email_verification' => $verify ? 'enable' : 'disable',
+            'message' => $verify ? 'Account created. Enter the code we emailed you.' : 'user create successfully',
         ], 200);
+    }
+
+    protected function sendEmailCode(User $user): void
+    {
+        $code = (string) random_int(100000, 999999);
+        \Cache::put('emailcode:' . $user->id, ['hash' => Hash::make($code), 'tries' => 0], now()->addMinutes(30));
+        $this->mailCode($user->email, 'Verify your email address', "Your email verification code is {$code}. It expires in 30 minutes.");
     }
 
     public function signup1(Request $request)
@@ -258,11 +327,14 @@ class ApiController extends Controller
     //student logout function
     public function logout(Request $request)
     {
-        auth()->user()->tokens()->delete;
+        $token = $request->bearerToken() ?: $request->input('auth_token');
+        if ($token && ($access = \Laravel\Sanctum\PersonalAccessToken::findToken($token))) {
+            $access->delete();
+        }
 
         return response()->json([
             'message' => 'Logged out successfully.',
-        ], 201);
+        ], 200);
     }
 
     // forgot password
@@ -687,8 +759,19 @@ class ApiController extends Controller
         $token = $request->bearerToken() ?: $request->input('auth_token');
 
         if (isset($token) && $token != '') {
-            $user_id = $this->resolveApiUser($request)->id;
+            $user = $this->resolveApiUser($request);
+            if (!$user) {
+                return response()->json(['message' => 'Unauthorized'], 401);
+            }
+            $user_id = $user->id;
             $course_id = $request->course_id;
+            $course = Course::find($course_id);
+            if (!$course) {
+                return response()->json(['message' => 'Not found'], 404);
+            }
+            if (!($course->user_id == $user->id || !$course->is_paid || enroll_status($course->id, $user->id) === 'valid')) {
+                return response()->json(['message' => 'You are not enrolled in this course.'], 403);
+            }
             $response = sections($course_id, $user_id);
         } else {
             return response()->json(['message' => 'Unauthorized'], 401);
@@ -1051,8 +1134,28 @@ class ApiController extends Controller
         return response()->json(['status' => 'success']);
     }
 
+    /** Forum access = logged in AND enrolled (or free course / owner). */
+    protected function forumUser(Request $request, $course_id, $token = null): ?User
+    {
+        $user = $this->resolveApiUser($request, $token);
+        if (!$user) {
+            return null;
+        }
+        $course = Course::find($course_id);
+        if (!$course) {
+            return null;
+        }
+        if ($course->user_id == $user->id || !$course->is_paid || enroll_status($course->id, $user->id) === 'valid') {
+            return $user;
+        }
+        return null;
+    }
+
     public function forum_questions(Request $request, $token, $course_id, $page = 1)
     {
+        if (!$this->forumUser($request, $course_id, $token)) {
+            return response()->json(['status' => 'failed', 'message' => 'Unauthorized'], 403);
+        }
         $questions = DB::table('forums')
             ->join('users', 'forums.user_id', '=', 'users.id')
             ->where('forums.course_id', $course_id)
@@ -1066,6 +1169,9 @@ class ApiController extends Controller
 
     public function search_forum_questions(Request $request, $token, $course_id)
     {
+        if (!$this->forumUser($request, $course_id, $token)) {
+            return response()->json(['status' => 'failed', 'message' => 'Unauthorized'], 403);
+        }
         $search = $request->query('search', '');
         $questions = DB::table('forums')
             ->join('users', 'forums.user_id', '=', 'users.id')
@@ -1083,24 +1189,33 @@ class ApiController extends Controller
 
     public function forum_add_questions(Request $request, $course_id)
     {
-        $user = $this->resolveApiUser($request);
+        $user = $this->forumUser($request, $course_id);
         if (!$user) {
-            return response()->json(['status' => 'failed', 'message' => 'Unauthorized'], 401);
+            return response()->json(['status' => 'failed', 'message' => 'Unauthorized'], 403);
+        }
+        $request->validate(['title' => 'nullable|string|max:255', 'description' => 'required|string|max:5000']);
+        $parent = (int) $request->input('parent_id', 0);
+        if ($parent > 0 && !DB::table('forums')->where('id', $parent)->where('course_id', $course_id)->exists()) {
+            return response()->json(['status' => 'failed', 'message' => 'Invalid parent'], 422);
         }
         $id = DB::table('forums')->insertGetId([
             'user_id' => $user->id,
             'course_id' => $course_id,
-            'parent_id' => $request->input('parent_id', 0),
-            'title' => $request->input('title', ''),
-            'description' => $request->input('description', ''),
+            'parent_id' => $parent,
+            'title' => e($request->input('title', '')),
+            'description' => e($request->input('description', '')),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
         return response()->json(['status' => 'success', 'id' => $id]);
     }
 
-    public function forum_child_questions($question_id)
+    public function forum_child_questions(Request $request, $question_id)
     {
+        $parent = DB::table('forums')->where('id', $question_id)->first();
+        if (!$parent || !$this->forumUser($request, $parent->course_id)) {
+            return response()->json(['status' => 'failed', 'message' => 'Unauthorized'], 403);
+        }
         $replies = DB::table('forums')
             ->join('users', 'forums.user_id', '=', 'users.id')
             ->where('forums.parent_id', $question_id)

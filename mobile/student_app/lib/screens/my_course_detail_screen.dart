@@ -16,6 +16,7 @@ import 'package:academy_app/widgets/from_vimeo_player.dart';
 import 'package:academy_app/widgets/live_class_tab_widget.dart';
 import 'package:academy_app/widgets/new_youtube_player.dart';
 import 'package:flutter/material.dart';
+import '../providers/handoff.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:http/http.dart' as http;
 import 'package:percent_indicator/percent_indicator.dart';
@@ -209,8 +210,7 @@ class _MyCourseDetailScreenState extends State<MyCourseDetailScreen>
           'https://drive.google.com/uc?export=download&id=${match!.group(0)}';
     } else {
       final token = await SharedPreferenceHelper().getAuthToken();
-      fileUrl =
-          '$BASE_URL/api_files/offline_video_for_mobile_app/${lesson.id}/$token';
+      fileUrl = (await getMediaUrl(lesson.id!)) ?? '';
     }
 
     // backgroundDownloadTask = DownloadTask(
@@ -346,8 +346,8 @@ class _MyCourseDetailScreenState extends State<MyCourseDetailScreen>
         print(lesson.videoUrlWeb);
       } else if (lesson.videoTypeWeb == 'system') {
         final token = await SharedPreferenceHelper().getAuthToken();
-        var url =
-            '$BASE_URL/api_files/file_content?course_id=${widget.courseId}&lesson_id=${lesson.id}&auth_token=$token';
+        final url = await getMediaUrl(lesson.id!);
+        if (url == null) { CommonFunctions.showErrorDialog('Could not load video. Please try again.', context); return; }
         // print(url);
         Navigator.push(
           context,
@@ -512,7 +512,8 @@ class _MyCourseDetailScreenState extends State<MyCourseDetailScreen>
     } else if (lesson.lessonType == 'quiz') {
       // print(lesson.id);
       final token = await SharedPreferenceHelper().getAuthToken();
-      final url = '$BASE_URL/api/quiz_mobile_web_view/${lesson.id}/$token';
+      final url = await getHandoffUrl('quiz', lesson.id!);
+      if (url == null) { CommonFunctions.showErrorDialog('Could not open quiz. Please try again.', context); return; }
       // print(_url);
       Navigator.push(
         context,
@@ -537,7 +538,8 @@ class _MyCourseDetailScreenState extends State<MyCourseDetailScreen>
         //         builder: (context) =>
         //             FileDataScreen(textData: data, note: lesson.summary!)));
         final token = await SharedPreferenceHelper().getAuthToken();
-        final url = '$BASE_URL/api/lesson_mobile_web_view/${lesson.id}/$token';
+        final url = await getHandoffUrl('lesson', lesson.id!);
+        if (url == null) { CommonFunctions.showErrorDialog('Could not open lesson. Please try again.', context); return; }
         // print(_url);
         Navigator.push(context,
             MaterialPageRoute(builder: (context) => WebViewScreen(url: url)));
@@ -551,8 +553,8 @@ class _MyCourseDetailScreenState extends State<MyCourseDetailScreen>
                     FileDataScreen(textData: data, note: lesson.summary!)));
       } else {
         final token = await SharedPreferenceHelper().getAuthToken();
-        final url =
-            '$BASE_URL/api_files/file_content?course_id=${widget.courseId}&lesson_id=${lesson.id}&auth_token=$token';
+        final url = await getHandoffUrl('file', lesson.id!);
+        if (url == null) { return; }
         // print(url);
         _launchURL(url);
       }

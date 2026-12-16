@@ -44,9 +44,9 @@ class _AccountRemoveScreenState extends State<AccountRemoveScreen> {
   accountDelete() async {
     final token = await SharedPreferenceHelper().getAuthToken();
 
-    var url = "$BASE_URL/api/account_disable/$token";
+    var url = "$BASE_URL/api/account_disable";
 
-    final response = await http.post(Uri.parse(url), body: {
+    final response = await http.post(Uri.parse(url), headers: {'Authorization': 'Bearer $token', 'Accept': 'application/json'}, body: {
       'account_password': passwordController.text,
     });
 

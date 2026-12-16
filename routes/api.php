@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\frontend\CourseController;
 use App\Http\Controllers\ApiController;
+use App\Http\Controllers\MobileApiController;
 
 
 /*
@@ -24,6 +25,12 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::post('/login', [ApiController::class, 'login'])->middleware('throttle:auth');
 Route::post('/signup', [ApiController::class, 'signup'])->middleware('throttle:auth');
 Route::post('/forgot_password', [ApiController::class, 'forgot_password'])->middleware('throttle:auth');
+
+// Email + new-device verification (code based, rate limited)
+Route::post('/verify_email_address', [MobileApiController::class, 'verify_email_address'])->middleware('throttle:auth');
+Route::post('/resend_verification_code', [MobileApiController::class, 'resend_verification_code'])->middleware('throttle:auth');
+Route::post('/new_login_confirmation/submit', [MobileApiController::class, 'new_login_confirmation_submit'])->middleware('throttle:auth');
+Route::post('/new_login_confirmation/resend', [MobileApiController::class, 'new_login_confirmation_resend'])->middleware('throttle:auth');
 
 // Public catalog & app configuration endpoints (accessible to guests and authenticated users)
 Route::get('/system_settings', [ApiController::class, 'system_settings']);
@@ -54,12 +61,18 @@ Route::group([], function () {
     Route::get('/sections', [ApiController::class, 'sections']);
     Route::post('/update_password', [ApiController::class, 'update_password']);
     Route::post('/update_userdata', [ApiController::class, 'update_userdata']);
-    Route::post('/account_disable', [ApiController::class, 'account_disable']);
+    Route::post('/account_disable', [MobileApiController::class, 'account_disable'])->middleware('throttle:auth');
     Route::get('/cart_list', [ApiController::class, 'cart_list']);
     Route::get('/toggle_cart_items', [ApiController::class, 'toggle_cart_items']);
     Route::get('/save_course_progress', [ApiController::class, 'save_course_progress']);
     Route::post('/update_watch_history/{token?}', [ApiController::class, 'update_watch_history']);
     Route::post('/logout', [ApiController::class, 'logout']);
+
+    // One-time handoff to the website (checkout, lesson/quiz webviews, protected files)
+    Route::post('/media_link', [MobileApiController::class, 'media_link'])->middleware('throttle:60,1');
+    Route::post('/handoff', [MobileApiController::class, 'handoff'])->middleware('throttle:20,1');
+    Route::post('/add_questions_reply/{question_id}', [MobileApiController::class, 'add_questions_reply']);
+    Route::get('/my_bundle_course_details/{bundle_id}/{course_id}', fn() => response()->json([]));
 
     // Zoom live class
     Route::get('zoom/meetings', [ApiController::class, 'live_class_schedules']);

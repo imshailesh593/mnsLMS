@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../constants.dart';
 import 'shared_pref_helper.dart';
+import 'handoff.dart';
 // ignore: depend_on_referenced_packages
 import 'package:path/path.dart';
 
@@ -41,7 +42,7 @@ class Auth with ChangeNotifier {
       final response = await http.post(
         Uri.parse(url),
         headers: {'Accept': 'application/json'},
-        body: {'email': email, 'password': password},
+        body: {'email': email, 'password': password, 'device_id': await getDeviceId()},
       );
       final responseData = json.decode(response.body);
 

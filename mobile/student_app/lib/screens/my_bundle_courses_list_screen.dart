@@ -94,9 +94,7 @@ class _MyBundleCoursesListScreenState extends State<MyBundleCoursesListScreen> {
                               var authToken =
                                   await SharedPreferenceHelper().getAuthToken();
 
-                              final url =
-                                  '$BASE_URL/api/web_redirect_to_buy_bundle/$authToken/$bundleId/academybycreativeitem';
-                              _launchURL(url);
+                              CommonFunctions.showSuccessToast('Bundles are not available yet.');
                             },
                             color: kGreenPurchaseColor,
                             textColor: Colors.white,

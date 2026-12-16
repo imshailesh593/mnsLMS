@@ -10,6 +10,7 @@ import 'package:academy_app/widgets/star_display_widget.dart';
 import 'package:academy_app/widgets/tab_view_details.dart';
 import 'package:academy_app/widgets/util.dart';
 import 'package:flutter/material.dart';
+import '../providers/handoff.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:provider/provider.dart';
 // import 'package:share/share.dart';
@@ -78,9 +79,12 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
     super.didChangeDependencies();
   }
 
-  void _launchURL(String url) async => await canLaunch(url)
-      ? await launch(url, forceSafariVC: false)
-      : throw 'Could not launch $url';
+  void _launchURL(String url) async {
+    final uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      throw 'Could not launch $url';
+    }
+  }
 
   @override
   void initState() {
@@ -345,9 +349,14 @@ class _CourseDetailScreenState extends State<CourseDetailScreen>
                                               CommonFunctions.showSuccessToast(
                                                   'Enrolled Successfully'));
                                     } else {
-                                      final url =
-                                          '$BASE_URL/api/web_redirect_to_buy_course/$_authToken/$courseId/academybycreativeitem';
-                                      _launchURL(url);
+                                      getHandoffUrl('course', courseId).then((url) {
+                                        if (url == null) {
+                                          CommonFunctions.showSuccessToast(
+                                              'Could not start checkout. Please try again.');
+                                        } else {
+                                          _launchURL(url);
+                                        }
+                                      });
                                     }
                                   } else {
                                     CommonFunctions.showSuccessToast(
