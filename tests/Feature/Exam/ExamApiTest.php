@@ -37,7 +37,7 @@ class ExamApiTest extends TestCase
         Schema::create('languages', function ($t) { $t->id(); $t->string('name'); });
         Schema::create('language_phrases', function ($t) { $t->id(); $t->unsignedBigInteger('language_id'); $t->text('phrase'); $t->text('translated'); });
         DB::table('languages')->insert(['name' => 'english']);
-        DB::table('settings')->insert(['type' => 'language', 'description' => 'english']);
+        DB::table('settings')->insert([['type' => 'language', 'description' => 'english'], ['type' => 'course_selling_tax', 'description' => '0']]);
         (new ExamSeeder())->run();
         ExamTest::query()->update(['status' => 'published']);
         $this->alice = $this->user('alice@example.com');
@@ -129,5 +129,68 @@ class ExamApiTest extends TestCase
         $this->assertCount(4, $t['criteria']);
         $this->assertSame('Task Achievement / Response', $t['criteria'][0]['label']);
         $this->assertTrue($t['can_remark']);
+    }
+
+    private function paidSetup(): array
+    {
+        $paid = ExamTest::where('skill', 'reading')->where('title', 'like', 'Sample:%')->firstOrFail();
+        $paid->update(['is_free' => false]);
+        $free = ExamTest::where('skill', 'writing')->firstOrFail();
+        $free->update(['is_free' => true]);
+        $series = \App\Models\Exam\ExamSeries::create(['exam_type_id' => $paid->exam_type_id, 'title' => 'Pack', 'slug' => 'pack', 'price' => 500, 'discounted_price' => 400, 'validity_days' => 30, 'status' => 'published']);
+        DB::table('exam_series_items')->insert(['series_id' => $series->id, 'test_id' => $paid->id, 'position' => 0]);
+        return [$paid, $free, $series];
+    }
+
+    public function test_catalogue_requires_token_and_reflects_lock_state(): void
+    {
+        $this->getJson('/api/exam_catalogue')->assertStatus(401);
+        [$paid, $free, $series] = $this->paidSetup();
+
+        $c = $this->getJson('/api/exam_catalogue', $this->h($this->alice))->assertOk()->json();
+        $byId = collect($c['tests'])->keyBy('id');
+        $this->assertTrue($byId[$free->id]['unlocked']);
+        $this->assertFalse($byId[$paid->id]['unlocked']);
+        $this->assertSame([$series->id], $byId[$paid->id]['series_ids']);
+        $this->assertNotEmpty($c['exam_types']);
+        $s = collect($c['series'])->firstWhere('id', $series->id);
+        $this->assertFalse($s['owned']);
+        $this->assertEquals(400.0, $s['unit_price']);
+        $this->assertSame(1, $s['tests_count']);
+        $this->assertArrayNotHasKey('answer', $byId[$paid->id]);
+
+        \App\Models\Exam\SeriesEntitlement::create(['user_id' => $this->alice->id, 'series_id' => $series->id, 'valid_until' => now()->addDays(5), 'amount' => 400, 'payment_type' => 'razorpay', 'payment_ref' => 'pay_x']);
+        $c = $this->getJson('/api/exam_catalogue', $this->h($this->alice))->json();
+        $this->assertTrue(collect($c['tests'])->firstWhere('id', $paid->id)['unlocked']);
+        $this->assertTrue(collect($c['series'])->firstWhere('id', $series->id)['owned']);
+        // entitlement is per user
+        $c = $this->getJson('/api/exam_catalogue', $this->h($this->bob))->json();
+        $this->assertFalse(collect($c['tests'])->firstWhere('id', $paid->id)['unlocked']);
+    }
+
+    public function test_catalogue_shows_resume_and_best_band(): void
+    {
+        [$paid, $free] = $this->paidSetup();
+        $open = app(AttemptService::class)->start($this->alice, $free, 'exam');
+        $c = $this->getJson('/api/exam_catalogue', $this->h($this->alice))->json();
+        $this->assertSame($open->id, collect($c['tests'])->firstWhere('id', $free->id)['in_progress_attempt_id']);
+        $this->assertNull(collect($c['tests'])->firstWhere('id', $paid->id)['in_progress_attempt_id']);
+    }
+
+    public function test_handoffs_for_test_attempt_and_series_checkout(): void
+    {
+        [$paid, $free, $series] = $this->paidSetup();
+        $h = $this->h($this->alice);
+
+        $url = $this->postJson('/api/handoff', ['type' => 'exam_test', 'id' => $free->id], $h)->assertOk()->json('url');
+        $this->get($url)->assertRedirect(route('exam.show', $free->slug));
+
+        $open = app(AttemptService::class)->start($this->alice, $free, 'exam');
+        $url = $this->postJson('/api/handoff', ['type' => 'exam_attempt', 'id' => $open->id], $h)->json('url');
+        $this->get($url)->assertRedirect(route('exam.run', $open->id));
+
+        $url = $this->postJson('/api/handoff', ['type' => 'exam_series', 'id' => $series->id], $h)->json('url');
+        $this->get($url)->assertRedirect(route('payment'));
+        $this->assertEquals(400.0, session('payment_details.payable_amount'));      // server-side price, not client-supplied
     }
 }

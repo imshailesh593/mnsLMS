@@ -43,6 +43,14 @@ class MobileWebController extends Controller
                 return redirect()->route('mobile.file', $entry['id']);
             case 'exams':
                 return redirect()->route('exam.index');
+            case 'exam_test':
+                $test = \App\Models\Exam\ExamTest::published()->find($entry['id']);
+                abort_unless($test, 404);
+                return redirect()->route('exam.show', $test->slug);
+            case 'exam_series':
+                return app(\App\Http\Controllers\Exam\StudentExamController::class)->buySeries($request, (int) $entry['id']);   // sets server-priced checkout, then /payment
+            case 'exam_attempt':
+                return redirect()->route('exam.run', $entry['id']);   // ownership re-checked by the route
             case 'exam_result':
                 return redirect()->route('exam.result', $entry['id']);   // ownership re-checked by the route
         }

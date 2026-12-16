@@ -28,9 +28,13 @@ Bundles: backend has no bundle feature (empty lists); purchase buttons show "not
 
 ## Mock tests in the app (IELTS / OET / PTE)
 
-The "Mock Tests" tab (`lib/screens/mock_tests_screen.dart`) calls `POST /api/handoff {type: "exams"}`, then opens the returned
-one-time `/m/h/{nonce}` link in a WebView. The web runner (timer, autosave, speaking recorder) and the Razorpay series
-checkout run on the website inside that view. The WebView is locked to the site host (other links open externally).
+The "Mock Tests" tab (`lib/screens/mock_tests_screen.dart`) is native: it lists tests and test series from
+`GET /api/exam_catalogue` (per-student lock state, resume attempt, best band, series price/ownership) with exam-type and
+skill filters. Starting a test, resuming it, and buying a series open the website in `ExamWebScreen`
+(`lib/screens/exam_web_screen.dart`) via one-time handoff links: `POST /api/handoff` with type `exam_test` (test page),
+`exam_attempt` (resume runner), `exam_series` (server-priced checkout), `exams` (catalogue), `exam_result` (result page).
+The web runner (timer, autosave, speaking recorder) and the Razorpay checkout stay on the website. The WebView is locked
+to the site host (other links open externally).
 
 Microphone (Speaking section):
 - Android: `RECORD_AUDIO` is declared; `permission_handler` requests it at runtime when the page asks for the mic.

@@ -4,7 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Exam\ExamAttempt;
 use App\Models\Exam\ExamEvaluation;
+use App\Models\Exam\ExamSeries;
 use App\Models\Exam\ExamTest;
+use App\Models\Exam\ExamType;
+use App\Models\Exam\SeriesEntitlement;
+use App\Services\Exam\AttemptService;
 use App\Services\Exam\Rubrics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -12,6 +16,59 @@ use Illuminate\Support\Facades\DB;
 /** Read-only results for the mobile app. Owner-only; answer keys are revealed only after submission (same as the web result page). */
 class ExamApiController extends ApiController
 {
+    /** Published tests + series with this student's access state. Starting / buying happens on the website (one-time handoff). */
+    public function catalogue(Request $request, AttemptService $svc)
+    {
+        $user = $this->apiUserOrFail($request);
+
+        $types = ExamType::where('active', 1)->orderBy('id')->get(['id', 'code', 'name']);
+        $tests = ExamTest::published()->orderBy('exam_type_id')->orderBy('skill')->orderBy('id')->get();
+
+        $entitled = SeriesEntitlement::where('user_id', $user->id)
+            ->where(fn($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', now()))
+            ->get()->keyBy('series_id');
+        $seriesTests = DB::table('exam_series_items')->get()->groupBy('series_id')->map(fn($g) => $g->pluck('test_id')->all());
+
+        $live = DB::table('exam_attempts')->where('user_id', $user->id)->where('status', 'in_progress')->pluck('id', 'test_id');
+        $stats = DB::table('exam_attempts')->where('user_id', $user->id)->where('status', 'submitted')
+            ->selectRaw('test_id, COUNT(*) as n, MAX(band) as best')->groupBy('test_id')->get()->keyBy('test_id');
+
+        $series = ExamSeries::where('status', 'published')->with('examType')->orderBy('id')->get();
+
+        return response()->json(['status' => true,
+            'exam_types' => $types,
+            'tests' => $tests->map(fn(ExamTest $t) => [
+                'id' => $t->id, 'title' => $t->title, 'exam_type_id' => $t->exam_type_id, 'skill' => $t->skill,
+                'description' => trim(strip_tags((string) $t->description)),
+                'duration_minutes' => (int) $t->duration_minutes, 'is_free' => (bool) $t->is_free,
+                'unlocked' => $svc->canAccess($user, $t),
+                'in_progress_attempt_id' => $live->get($t->id),
+                'attempts' => (int) ($stats->get($t->id)->n ?? 0),
+                'best_band' => isset($stats->get($t->id)->best) ? (float) $stats->get($t->id)->best : null,
+                'series_ids' => $seriesTests->filter(fn($ids) => in_array($t->id, $ids))->keys()->values(),
+            ])->values(),
+            'series' => $series->map(fn(ExamSeries $s) => [
+                'id' => $s->id, 'title' => $s->title, 'exam_type_id' => $s->exam_type_id, 'exam' => $s->examType->name ?? null,
+                'description' => trim(strip_tags((string) $s->description)),
+                'tests_count' => count($seriesTests->get($s->id, [])),
+                'price' => (float) $s->price, 'unit_price' => $s->unitPrice(), 'price_label' => $this->money($s->unitPrice()),
+                'original_price_label' => $s->unitPrice() < (float) $s->price ? $this->money((float) $s->price) : null,
+                'validity_days' => (int) $s->validity_days,
+                'owned' => $entitled->has($s->id),
+                'valid_until' => optional($entitled->get($s->id))->valid_until,
+            ])->values(),
+        ]);
+    }
+
+    private function money(float $v): string
+    {
+        try {
+            return (string) currency($v);
+        } catch (\Throwable $e) {
+            return number_format($v, 2);
+        }
+    }
+
     public function results(Request $request)
     {
         $user = $this->apiUserOrFail($request);
