@@ -59,6 +59,12 @@ class RazorpayWebhookController extends Controller
         $expectedDetails = json_decode($pending->payment_details, true);
         $expectedAmount  = (int) round(($expectedDetails['payable_amount'] ?? 0) * 100);
         $paidAmount      = (int) ($payload['payload']['payment']['entity']['amount'] ?? 0);
+        $paidCurrency    = strtoupper((string) ($payload['payload']['payment']['entity']['currency'] ?? ''));
+        $gatewayCurrency = strtoupper((string) DB::table('payment_gateways')->where('identifier', $pending->identifier)->value('currency'));
+        if ($gatewayCurrency !== '' && $paidCurrency !== $gatewayCurrency) {
+            Log::error("Razorpay webhook: currency mismatch for {$orderId} (paid {$paidCurrency}, expected {$gatewayCurrency})");
+            return;
+        }
         if ($expectedAmount <= 0 || $paidAmount !== $expectedAmount) {
             Log::error("Razorpay webhook: amount mismatch for {$orderId} (paid {$paidAmount}, expected {$expectedAmount})");
             return;
@@ -116,7 +122,7 @@ class RazorpayWebhookController extends Controller
             // Roll back fulfilled status so it can be retried
             DB::table('pending_razorpay_orders')
                 ->where('razorpay_order_id', $orderId)
-                ->update(['status' => 'pending', 'updated_at' => now()]);
+                ->update(['status' => 'pending', 'razorpay_payment_id' => null, 'updated_at' => now()]);
         } finally {
             Auth::logout();
             Session::forget(['payment_details', 'keys', 'session_id']);

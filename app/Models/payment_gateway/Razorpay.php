@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Razorpay\Api\Api;
+use Illuminate\Support\Facades\Http;
 
 class Razorpay extends Model
 {
@@ -53,28 +53,10 @@ class Razorpay extends Model
             return false;
         }
 
-        $curl = curl_init();
-
-        curl_setopt_array($curl, array(
-            CURLOPT_URL            => 'https://api.razorpay.com/v1/payments/' . urlencode($payment_id),
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING       => '',
-            CURLOPT_MAXREDIRS      => 10,
-            CURLOPT_TIMEOUT        => 30,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION   => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST  => 'GET',
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_HTTPHEADER     => array(
-                'Authorization: Basic ' . base64_encode($public_key . ':' . $secret_key),
-            ),
-        ));
-
-        $response = curl_exec($curl);
-        curl_close($curl);
-
-        $response = json_decode($response);
+        // Server-to-server confirmation of the payment (never trust the browser callback alone)
+        $res = Http::withBasicAuth($public_key, $secret_key)->timeout(30)
+            ->get('https://api.razorpay.com/v1/payments/' . urlencode($payment_id));
+        $response = $res->successful() ? json_decode($res->body()) : null;
 
         if (
             isset($response->status) && $response->status === 'captured'
@@ -121,14 +103,19 @@ class Razorpay extends Model
         if (($payment_details['payable_amount'] ?? 0) <= 0) {
             abort(422, 'Invalid payable amount');
         }
-        $api        = new Api($public_key, $secret_key);
+        $amount_paise = (int) round($payment_details['payable_amount'] * 100);
 
-        $order = $api->order->create(array(
+        $res = Http::withBasicAuth($public_key, $secret_key)->timeout(30)->post('https://api.razorpay.com/v1/orders', [
             'receipt'  => $receipt_id,
             'notes'    => ['user_id' => (string) auth()->id()],
-            'amount'   => round($payment_details['payable_amount'] * 100, 2),
+            'amount'   => $amount_paise,
             'currency' => $payment_gateway->currency,
-        ));
+        ]);
+        if (!$res->successful() || empty($res->json('id'))) {
+            \Log::error('Razorpay order creation failed', ['status' => $res->status()]);
+            abort(502, 'Could not start the payment. Please try again.');
+        }
+        $order = $res->json();
 
         // Persist order so webhook can fulfill it if redirect flow fails
         DB::table('pending_razorpay_orders')->insert([
@@ -144,13 +131,13 @@ class Razorpay extends Model
         $page_data = [
             'order_id'    => $order['id'],
             'razorpay_id' => $public_key,
-            'amount'      => round($payment_details['payable_amount'] * 100, 2),
+            'amount'      => $amount_paise,
 
             'name'        => $user->name,
             'currency'    => $payment_gateway->currency,
             'email'       => $user->email,
-            'phone'       => $user->phone,
-            'address'     => $user->address,
+            'phone'       => $user->phone ?? '',
+            'address'     => $user->address ?? '',
             'description' => isset($payment_details['custom_field']['description']) ? $payment_details['custom_field']['description'] : '',
         ];
 
