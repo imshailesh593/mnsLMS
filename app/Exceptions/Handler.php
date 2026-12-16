@@ -48,15 +48,15 @@ class Handler extends ExceptionHandler
 
     function render($request, Throwable $exception)
     {
+        // APIs always get JSON with the real status code
+        if ($request->is('api/*') || $request->expectsJson()) {
+            return parent::render($request, $exception);
+        }
+
         if ($this->isHttpException($exception)) {
-            if ($exception->getStatusCode() == 404) {
-                return response()->view('errors.404');
-            }
-            if ($exception->getStatusCode() == 500) {
-                return response()->view('errors.500');
-            }else{
-                return response()->view('errors.500');
-            }
+            $status = $exception->getStatusCode();
+            // keep the real status code (403/404/419/429/5xx) - previously every error page was returned as HTTP 200
+            return response()->view($status == 404 ? 'errors.404' : 'errors.500', [], $status);
         }
         return parent::render($request, $exception);
     }

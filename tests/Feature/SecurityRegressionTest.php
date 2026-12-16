@@ -1,0 +1,210 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
+use Tests\TestCase;
+
+/** Locks in the Phase 0 / mobile hardening. Uses minimal stand-in tables for the legacy schema. */
+class SecurityRegressionTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+        foreach ([
+            'database/migrations/2014_10_12_000000_create_users_table.php',
+            'database/migrations/2019_12_14_000001_create_personal_access_tokens_table.php',
+            'database/migrations/2026_12_16_000001_create_mobile_devices_table.php',
+        ] as $p) {
+            Artisan::call('migrate', ['--path' => $p, '--force' => true]);
+        }
+        Schema::create('settings', function ($t) { $t->id(); $t->string('type'); $t->text('description')->nullable(); $t->timestamps(); });
+        Schema::create('courses', function ($t) {
+            $t->id(); $t->unsignedBigInteger('user_id')->nullable(); $t->string('title')->nullable(); $t->string('slug')->nullable();
+            $t->integer('is_paid')->default(1); $t->double('price')->default(0); $t->integer('discount_flag')->nullable();
+            $t->double('discounted_price')->nullable(); $t->integer('expiry_period')->nullable(); $t->timestamps();
+        });
+        Schema::create('enrollments', function ($t) {
+            $t->id(); $t->unsignedBigInteger('user_id'); $t->unsignedBigInteger('course_id'); $t->string('enrollment_type')->nullable();
+            $t->integer('entry_date')->nullable(); $t->integer('expiry_date')->nullable(); $t->timestamps();
+        });
+        Schema::create('lessons', function ($t) {
+            $t->id(); $t->unsignedBigInteger('course_id'); $t->string('title')->nullable(); $t->string('lesson_src')->nullable();
+            $t->integer('is_free')->nullable(); $t->integer('retake')->nullable(); $t->timestamps();
+        });
+        Schema::create('languages', function ($t) { $t->id(); $t->string('name'); });
+        Schema::create("frontend_settings", function ($t) { $t->id(); $t->string("key"); $t->text("value")->nullable(); $t->timestamps(); });
+        Schema::create('language_phrases', function ($t) { $t->id(); $t->unsignedBigInteger('language_id'); $t->text('phrase'); $t->text('translated'); });
+        DB::table('languages')->insert(['name' => 'english']);
+        DB::table('settings')->insert([
+            ['type' => 'language', 'description' => 'english'],
+            ['type' => 'student_email_verification', 'description' => '0'],
+            ['type' => 'course_selling_tax', 'description' => '10'],
+        ]);
+    }
+
+    private function student(string $email = 'a@example.com'): User
+    {
+        return User::forceCreate(['role' => 'student', 'email' => $email, 'name' => 'A B', 'status' => 1,
+            'password' => bcrypt('Secret#123'), 'email_verified_at' => now()]);
+    }
+
+    private function course(array $o = []): int
+    {
+        return DB::table('courses')->insertGetId(array_merge(['title' => 'C', 'slug' => 'c', 'is_paid' => 1, 'price' => 100, 'user_id' => 999], $o));
+    }
+
+    public function test_enroll_status_only_valid_for_real_unexpired_enrollment(): void
+    {
+        $u = $this->student(); $c = $this->course();
+        $this->assertFalse(enroll_status($c, $u->id));                       // never enrolled (was 'valid' before the fix)
+        DB::table('enrollments')->insert(['user_id' => $u->id, 'course_id' => $c, 'expiry_date' => time() - 10]);
+        $this->assertSame('expired', enroll_status($c, $u->id));
+        DB::table('enrollments')->insert(['user_id' => $u->id, 'course_id' => $c, 'expiry_date' => null]);
+        $this->assertSame('valid', enroll_status($c, $u->id));
+        $other = $this->student('b@example.com');
+        $this->assertFalse(enroll_status($c, $other->id));                   // someone else's enrollment doesn't count
+    }
+
+    public function test_api_free_enroll_refuses_paid_courses(): void
+    {
+        $u = $this->student();
+        $token = $u->createToken('t', ['*'])->plainTextToken;
+        $paid = $this->course(['is_paid' => 1]);
+        $free = $this->course(['is_paid' => 0, 'price' => 0]);
+
+        $this->getJson("/api/free_course_enroll/{$paid}", ['Authorization' => "Bearer $token"])->assertStatus(403);
+        $this->assertSame(0, DB::table('enrollments')->count());
+        $this->getJson("/api/free_course_enroll/{$free}", ['Authorization' => "Bearer $token"])->assertOk();
+        $this->assertSame(1, DB::table('enrollments')->where('course_id', $free)->count());
+        $this->getJson("/api/free_course_enroll/{$free}", ['Authorization' => "Bearer $token"])->assertOk();
+        $this->assertSame(1, DB::table('enrollments')->count());              // idempotent
+        $this->getJson("/api/free_course_enroll/{$paid}")->assertStatus(401);
+    }
+
+    public function test_sections_endpoint_requires_enrollment(): void
+    {
+        $u = $this->student();
+        $token = $u->createToken('t', ['*'])->plainTextToken;
+        $paid = $this->course();
+        $this->getJson("/api/sections?course_id={$paid}", ['Authorization' => "Bearer $token"])->assertStatus(403);
+    }
+
+    public function test_login_is_post_only_generic_errors_and_device_gating(): void
+    {
+        $this->student();
+        $this->getJson('/api/login?email=a@example.com&password=Secret%23123')->assertStatus(405);   // no creds in URL
+
+        $bad = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'nope']);
+        $nouser = $this->postJson('/api/login', ['email' => 'zzz@example.com', 'password' => 'nope']);
+        $bad->assertStatus(401); $nouser->assertStatus(401);
+        $this->assertSame($bad->json('message'), $nouser->json('message'));  // no account enumeration
+
+        $first = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'Secret#123', 'device_id' => 'device-one']);
+        $first->assertOk()->assertJson(['validity' => 1, 'device_verification' => 'verified']);
+        $t1 = $first->json('token');
+
+        // a brand-new device must be confirmed by emailed code
+        $second = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'Secret#123', 'device_id' => 'device-two']);
+        $second->assertOk()->assertJson(['device_verification' => 'needed-verification']);
+        $t2 = $second->json('token');
+
+        $this->getJson('/api/my_courses', ['Authorization' => "Bearer $t1"])->assertOk();
+        $this->getJson('/api/my_courses', ['Authorization' => "Bearer $t2"])->assertStatus(401);  // pending token is useless
+
+        // wrong code
+        $this->postJson('/api/new_login_confirmation/submit', ['new_device_verification_code' => '000000', 'auth_token' => $t2])->assertStatus(422);
+        // right code (read it from the cache entry we know the hash of -> replace with a known code)
+        $user = User::first();
+        $hash = hash('sha256', 'device-two');
+        Cache::put("devcode:{$user->id}:{$hash}", ['hash' => bcrypt('123456'), 'tries' => 0], now()->addMinutes(5));
+        $this->postJson('/api/new_login_confirmation/submit', ['new_device_verification_code' => '123456', 'auth_token' => $t2])->assertOk();
+        $this->getJson('/api/my_courses', ['Authorization' => "Bearer $t2"])->assertOk();
+    }
+
+    public function test_device_code_locks_after_five_wrong_tries(): void
+    {
+        $this->student();
+        $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'Secret#123', 'device_id' => 'd1'])->assertOk();
+        $t = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'Secret#123', 'device_id' => 'd2'])->json('token');
+        $user = User::first();
+        Cache::put("devcode:{$user->id}:" . hash('sha256', 'd2'), ['hash' => bcrypt('123456'), 'tries' => 0], now()->addMinutes(5));
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson('/api/new_login_confirmation/submit', ['new_device_verification_code' => '111111', 'auth_token' => $t]);
+        }
+        // 6th attempt with the CORRECT code is still refused (attempt counter and/or the 5-per-minute throttle)
+        $r = $this->postJson('/api/new_login_confirmation/submit', ['new_device_verification_code' => '123456', 'auth_token' => $t]);
+        $this->assertContains($r->getStatusCode(), [422, 429]);
+    }
+
+    public function test_tokens_are_hashed_and_logout_revokes(): void
+    {
+        $this->student();
+        $res = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'Secret#123', 'device_id' => 'x']);
+        $token = $res->json('token');
+        $this->assertSame(0, DB::table('personal_access_tokens')->where('token', $token)->count());   // not stored in plaintext
+        $this->postJson('/api/logout', [], ['Authorization' => "Bearer $token"])->assertOk();
+        $this->getJson('/api/my_courses', ['Authorization' => "Bearer $token"])->assertStatus(401);
+    }
+
+    public function test_handoff_link_is_single_use_and_requires_a_token(): void
+    {
+        $u = $this->student();
+        $this->postJson('/api/handoff', ['type' => 'course', 'id' => 1])->assertStatus(401);
+        $token = $u->createToken('t', ['*'])->plainTextToken;
+        $url = $this->postJson('/api/handoff', ['type' => 'lesson', 'id' => 5], ['Authorization' => "Bearer $token"])->assertOk()->json('url');
+        $this->assertStringContainsString('/m/h/', $url);
+        $this->assertSame(302, $this->get($url)->getStatusCode());            // consumed -> logged in -> redirect to lesson
+        $this->assertSame(410, $this->statusOf(fn() => $this->get($url)));    // replay refused
+    }
+
+    public function test_media_url_signature_and_entitlement(): void
+    {
+        $u = $this->student();
+        $c = $this->course();
+        $l = DB::table('lessons')->insertGetId(['course_id' => $c, 'title' => 'v', 'lesson_src' => 'x.mp4', 'is_free' => 0]);
+        $signed = URL::temporarySignedRoute('mobile.media', now()->addMinutes(5), ['lesson' => $l, 'user' => $u->id]);
+        $this->assertSame(403, $this->statusOf(fn() => $this->get($signed . 'tampered')));            // bad signature
+        $this->assertSame(403, $this->statusOf(fn() => $this->get($signed)));                         // valid signature but not enrolled
+    }
+
+    public function test_dynamic_view_endpoints_are_locked_down(): void
+    {
+        $this->assertSame(404, $this->statusOf(fn() => $this->get('/view/auth.login')));              // not a whitelisted namespace
+        $this->assertSame(403, $this->statusOf(fn() => $this->get('/modal/admin.coupon.create')));    // guests can't render admin modals
+        $this->actingAs($this->student());
+        $this->assertSame(403, $this->statusOf(fn() => $this->get('/modal/admin.coupon.create')));    // students neither
+    }
+
+    public function test_dangerous_routes_are_gone(): void
+    {
+        $this->assertSame(404, $this->statusOf(fn() => $this->get('/payment/web_redirect_to_pay_fee?auth=x')));
+        $this->assertFileDoesNotExist(app_path('Http/Controllers/Updater.php'));
+    }
+
+    public function test_security_headers_present(): void
+    {
+        $r = $this->get('/api/system_settings');
+        $this->assertSame('nosniff', $r->headers->get('X-Content-Type-Options'));
+        $this->assertSame('SAMEORIGIN', $r->headers->get('X-Frame-Options'));
+    }
+
+    private function statusOf(callable $request): int
+    {
+        $this->withoutExceptionHandling();
+        try {
+            return $request()->getStatusCode();
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            return $e->getStatusCode();
+        } catch (\Illuminate\Auth\AuthenticationException $e) {
+            return 401;
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return 404;
+        }
+    }
+}

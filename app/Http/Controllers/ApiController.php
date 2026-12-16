@@ -57,6 +57,18 @@ class ApiController extends Controller
         return $user;
     }
 
+    /** Like resolveApiUser but ends the request with a JSON 401 instead of returning null. */
+    protected function apiUserOrFail(Request $request): User
+    {
+        $user = $this->resolveApiUser($request);
+        if (!$user) {
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                response()->json(['status' => false, 'validity' => 0, 'message' => 'Unauthorized'], 401)
+            );
+        }
+        return $user;
+    }
+
     //student login function
     public function login(Request $request)
     {
@@ -390,7 +402,7 @@ class ApiController extends Controller
         $token = $request->bearerToken() ?: $request->input('auth_token');
 
         if (isset($token) && $token != '') {
-            $user_id = $this->resolveApiUser($request)->id;
+            $user_id = $this->apiUserOrFail($request)->id;
 
             if ($request->name != "") {
                 $data['name'] = htmlspecialchars($request->name, ENT_QUOTES, 'UTF-8');
@@ -410,7 +422,7 @@ class ApiController extends Controller
             if ($request->hasFile('photo')) {
                 $file = $request->file('photo');
                 $file_name = Str::random(20) . '.' . $file->getClientOriginalExtension();
-                $path = 'assets/upload/users/' . $this->resolveApiUser($request)->role . '/' . $file_name;
+                $path = 'assets/upload/users/' . $this->apiUserOrFail($request)->role . '/' . $file_name;
 
                 // Assuming FileUploader::upload() is a method that uploads the file
                 FileUploader::upload($file, $path, null, null, 300);
@@ -666,7 +678,7 @@ class ApiController extends Controller
         $token = $request->bearerToken() ?: $request->input('auth_token');
 
         if (isset($token) && $token != '') {
-            $user_id = $this->resolveApiUser($request)->id;
+            $user_id = $this->apiUserOrFail($request)->id;
 
             $my_courses = array();
             $my_courses_ids = Enrollment::where('user_id', $user_id)->orderBy('id', 'desc')->get();
@@ -701,7 +713,7 @@ class ApiController extends Controller
         $token = $request->bearerToken() ?: $request->input('auth_token');
 
         if (isset($token) && $token != '') {
-            $user_id = $this->resolveApiUser($request)->id;
+            $user_id = $this->apiUserOrFail($request)->id;
             $wishlist = Wishlist::where('user_id', $user_id)->pluck('course_id');
             $wishlists = json_decode($wishlist);
 
@@ -725,7 +737,7 @@ class ApiController extends Controller
         $token = $request->bearerToken() ?: $request->input('auth_token');
 
         if (isset($token) && $token != '') {
-            $user_id = $this->resolveApiUser($request)->id;
+            $user_id = $this->apiUserOrFail($request)->id;
 
             $status = "";
             $course_id = $request->course_id;
@@ -885,7 +897,7 @@ class ApiController extends Controller
         $token = $request->bearerToken() ?: $request->input('auth_token');
 
         if (isset($token) && $token != '') {
-            $user_id = $this->resolveApiUser($request)->id;
+            $user_id = $this->apiUserOrFail($request)->id;
 
             $status = "";
             $course_id = $request->course_id;
@@ -913,7 +925,7 @@ class ApiController extends Controller
         $token = $request->bearerToken() ?: $request->input('auth_token');
 
         if (isset($token) && $token != '') {
-            $user_id = $this->resolveApiUser($request)->id;
+            $user_id = $this->apiUserOrFail($request)->id;
 
             $lessons = get_lessons('lesson', $request->lesson_id);
 
