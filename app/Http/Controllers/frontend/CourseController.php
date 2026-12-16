@@ -149,6 +149,8 @@ class CourseController extends Controller
             $page_data['course_details'] = '';
         }
 
+        // no compare view ships in any theme; 404 instead of a 500 until one is built
+        abort_unless(view()->exists('frontend.course.compare'), 404);
         return view('frontend.course.compare', $page_data);
     }
 

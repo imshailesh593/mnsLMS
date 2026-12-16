@@ -174,7 +174,7 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
 
     
 
-Route::middleware(['auth','role:instructor'])->group(function(){
+Route::middleware(['auth','instructor'])->group(function(){
     Route::get('instructor/create-schedule', [ScheduleController::class, 'create'])->name('instructor.create_schedule');
     Route::post('instructor/store-schedule', [ScheduleController::class, 'store'])->name('instructor.teacher_schedule_store');
     Route::post('instructor/check-availability', [ScheduleController::class, 'check_availability'])->name('instructor.check_availability');

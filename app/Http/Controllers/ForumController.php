@@ -56,10 +56,20 @@ class ForumController extends Controller
         return redirect()->back();
     }
 
+    /** A forum post the current user may modify (own post, or admin); 404 otherwise. */
+    private function ownedPost($id): Forum
+    {
+        $q = Forum::where('id', $id);
+        if (auth()->user()->role !== 'admin') {
+            $q->where('user_id', auth()->id());
+        }
+        return $q->firstOrFail();
+    }
+
     public function edit(Request $request)
     {
         $page_data['course_id'] = $request->course_id;
-        $page_data['question']  = Forum::where('id', $request->question_id)->first();
+        $page_data['question']  = $this->ownedPost($request->question_id);
         return view('course_player.forum.edit_question', $page_data);
     }
 
@@ -86,17 +96,16 @@ class ForumController extends Controller
             return back()->withErrors($validate)->withInput();
         }
 
-        $msg                 = 'Question updated successfully.';
-        $data['description'] = $request->description;
+        $post = $this->ownedPost($id);
+
+        $msg = 'Question updated successfully.';
         if ($request->title == 'reply') {
-            $msg                 = 'Reply updated successfully.';
-            $data['description'] = strip_tags($request->description);
+            $msg = 'Reply updated successfully.';
         }
+        $data['title']       = strip_tags((string) $request->title);
+        $data['description'] = \App\Support\HtmlSanitizer::clean((string) $request->description);
 
-        $data['title']       = $request->title;
-        $data['description'] = $request->description;
-
-        Forum::where('id', $id)->update($data);
+        Forum::where("id", $post->id)->update($data);
         Session::flash('success', get_phrase($msg));
         return redirect()->back();
     }
@@ -162,8 +171,10 @@ class ForumController extends Controller
 
     public function tab_active(Request $request)
     {
-        $tab = explode('#pills-', $request->tab)[1];
-        Session::put('forum_tab', $tab);
+        $parts = explode('#pills-', (string) $request->tab);
+        if (isset($parts[1]) && preg_match('/^[A-Za-z0-9_-]{1,40}$/', $parts[1])) {
+            Session::put('forum_tab', $parts[1]);
+        }
     }
 
     public function create_reply(Request $request)
@@ -174,7 +185,7 @@ class ForumController extends Controller
 
     public function edit_reply(Request $request)
     {
-        $page_data['reply'] = Forum::where('id', $request->reply_id)->first();
+        $page_data['reply'] = $this->ownedPost($request->reply_id);
         return view('course_player.forum.edit_reply', $page_data);
     }
 }

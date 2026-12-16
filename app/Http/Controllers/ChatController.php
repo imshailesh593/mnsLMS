@@ -21,6 +21,7 @@ class ChatController extends Controller
 
     public function new_message()
     {
+        abort_unless(view()->exists('frontend.my-courses.new_message_form'), 404);
         return view('frontend.my-courses.new_message_form');
     }
     public function chat($reciver, $product = null)
