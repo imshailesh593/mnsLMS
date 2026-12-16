@@ -22,7 +22,7 @@ Phase 0 security fixes; mobile API gaps (verification, device trust, web-checkou
 
 ## Next work (in order)
 - M3 Speaking: mic permission check, recorder (MediaRecorder) + chunked upload to private storage, cue-card timers, marker audio playback + rubric (Fluency, Lexis, Grammar, Pronunciation).
-- Re-mark requests; AI pre-score (Claude API) as optional "indicative" feedback with trainer sign-off.
+- Re-mark requests; AI pre-score (Gemini API) as optional "indicative" feedback with trainer sign-off.
 - M4: OET listening/reading specifics, PTE item types (see spec section 1), full multi-skill tests with overall band (`BandConverter::ieltsOverall`).
 - Admin point-and-click test builder (currently JSON import only).
 - Flutter exam module (open the web runner via `/api/handoff`; add `type: exam` and `/m/exam/...` route, or build native).

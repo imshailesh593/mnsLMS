@@ -127,7 +127,7 @@ class MarkingController extends Controller
         return redirect()->route('marking.queue')->with('success', 'Marked. Thank you.');
     }
 
-    /** Optional Claude API pre-score ("indicative" only; trainer must still review and sign off). */
+    /** Optional Gemini API pre-score ("indicative" only; trainer must still review and sign off). */
     public function aiPreScore(ExamEvaluation $evaluation, AiPreScorer $ai)
     {
         $this->authorizeMarker();

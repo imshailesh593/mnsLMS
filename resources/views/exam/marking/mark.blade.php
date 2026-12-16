@@ -26,7 +26,7 @@
     <h3>Marks</h3>
     @if (session('error'))<div class="flash err">{{ session('error') }}</div>@endif
     @if (session('success'))<div class="flash" style="background:#dcfce7">{{ session('success') }}</div>@endif
-    @if (!$recordingUrl && config('services.anthropic.key'))
+    @if (!$recordingUrl && config('services.gemini.key'))
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:12px">
         <form method="post" action="{{ route('marking.ai_prescore', $e->id) }}" style="display:inline">@csrf
           <button type="submit" class="btn alt">Run AI Pre-Score (Indicative)</button>

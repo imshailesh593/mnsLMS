@@ -105,15 +105,15 @@ class RemarkAndAiTest extends TestCase
 
     public function test_ai_prescore_stores_indicative_band_without_marking_official(): void
     {
-        config(['services.anthropic.key' => 'test-key', 'services.anthropic.model' => 'claude-sonnet-4-5']);
+        config(['services.gemini.key' => 'test-key', 'services.gemini.model' => 'gemini-2.5-flash']);
         Http::fake([
-            'https://api.anthropic.com/v1/messages' => Http::response([
-                'content' => [[
+            'https://generativelanguage.googleapis.com/*' => Http::response([
+                'candidates' => [['content' => ['parts' => [[
                     'text' => json_encode([
                         'scores' => ['task_response' => 6.5, 'coherence_cohesion' => 7.0, 'lexical_resource' => 6.5, 'grammatical_range' => 6.0],
                         'feedback' => 'Good overview; watch article accuracy.',
                     ]),
-                ]],
+                ]]]]],
             ], 200),
         ]);
 

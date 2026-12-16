@@ -126,7 +126,7 @@ Data model: `exam_types` (IELTS Academic/General, OET, PTE), `tests`, `test_sect
 - [ ] Question types – IELTS: MCQ, T/F/NG, Y/N/NG, matching (headings/information/features), sentence/summary/note/table/flow-chart completion, short answer, map/diagram labelling, Task 1 & 2 writing. OET: Listening A/B/C, Reading A/B/C, Writing (case-notes -> letter), Speaking role-play. PTE: all 20 item types listed in section 3.
 - [ ] Exam runtime: server-authoritative timer, autosave every N seconds, resume after disconnect, section lock, audio play-once, word counter, review screen, submit.
 - [ ] Auto-scoring + band/scaled-score conversion; per-question result review.
-- [ ] Writing/Speaking marking: assignment queue for trainers, rubric (IELTS 4 criteria, OET criteria, PTE enabling skills), feedback & re-marking; optional AI pre-score (Claude API) with trainer sign-off.
+- [ ] Writing/Speaking marking: assignment queue for trainers, rubric (IELTS 4 criteria, OET criteria, PTE enabling skills), feedback & re-marking; optional AI pre-score (Gemini API) with trainer sign-off.
 - [ ] Test Series product: bundle mocks, price/validity, scheduled unlock, free sample test, purchase via existing cart/Razorpay, enrollment entitlement table.
 - [ ] Analytics: attempt history, score trend, section/skill weaknesses, time-per-question; admin reports; leaderboard (optional).
 - [ ] Integrity: single active session, fullscreen/tab-switch logging, disable copy/paste, randomised order (option).
