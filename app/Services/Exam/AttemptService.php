@@ -4,6 +4,7 @@ namespace App\Services\Exam;
 
 use App\Models\Exam\BandTable;
 use App\Models\Exam\ExamAnswer;
+use App\Models\Exam\ExamEvaluation;
 use App\Models\Exam\ExamAttempt;
 use App\Models\Exam\ExamQuestion;
 use App\Models\Exam\ExamTest;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\DB;
 class AttemptService
 {
     public const GRACE_SECONDS = 15; // network slack for the final autosave
+    public const ESSAY_MAX_CHARS = 20000;
 
     public function canAccess(User $user, ExamTest $test): bool
     {
@@ -88,10 +90,11 @@ class AttemptService
                     continue;
                 }
                 $answer = $row['a'] ?? null;
+                $limit  = $valid[$qid] === 'essay' ? self::ESSAY_MAX_CHARS : 500;
                 if (is_array($answer)) {
                     $answer = array_slice(array_map(fn($x) => mb_substr((string) $x, 0, 500), $answer), 0, 20);
                 } elseif ($answer !== null) {
-                    $answer = mb_substr((string) $answer, 0, 500);
+                    $answer = mb_substr((string) $answer, 0, $limit);
                 }
                 ExamAnswer::updateOrCreate(
                     ['attempt_id' => $a->id, 'question_id' => $qid],
@@ -107,11 +110,12 @@ class AttemptService
 
     private function questionIds(int $testId): array
     {
+        // id => qtype
         return DB::table('exam_questions as q')
             ->join('exam_groups as g', 'g.id', '=', 'q.group_id')
             ->join('exam_parts as p', 'p.id', '=', 'g.part_id')
             ->join('exam_sections as s', 's.id', '=', 'p.section_id')
-            ->where('s.test_id', $testId)->pluck('q.id', 'q.id')->all();
+            ->where('s.test_id', $testId)->pluck('g.qtype', 'q.id')->all();
     }
 
     /** Idempotent grading + band. */
@@ -133,7 +137,7 @@ class AttemptService
                 ->get();
             $answers = ExamAnswer::where('attempt_id', $a->id)->get()->keyBy('question_id');
 
-            $raw = 0.0; $max = 0.0; $bySection = []; $byType = [];
+            $raw = 0.0; $max = 0.0; $bySection = []; $byType = []; $pendingEssays = [];
             foreach ($rows as $r) {
                 $marks   = (float) $r->marks;
                 $config  = json_decode($r->config ?? 'null', true) ?: [];
@@ -146,6 +150,10 @@ class AttemptService
                 $byType[$r->qtype] ??= ['correct' => 0, 'total' => 0];
                 $byType[$r->qtype]['total']++;
 
+                if ($res === null && $r->qtype === 'essay') {
+                    $pendingEssays[] = ['qid' => $r->id, 'config' => $config, 'text' => is_array($given) ? '' : (string) $given];
+                    continue;
+                }
                 if ($res !== null) {
                     [$score, $ok] = $res;
                     $raw += $score;
@@ -164,9 +172,59 @@ class AttemptService
             $a->forceFill([
                 'status' => 'submitted', 'submitted_at' => now(),
                 'raw_score' => round($raw, 2), 'max_score' => round($max, 2), 'band' => $band,
-                'result' => ['sections' => array_values($bySection), 'types' => $byType],
+                'result' => ['sections' => array_values($bySection), 'types' => $byType, 'marking' => $pendingEssays ? 'pending' : 'none'],
             ])->save();
-            return $a;
+
+            foreach ($pendingEssays as $e) {
+                $words = Rubrics::wordCount($e['text']);
+                $blank = $words === 0;
+                ExamEvaluation::updateOrCreate(['attempt_id' => $a->id, 'question_id' => $e['qid']], [
+                    'rubric' => $e['config']['rubric'] ?? 'ielts_writing', 'word_count' => $words,
+                    'status' => $blank ? 'marked' : 'pending',
+                    'band' => $blank ? 0 : null, 'marked_at' => $blank ? now() : null,
+                    'feedback' => $blank ? 'No response was submitted for this task.' : null,
+                ]);
+            }
+            if ($pendingEssays) {
+                $this->refreshWritingResult($a->id);
+            }
+            return $a->fresh();
         });
+    }
+
+    /**
+     * Recompute the attempt's writing result once every task has been marked.
+     * IELTS: weighted overall (Task 2 x2). OET: mean scaled score.
+     */
+    public function refreshWritingResult(int $attemptId): void
+    {
+        $a = ExamAttempt::find($attemptId);
+        if (!$a) {
+            return;
+        }
+        $evals = ExamEvaluation::where('attempt_id', $attemptId)->get();
+        if ($evals->isEmpty()) {
+            return;
+        }
+        $weights = DB::table('exam_questions as q')->join('exam_groups as g', 'g.id', '=', 'q.group_id')
+            ->whereIn('q.id', $evals->pluck('question_id'))->pluck('g.config', 'q.id')
+            ->map(fn($c) => (float) (json_decode($c ?? 'null', true)['weight'] ?? 1));
+
+        $done = $evals->every(fn($e) => $e->status === 'marked');
+        $result = $a->result ?? [];
+        $result['marking'] = $done ? 'complete' : 'pending';
+        $update = ['result' => $result];
+
+        if ($done) {
+            $isIelts = $evals->every(fn($e) => $e->rubric === 'ielts_writing');
+            if ($isIelts) {
+                $overall = Rubrics::weightedOverall($evals->map(fn($e) => [$e->band === null ? null : (float) $e->band, $weights[$e->question_id] ?? 1])->all());
+                $update['band'] = $overall;
+            } else {
+                $result['writing_scaled'] = round($evals->avg(fn($e) => (float) $e->band));
+                $update['result'] = $result;
+            }
+        }
+        $a->forceFill($update)->save();
     }
 }

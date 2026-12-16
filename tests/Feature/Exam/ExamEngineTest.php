@@ -35,7 +35,7 @@ class ExamEngineTest extends TestCase
         DB::table('languages')->insert(['name' => 'english']);
         DB::table('settings')->insert(['type' => 'language', 'description' => 'english']);
         (new ExamSeeder())->run();
-        $this->test = ExamTest::where('title', 'like', 'Sample:%')->firstOrFail();
+        $this->test = ExamTest::where('skill', 'reading')->where('title', 'like', 'Sample:%')->firstOrFail();
         $this->test->update(['status' => 'published']);
         $this->user = User::forceCreate(['role' => 'student', 'email' => 's@example.com', 'name' => 'S', 'status' => 1,
             'password' => bcrypt('x'), 'email_verified_at' => now()]);
@@ -55,7 +55,9 @@ class ExamEngineTest extends TestCase
     private function correctPayload(): array
     {
         $p = [];
-        foreach (ExamQuestion::all() as $q) {
+        $ids = DB::table('exam_questions as q')->join('exam_groups as g', 'g.id', '=', 'q.group_id')->join('exam_parts as p', 'p.id', '=', 'g.part_id')
+            ->join('exam_sections as s', 's.id', '=', 'p.section_id')->where('s.test_id', $this->test->id)->pluck('q.id');
+        foreach (ExamQuestion::whereIn('id', $ids)->get() as $q) {
             $a = $q->answer;
             $p[$q->id] = ['a' => count($a) > 1 ? $a : $a[0], 'f' => false, 't' => 5];
         }
@@ -64,8 +66,8 @@ class ExamEngineTest extends TestCase
 
     public function test_import_creates_numbered_questions_and_draft_bands_exist(): void
     {
-        $this->assertSame(10, ExamQuestion::count());   // 10 questions, 11 marks (multi-select is worth 2)
-        $this->assertSame(10, (int) ExamQuestion::max('number'));
+        $this->assertSame(10, ExamQuestion::where('marks', '>', 0)->count());   // 10 reading questions, 11 marks (multi-select is worth 2)
+        $this->assertSame(2, ExamQuestion::where('marks', 0)->count());          // 2 writing tasks (human-marked)
         $this->assertSame(4, DB::table('exam_band_tables')->count());
     }
 
@@ -87,7 +89,7 @@ class ExamEngineTest extends TestCase
     {
         $svc = app(AttemptService::class);
         $a = $svc->start($this->user, $this->test, 'practice');
-        $multi = ExamQuestion::whereJsonLength('answer', 2)->first();
+        $multi = ExamQuestion::whereJsonLength('answer', 2)->where('marks', '>', 0)->first();
         $svc->saveAnswers($a, [$multi->id => ['a' => [$multi->answer[0]]]]);   // 1 of 2 correct
         $a = $svc->finalize($a);
         $this->assertEquals(1.0, (float) $a->raw_score);

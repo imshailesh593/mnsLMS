@@ -31,9 +31,12 @@ class ExamSeeder extends Seeder
             BandTable::firstOrCreate(['exam_code' => $code, 'skill' => $skill], ['name' => $name, 'rows' => $rows($table)]);
         }
 
-        $sample = base_path('docs/examples/ielts_reading_sample.json');
-        if (is_file($sample) && !\App\Models\Exam\ExamTest::where('title', 'like', 'Sample:%')->exists()) {
-            app(TestImporter::class)->import(json_decode(file_get_contents($sample), true));
+        foreach (['ielts_reading_sample.json', 'ielts_writing_sample.json'] as $file) {
+            $path = base_path('docs/examples/' . $file);
+            $data = is_file($path) ? json_decode(file_get_contents($path), true) : null;
+            if ($data && !\App\Models\Exam\ExamTest::where('title', $data['title'])->exists()) {
+                app(TestImporter::class)->import($data);
+            }
         }
     }
 }

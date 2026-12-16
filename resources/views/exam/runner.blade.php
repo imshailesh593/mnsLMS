@@ -48,7 +48,7 @@ audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:60px;right:16px;backg
   const toast = (m) => { const t = document.getElementById('toast'); t.textContent = m; t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 2500); };
 
   if (EXAM_MODE) {
-    ['copy', 'cut', 'paste', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => { if (!(e.target.tagName === 'INPUT' && ev === 'paste')) e.preventDefault(); }));
+    ['copy', 'cut', 'paste', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => { if (!((e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') && ev === 'paste')) e.preventDefault(); }));
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && EXAM_MODE) { blur++; save(); } });
 
@@ -94,6 +94,14 @@ audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:60px;right:16px;backg
       const s = el('select', {}); s.appendChild(el('option', { value: '', text: '— choose —' }));
       (g.options || q.options || []).forEach(o => { const op = el('option', { value: o, text: o }); if (cur === o) op.selected = true; s.appendChild(op); });
       s.onchange = () => setAnswer(q.id, s.value); wrap.appendChild(s);
+    } else if (g.qtype === 'essay') {
+      const ta = el('textarea', { rows: '18', style: 'width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit', spellcheck: 'true' });
+      ta.value = cur || '';
+      const cnt = el('div', { class: 'muted', style: 'margin-top:4px;font-size:13px' });
+      const upd = () => { const w = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+        cnt.textContent = 'Words: ' + w + (g.min_words ? ' (minimum ' + g.min_words + ')' : ''); cnt.style.color = (g.min_words && w < g.min_words) ? '#b45309' : '#047857'; };
+      ta.oninput = () => { setAnswer(q.id, ta.value); upd(); }; upd();
+      wrap.appendChild(ta); wrap.appendChild(cnt);
     } else { // completion / short_answer
       const i = el('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: '200', value: cur || '' });
       i.oninput = () => setAnswer(q.id, i.value); wrap.appendChild(i);

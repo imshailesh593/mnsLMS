@@ -11,12 +11,13 @@ use App\Models\Exam\ExamType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
+use App\Services\Exam\Rubrics;
 
 /** Imports a test definition (JSON) as a DRAFT. See docs/examples/ielts_reading_sample.json. */
 class TestImporter
 {
-    public const QTYPES = ['mcq_single', 'mcq_multi', 'tfng', 'ynng', 'matching', 'completion', 'short_answer'];
-    private const SKILLS = ['listening', 'reading', 'full'];
+    public const QTYPES = ['mcq_single', 'mcq_multi', 'tfng', 'ynng', 'matching', 'completion', 'short_answer', 'essay'];
+    private const SKILLS = ['listening', 'reading', 'writing', 'full'];
 
     public function import(array $d, ?int $userId = null): ExamTest
     {
@@ -65,6 +66,13 @@ class TestImporter
                         if (!in_array($qtype, self::QTYPES, true)) {
                             throw new InvalidArgumentException("Unsupported qtype '{$qtype}' (section " . ($si + 1) . ')');
                         }
+                        if ($qtype === 'essay') {
+                            $rubric = $g['config']['rubric'] ?? 'ielts_writing';
+                            if (!Rubrics::exists($rubric)) {
+                                throw new InvalidArgumentException("Unknown rubric '{$rubric}'");
+                            }
+                            $g['config'] = array_merge(['rubric' => $rubric, 'min_words' => 150, 'weight' => 1], $g['config'] ?? []);
+                        }
                         $group = ExamGroup::create([
                             'part_id' => $part->id, 'position' => $gi, 'instruction' => $g['instruction'] ?? null,
                             'qtype' => $qtype, 'config' => $g['config'] ?? null,
@@ -73,7 +81,9 @@ class TestImporter
                             throw new InvalidArgumentException('Every group needs questions');
                         }
                         foreach ($g['questions'] as $q) {
-                            if (!array_key_exists('answer', $q) || $q['answer'] === '' || $q['answer'] === [] || $q['answer'] === null) {
+                            if ($qtype === 'essay') {
+                                $q['answer'] = [];            // human-marked: no answer key
+                            } elseif (!array_key_exists('answer', $q) || $q['answer'] === '' || $q['answer'] === [] || $q['answer'] === null) {
                                 throw new InvalidArgumentException('Question ' . ($number + 1) . ' has no answer key');
                             }
                             $options = $q['options'] ?? ($g['config']['options'] ?? null);
@@ -83,7 +93,7 @@ class TestImporter
                             ExamQuestion::create([
                                 'group_id' => $group->id, 'number' => ++$number, 'prompt' => $q['prompt'] ?? null,
                                 'options' => $q['options'] ?? null, 'answer' => (array) $q['answer'],
-                                'marks' => (float) ($q['marks'] ?? 1), 'explanation' => $q['explanation'] ?? null,
+                                'marks' => $qtype === 'essay' ? 0 : (float) ($q['marks'] ?? 1), 'explanation' => $q['explanation'] ?? null,
                             ]);
                         }
                     }

@@ -1,0 +1,31 @@
+{
+  "exam": "ielts_academic",
+  "skill": "writing",
+  "title": "Sample: IELTS Academic Writing (demo content)",
+  "description": "Two tasks marked by a trainer. Task 2 counts double in the overall band.",
+  "duration_minutes": 60,
+  "is_free": true,
+  "sections": [
+    {
+      "title": "Task 1",
+      "instructions": "<p>You should spend about 20 minutes on this task.</p>",
+      "parts": [{
+        "title": "Task 1",
+        "passage": "<p>The table below shows the percentage of households with internet access in three countries in 2005 and 2020.</p><table border='1'><tr><th></th><th>2005</th><th>2020</th></tr><tr><td>Country A</td><td>20%</td><td>85%</td></tr><tr><td>Country B</td><td>35%</td><td>92%</td></tr><tr><td>Country C</td><td>10%</td><td>60%</td></tr></table>",
+        "groups": [{"instruction": "<p>Summarise the information by selecting and reporting the main features, and make comparisons where relevant. Write at least 150 words.</p>",
+          "qtype": "essay", "config": {"rubric": "ielts_writing", "min_words": 150, "weight": 1},
+          "questions": [{"prompt": "Task 1"}]}]
+      }]
+    },
+    {
+      "title": "Task 2",
+      "instructions": "<p>You should spend about 40 minutes on this task.</p>",
+      "parts": [{
+        "title": "Task 2",
+        "groups": [{"instruction": "<p>Some people think universities should focus on practical skills for employment, while others believe academic knowledge is more important. Discuss both views and give your own opinion. Write at least 250 words.</p>",
+          "qtype": "essay", "config": {"rubric": "ielts_writing", "min_words": 250, "weight": 2},
+          "questions": [{"prompt": "Task 2"}]}]
+      }]
+    }
+  ]
+}

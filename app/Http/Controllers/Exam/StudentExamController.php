@@ -100,6 +100,7 @@ class StudentExamController extends Controller
                             'instruction' => HtmlSanitizer::clean($g->instruction),
                             'options' => $g->config['options'] ?? null,
                             'word_limit' => $g->config['word_limit'] ?? null,
+                            'min_words' => $g->config['min_words'] ?? null,
                             'questions' => $g->questions->map(fn($q) => [   // explicit whitelist: no `answer`
                                 'id' => $q->id, 'number' => $q->number,
                                 'prompt' => HtmlSanitizer::clean($q->prompt), 'options' => $q->options, 'marks' => $q->marks,
@@ -151,7 +152,8 @@ class StudentExamController extends Controller
         }
         $test    = ExamTest::with(['examType', 'sections.parts.groups.questions'])->findOrFail($attempt->test_id);
         $answers = DB::table('exam_answers')->where('attempt_id', $attempt->id)->get()->keyBy('question_id');
-        return view('exam.result', compact('attempt', 'test', 'answers'));
+        $evals = \App\Models\Exam\ExamEvaluation::where('attempt_id', $attempt->id)->get()->keyBy('question_id');
+        return view('exam.result', compact('attempt', 'test', 'answers', 'evals'));
     }
 
     /** Signed, owner-checked, range-capable audio stream. */

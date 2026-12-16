@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Exam\AdminExamController;
+use App\Http\Controllers\Exam\MarkingController;
 use App\Http\Controllers\Exam\StudentExamController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,4 +37,13 @@ Route::prefix('admin/exams')->name('admin.exam.')->middleware(['auth', 'admin'])
     Route::post('series/{series}/toggle', [AdminExamController::class, 'seriesToggle'])->name('series.toggle');
     Route::get('bands', [AdminExamController::class, 'bands'])->name('bands');
     Route::put('bands/{table}', [AdminExamController::class, 'bandsUpdate'])->name('bands.update');
+});
+
+// Trainer marking console (instructors + admins; role re-checked in the controller)
+Route::prefix('marking')->name('marking.')->middleware(['auth', 'verified', 'throttle:120,1'])->group(function () {
+    Route::get('/', [MarkingController::class, 'queue'])->name('queue');
+    Route::post('{evaluation}/claim', [MarkingController::class, 'claim'])->whereNumber('evaluation')->name('claim');
+    Route::post('{evaluation}/release', [MarkingController::class, 'release'])->whereNumber('evaluation')->name('release');
+    Route::get('{evaluation}', [MarkingController::class, 'show'])->whereNumber('evaluation')->name('show');
+    Route::post('{evaluation}', [MarkingController::class, 'submit'])->whereNumber('evaluation')->name('submit');
 });
