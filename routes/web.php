@@ -97,18 +97,5 @@ Route::get('/admin/get-batch-details/{id}', function ($id) {
 // Email verification now uses Laravel's signed verification.verify route.
 
 
-//Installation routes
-Route::controller(InstallController::class)->group(function () {
-    Route::get('/install_ended', 'index');
-    Route::get('install/step0', 'step0')->name('step0');
-    Route::get('install/step1', 'step1')->name('step1');
-    Route::get('install/step2', 'step2')->name('step2');
-    Route::any('install/step3', 'step3')->name('step3');
-    Route::get('install/step4', 'step4')->name('step4');
-    Route::get('install/step4/{confirm_import}', 'confirmImport')->name('step4.confirm_import');
-    Route::get('install/install', 'confirmInstall')->name('confirm_install');
-    Route::post('install/validate', 'validatePurchaseCode')->name('install.validate');
-    Route::any('install/finalizing_setup', 'finalizingSetup')->name('finalizing_setup');
-    Route::get('install/success', 'success')->name('success');
-});
+// Installer routes removed: the installer was a stub and the app is deployed via migrations + seeders.
 //Installation routes

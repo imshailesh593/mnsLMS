@@ -123,6 +123,7 @@ class LiveClassController extends Controller
 
     public function live_class_settings()
     {
+        abort_unless(view()->exists('instructor.setting.live_class_settings'), 404);
         return view('instructor.setting.live_class_settings');
     }
 

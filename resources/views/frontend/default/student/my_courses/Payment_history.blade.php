@@ -175,7 +175,7 @@
 
 
 
-<link rel="stylesheet" type="text/css" href="https://sandipani.co/public/assets/backend/css/style.css">
+<link rel="stylesheet" type="text/css" href="{{ asset('assets/backend/css/style.css') }}">
 
 
 @endsection

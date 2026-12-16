@@ -42,7 +42,7 @@
                                 &nbsp;|&nbsp;
                                 <a href="{{ config('app.url') }}" style="color:#14b8a6;text-decoration:none;">Visit Website</a>
                                 &nbsp;|&nbsp;
-                                <a href="mailto:info@sandipani.co" style="color:#14b8a6;text-decoration:none;">info@sandipani.co</a>
+                                <a href="mailto:{{ config('mail.from.address') }}" style="color:#14b8a6;text-decoration:none;">{{ config('mail.from.address') }}</a>
                             </p>
                         </td>
                     </tr>

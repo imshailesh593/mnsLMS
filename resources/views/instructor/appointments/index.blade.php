@@ -35,7 +35,7 @@ td, th {
                 <span>{{ get_phrase('Appointments') }}</span>
             </h4>
 
-            <a href="https://sandipani.co/instructor/teacher-create-schedule" class="btn ol-btn-outline-secondary d-flex align-items-center cg-10px">
+            <a href="{{ route('instructor.teacher_create_schedule') }}" class="btn ol-btn-outline-secondary d-flex align-items-center cg-10px">
                 <span class="fi-rr-plus"></span>
                 <span>Add Schedule</span>
             </a>

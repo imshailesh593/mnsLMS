@@ -219,7 +219,7 @@ public function update2(Request $request, $id)
 
     Mail::to($ticket->email)->send(new TicketReplyMail($ticket,$reply));
 
-    return redirect('https://sandipani.co/admin/support-ticket')->with('success','Success !');
+    return redirect('/admin/support-ticket')->with('success','Success !');
     
    }
    

@@ -112,7 +112,7 @@ class QuestionController extends Controller
 
     public function sort(Request $request)
     {
-        $question = json_decode($request->itemJSON);
+        $question = (array) json_decode((string) $request->itemJSON);
         foreach ($question as $key => $value) {
             $updater = $key + 1;
             Question::where('id', $value)->update(['sort' => $updater]);
@@ -138,6 +138,7 @@ class QuestionController extends Controller
             }
         }
 
+        abort_unless(isset($path), 404);
         return view($path, $page_data);
     }
 }

@@ -433,7 +433,7 @@ class ApiController extends Controller
 
             User::where('id', $user_id)->update($data);
 
-            $user = $this->resolveApiUser($request);
+            $user = $this->apiUserOrFail($request);
             $user->photo = get_photo('user_image', $user->photo);
 
             $updated_user = User::find($user_id);
@@ -800,7 +800,7 @@ class ApiController extends Controller
         $response = array();
 
         if (isset($token) && $token != '') {
-            $auth = $this->resolveApiUser($request);
+            $auth = $this->apiUserOrFail($request);
 
             // The passwords matches
             if (!Hash::check($request->get('current_password'), $auth->password)) {
@@ -850,7 +850,7 @@ class ApiController extends Controller
         $response = array();
 
         if (isset($token) && $token != '') {
-            $auth = $this->resolveApiUser($request);
+            $auth = $this->apiUserOrFail($request);
 
             $account_password = $request->get('account_password');
 
@@ -877,7 +877,7 @@ class ApiController extends Controller
         $cart_items = array();
 
         if (isset($token) && $token != '') {
-            $auth = $this->resolveApiUser($request);
+            $auth = $this->apiUserOrFail($request);
             $my_courses_ids = CartItem::where('user_id', $auth->id)->get();
 
             foreach ($my_courses_ids as $my_courses_id) {

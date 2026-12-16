@@ -41,7 +41,7 @@
 </table>
 
 <p style="margin:0 0 28px;color:#374151;font-size:14px;line-height:1.6;">
-    If you need to reschedule or have any questions, please contact your instructor through the platform or reach us at <a href="mailto:info@sandipani.co" style="color:#14b8a6;text-decoration:none;">info@sandipani.co</a>.
+    If you need to reschedule or have any questions, please contact your instructor through the platform or reach us at <a href="mailto:{{ config('mail.from.address') }}" style="color:#14b8a6;text-decoration:none;">{{ config('mail.from.address') }}</a>.
 </p>
 
 <table width="100%" cellpadding="0" cellspacing="0">

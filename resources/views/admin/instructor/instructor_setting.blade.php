@@ -108,7 +108,7 @@
                     
                     <td class="print-d-none">
                                                 <div class="adminTable-action">
-                                                    <button type="button" class="btn ol-btn-light ol-icon-btn" data-bs-toggle="tooltip" onclick="confirmModal('https://sandipani.co/admin/instructor_revenue_setting/delete/<?php echo $row->id; ?>')
+                                                    <button type="button" class="btn ol-btn-light ol-icon-btn" data-bs-toggle="tooltip" onclick="confirmModal('<?php echo url('/admin/instructor_revenue_setting/delete/' . $row->id); ?>')
 " aria-label="Delete" data-bs-original-title="Delete">
                                                         <i class="fi-rr-trash"></i>
                                                     </button>

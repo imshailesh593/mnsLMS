@@ -245,7 +245,7 @@ class BootcampLiveClassController extends Controller
 
     public function sort(Request $request)
     {
-        $classes = json_decode($request->itemJSON);
+        $classes = (array) json_decode((string) $request->itemJSON);
         foreach ($classes as $key => $value) {
             $updater = $key + 1;
             BootcampLiveClass::where('id', $value)->update(['sort' => $updater]);

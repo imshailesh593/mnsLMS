@@ -66,6 +66,7 @@ class Kernel extends HttpKernel
         'verified'                 => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'admin'                    => \App\Http\Middleware\Admin::class,
         'instructor'               => \App\Http\Middleware\Instructor::class,
+        'student'                  => \App\Http\Middleware\Student::class,
         'instructorBlogPermission' => \App\Http\Middleware\InstructorBlogPermission::class,
         'enrollCheck'              => \App\Http\Middleware\EnrollCheck::class,
         'blog.visibility'          => \App\Http\Middleware\BlogVisibility::class,

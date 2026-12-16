@@ -104,7 +104,7 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
     
         // course enrolment route
     Route::get('enrolled_students', [CourseController::class, 'enrolled_students'])->name('enrolled_students');
-    Route::get('instructor/enrolled-students/ajax', [CourseController::class, 'filterEnrollments'])
+    Route::get('instructor/enrolled-students/ajax', [CourseController::class, 'enrolled_students_ajax'])
     ->name('enrolled_students_ajax');
     
     Route::get('enroll_history_teachers/edit/{id}', [CourseController::class, 'enroll_history_teachers_edit'])->name('enroll_teachers.history.edit');
@@ -174,12 +174,7 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
 
     
 
-Route::middleware(['auth','instructor'])->group(function(){
-    Route::get('instructor/create-schedule', [ScheduleController::class, 'create'])->name('instructor.create_schedule');
-    Route::post('instructor/store-schedule', [ScheduleController::class, 'store'])->name('instructor.teacher_schedule_store');
-    Route::post('instructor/check-availability', [ScheduleController::class, 'check_availability'])->name('instructor.check_availability');
-    Route::get('instructor/manage-schedule', [ScheduleController::class, 'index'])->name('instructor.manage_schedule');
-});
+// (removed: abandoned ScheduleController duplicate — views/schema never existed; use the CourseController schedule routes above)
 
   
     

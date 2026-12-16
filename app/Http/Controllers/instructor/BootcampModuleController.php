@@ -111,7 +111,7 @@ class BootcampModuleController extends Controller
 
     public function sort(Request $request)
     {
-        $modules = json_decode($request->itemJSON);
+        $modules = (array) json_decode((string) $request->itemJSON);
         foreach ($modules as $key => $value) {
             $updater = $key + 1;
             BootcampModule::where('id', $value)->update(['sort' => $updater]);

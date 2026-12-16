@@ -120,7 +120,7 @@ class LessonController extends Controller
 
     public function sort(Request $request)
     {
-        $lessons = json_decode($request->itemJSON);
+        $lessons = (array) json_decode((string) $request->itemJSON);
         foreach ($lessons as $key => $value) {
             $updater = $key + 1;
             Lesson::where('id', $value)->update(['sort' => $updater]);

@@ -60,7 +60,7 @@ class SectionController extends Controller
 
     public function sort(Request $request)
     {
-        $sections = json_decode($request->itemJSON);
+        $sections = (array) json_decode((string) $request->itemJSON);
         foreach ($sections as $key => $value) {
             $updater = $key + 1;
             Section::where('id', $value)->update(['sort' => $updater]);
