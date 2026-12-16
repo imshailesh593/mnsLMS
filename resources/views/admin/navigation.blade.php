@@ -26,6 +26,25 @@
                 </li>
             @endif
 
+            @if (has_permission('admin.exam.index'))
+                <li class="sidebar-first-li first-li-have-sub {{ str_starts_with((string) $current_route, 'admin.exam.') ? 'active showMenu' : '' }}">
+                    <a href="javascript:void(0);">
+                        <span class="icon fi fi-rr-edit"></span>
+                        <div class="text">
+                            <span>{{ get_phrase('Mock Tests') }}</span>
+                        </div>
+                    </a>
+                    <ul class="first-sub-menu">
+                        <li class="first-sub-menu-title fs-14px mb-18px">{{ get_phrase('IELTS / OET / PTE') }}</li>
+                        <li class="sidebar-second-li {{ $current_route == 'admin.exam.index' ? 'active' : '' }}"><a href="{{ route('admin.exam.index') }}">{{ get_phrase('Tests') }}</a></li>
+                        <li class="sidebar-second-li {{ $current_route == 'admin.exam.import.form' ? 'active' : '' }}"><a href="{{ route('admin.exam.import.form') }}">{{ get_phrase('Import test') }}</a></li>
+                        <li class="sidebar-second-li {{ $current_route == 'admin.exam.series.create' ? 'active' : '' }}"><a href="{{ route('admin.exam.series.create') }}">{{ get_phrase('New series') }}</a></li>
+                        <li class="sidebar-second-li {{ $current_route == 'admin.exam.bands' ? 'active' : '' }}"><a href="{{ route('admin.exam.bands') }}">{{ get_phrase('Band tables') }}</a></li>
+                        <li class="sidebar-second-li"><a href="{{ route('marking.queue') }}">{{ get_phrase('Marking queue') }}</a></li>
+                    </ul>
+                </li>
+            @endif
+
 
       
             
