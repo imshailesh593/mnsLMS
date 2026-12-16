@@ -25,3 +25,18 @@ Bundles: backend has no bundle feature (empty lists); purchase buttons show "not
 - Legacy `auth_token` query-string usage across the app should move to the Authorization header (tokens end up in server logs otherwise).
 - System-hosted lesson videos/attachments are still reachable by direct public URL; moving them to private storage + signed URLs also requires switching the web player to the same signed route.
 - Flutter/PHP were not available in the build environment: none of the above has been compiled or run yet. Run `php artisan migrate` (adds `mobile_devices`), `flutter pub get && flutter analyze`, then smoke-test each flow.
+
+## Mock tests in the app (IELTS / OET / PTE)
+
+The "Mock Tests" tab (`lib/screens/mock_tests_screen.dart`) calls `POST /api/handoff {type: "exams"}`, then opens the returned
+one-time `/m/h/{nonce}` link in a WebView. The web runner (timer, autosave, speaking recorder) and the Razorpay series
+checkout run on the website inside that view. The WebView is locked to the site host (other links open externally).
+
+Microphone (Speaking section):
+- Android: `RECORD_AUDIO` is declared; `permission_handler` requests it at runtime when the page asks for the mic.
+- iOS: `NSMicrophoneUsageDescription` is set. On the Mac, after `flutter pub get`, the generated `ios/Podfile`'s
+  `post_install` must enable the permission macro, otherwise the mic request is silently denied:
+  `config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)', 'PERMISSION_MICROPHONE=1']`
+
+No licence or purchase-code verification exists anywhere in the app or the API (`/api/addon_status` and the admin
+"about" page are static local stubs with no outbound calls).

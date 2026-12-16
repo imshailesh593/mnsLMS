@@ -6,7 +6,6 @@ import 'package:academy_app/widgets/app_bar_two.dart';
 import 'package:academy_app/widgets/my_bundle_course_list_item.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../constants.dart';
 import '../models/common_functions.dart';
@@ -56,10 +55,6 @@ class _MyBundleCoursesListScreenState extends State<MyBundleCoursesListScreen> {
     _isInit = false;
     super.didChangeDependencies();
   }
-
-  void _launchURL(String url) async => await canLaunch(url)
-      ? await launch(url, forceSafariVC: false)
-      : throw 'Could not launch $url';
 
   @override
   void dispose() {

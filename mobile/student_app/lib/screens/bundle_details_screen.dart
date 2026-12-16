@@ -10,7 +10,6 @@ import 'package:academy_app/widgets/custom_text.dart';
 import 'package:academy_app/widgets/star_display_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:universal_html/html.dart' as html;
 import '../constants.dart';
 
@@ -62,10 +61,6 @@ class _BundleDetailsScreenState extends State<BundleDetailsScreen> {
   void initState() {
     super.initState();
   }
-
-  void _launchURL(String url) async => await canLaunch(url)
-      ? await launch(url, forceSafariVC: false)
-      : throw 'Could not launch $url';
 
   @override
   Widget build(BuildContext context) {

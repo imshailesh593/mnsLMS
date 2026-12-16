@@ -138,14 +138,14 @@ class MobileApiController extends ApiController
 
     public function handoff(Request $request)
     {
-        $data = $request->validate(['type' => 'required|in:course,lesson,quiz,file', 'id' => 'required|integer|min:1']);
+        $data = $request->validate(['type' => 'required|in:course,lesson,quiz,file,exams', 'id' => ['exclude_if:type,exams', 'required', 'integer', 'min:1']]);
         $user = $this->resolveApiUser($request);
         if (!$user) {
             return response()->json(['status' => false, 'message' => 'Unauthorized'], 401);
         }
 
         $nonce = Str::random(64);
-        Cache::put('handoff:' . hash('sha256', $nonce), ['user_id' => $user->id, 'type' => $data['type'], 'id' => (int) $data['id']], now()->addSeconds(90));
+        Cache::put('handoff:' . hash('sha256', $nonce), ['user_id' => $user->id, 'type' => $data['type'], 'id' => (int) ($data['id'] ?? 0)], now()->addSeconds(90));
 
         return response()->json(['status' => true, 'url' => route('mobile.handoff', ['nonce' => $nonce]), 'expires_in' => 90]);
     }

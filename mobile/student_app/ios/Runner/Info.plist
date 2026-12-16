@@ -12,6 +12,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is used to record your answers in Speaking mock tests.</string>
 	<key>CFBundleName</key>
 	<string>academy_app</string>
 	<key>CFBundlePackageType</key>

@@ -9,6 +9,7 @@ import 'home_screen.dart';
 import 'login_screen.dart';
 import 'my_wishlist_screen.dart';
 import 'my_courses_screen.dart';
+import 'mock_tests_screen.dart';
 
 class TabsScreen extends StatefulWidget {
   static const routeName = '/home';
@@ -21,6 +22,7 @@ class TabsScreen extends StatefulWidget {
 class _TabsScreenState extends State<TabsScreen> {
   List<Widget> _pages = [
     const HomeScreen(),
+    const LoginScreen(),
     const LoginScreen(),
     const LoginScreen(),
     const LoginScreen(),
@@ -70,6 +72,7 @@ class _TabsScreenState extends State<TabsScreen> {
         _pages = [
           const HomeScreen(),
           const MyCoursesScreen(),
+          const MockTestsScreen(),
           const MyWishlistScreen(),
           const AccountScreen(),
         ];
@@ -101,7 +104,7 @@ class _TabsScreenState extends State<TabsScreen> {
       backgroundColor: kBackgroundColor,
       appBar: const CustomAppBar(),
       body: _pages[_selectedPageIndex],
-      floatingActionButton: _selectedPageIndex != 3 ? FloatingActionButton(
+      floatingActionButton: (_selectedPageIndex != 2 && _selectedPageIndex != 4) ? FloatingActionButton(
         onPressed: () => _showFilterModal(context),
         backgroundColor: kDarkButtonBg,
         child: const Icon(Icons.filter_list),
@@ -120,6 +123,12 @@ class _TabsScreenState extends State<TabsScreen> {
             icon: Icon(Icons.school_outlined),
             activeIcon: Icon(Icons.school),
             label: 'My Course',
+          ),
+          BottomNavigationBarItem(
+            backgroundColor: kBackgroundColor,
+            icon: Icon(Icons.quiz_outlined),
+            activeIcon: Icon(Icons.quiz),
+            label: 'Mock Tests',
           ),
           BottomNavigationBarItem(
             backgroundColor: kBackgroundColor,

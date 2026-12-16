@@ -23,7 +23,7 @@ Future<Map<String, String>> _authHeaders() async {
 }
 
 /// One-time URL (90 s) that logs the user into the website for checkout / lesson / quiz / file.
-/// type: course | lesson | quiz | file
+/// type: course | lesson | quiz | file | exams (id is ignored for exams)
 Future<String?> getHandoffUrl(String type, int id) async {
   try {
     final r = await http.post(Uri.parse('$BASE_URL/api/handoff'),

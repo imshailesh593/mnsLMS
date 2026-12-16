@@ -41,6 +41,8 @@ class MobileWebController extends Controller
                 return redirect()->route('mobile.quiz', $entry['id']);
             case 'file':
                 return redirect()->route('mobile.file', $entry['id']);
+            case 'exams':
+                return redirect()->route('exam.index');
         }
         abort(404);
     }

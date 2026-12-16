@@ -163,6 +163,20 @@ class SecurityRegressionTest extends TestCase
         $this->assertSame(410, $this->statusOf(fn() => $this->get($url)));    // replay refused
     }
 
+    public function test_exams_handoff_signs_the_student_in_and_lands_on_the_test_catalogue(): void
+    {
+        $u = $this->student('ex@example.com');
+        $token = $u->createToken('t', ['*'])->plainTextToken;
+        $h = ['Authorization' => "Bearer $token"];
+        $this->postJson('/api/handoff', ['type' => 'bogus'], $h)->assertStatus(422);
+        $this->postJson('/api/handoff', ['type' => 'lesson'], $h)->assertStatus(422);               // id still required for other types
+        $url = $this->postJson('/api/handoff', ['type' => 'exams', 'id' => 0], $h)->assertOk()->json('url');
+        $res = $this->get($url);
+        $res->assertRedirect(route('exam.index'));
+        $this->assertAuthenticatedAs($u);
+        $this->assertSame(410, $this->statusOf(fn() => $this->get($url)));                          // single use
+    }
+
     public function test_media_url_signature_and_entitlement(): void
     {
         $u = $this->student();
