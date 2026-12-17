@@ -1,0 +1,63 @@
+{
+  "exam": "ielts_academic",
+  "skill": "listening",
+  "title": "Sample: Listening Practice 1 (demo content)",
+  "description": "Short original demo Listening test with synthetic voice audio. Replace with your own recordings.",
+  "duration_minutes": 15,
+  "is_free": true,
+  "sections": [
+    {
+      "title": "Part 1",
+      "instructions": "<p>You will hear the audio once only. Answer questions 1-6.</p>",
+      "parts": [
+        {
+          "title": "Booking a class",
+          "audio_path": "exam_audio/sample_listening_part1.mp3",
+          "groups": [
+            {
+              "instruction": "<p>Complete the form. Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>",
+              "qtype": "completion",
+              "config": {"word_limit": 2},
+              "questions": [
+                {"prompt": "Name: Maria ______", "answer": ["Santos"]},
+                {"prompt": "Class: ______ cooking", "answer": ["Thai"]},
+                {"prompt": "Day: ______ evenings", "answer": ["Thursday", "Thursdays"]},
+                {"prompt": "Start time: ______", "answer": ["6.30", "6:30", "six thirty", "6.30pm", "6.30 pm"]},
+                {"prompt": "Cost: $ ______", "answer": ["45", "forty five", "forty-five"]},
+                {"prompt": "Bring an apron and a ______", "answer": ["container"]}
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Part 2",
+      "instructions": "<p>Answer questions 7-10.</p>",
+      "parts": [
+        {
+          "title": "Library induction talk",
+          "audio_path": "exam_audio/sample_listening_part2.mp3",
+          "groups": [
+            {
+              "instruction": "<p>Choose the correct letter.</p>",
+              "qtype": "mcq_single",
+              "questions": [
+                {"prompt": "Where is the cafe?", "options": ["Ground floor", "First floor", "Second floor"], "answer": ["First floor"]},
+                {"prompt": "How long can a member use a public computer each day?", "options": ["One hour", "Two hours", "Three hours"], "answer": ["Two hours"]}
+              ]
+            },
+            {
+              "instruction": "<p>Do the statements agree with the talk? Choose TRUE, FALSE or NOT GIVEN.</p>",
+              "qtype": "tfng",
+              "questions": [
+                {"prompt": "Membership is free for students.", "answer": "true"},
+                {"prompt": "The library is open on Sundays.", "answer": "false"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
