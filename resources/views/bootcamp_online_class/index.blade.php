@@ -6,7 +6,7 @@
     <meta name="format-detection" content="telephone=no">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <link rel="shortcut icon" href="{{ asset(get_frontend_settings('favicon')) }}" />
-    <script src="{{ asset('assets/global/jquery/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ asset('assets/backend/js/jquery-3.7.1.min.js') }}"></script>
     <style type="text/css">
         .ax-outline-blue-important:first-child {
             display: none !important;

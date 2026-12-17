@@ -70,3 +70,6 @@ mobile/**/build/
 mobile/**/.dart_tool/
 mobile/**/.idea/
 node_modules/
+
+# local secrets notes
+credentials.md

@@ -105,7 +105,6 @@
     <script src="{{ asset('assets/backend/vendors/fullcalendar-6.1.15/dist/index.global.js') }}"></script>
 
     <script src="{{ asset('assets/backend/js/script.js') }}"></script>
-    <script src="{{ asset('assets/backend/js/custom.js') }}"></script>
     
     <style>
         
