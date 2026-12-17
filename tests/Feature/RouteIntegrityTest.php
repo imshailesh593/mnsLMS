@@ -53,4 +53,22 @@ class RouteIntegrityTest extends TestCase
         $this->assertSame([], $hits, 'Licence / purchase-code routes found: ' . implode(', ', $hits));
         $this->assertFileDoesNotExist(app_path('Http/Middleware/ActivationCheckMiddleware.php'));
     }
+
+    /** Named routes referenced literally in shared layouts/partials must exist (a missing one 500s every page). */
+    public function test_named_routes_used_in_shared_views_exist(): void
+    {
+        $dirs = [resource_path('views/layouts'), resource_path('views/components/home_made_by_developer'), resource_path('views/components/home_permanent_templates')];
+        $missing = [];
+        foreach ($dirs as $dir) {
+            foreach (glob($dir . '/*.blade.php') as $file) {
+                preg_match_all("/\\broute\\(\\s*'([A-Za-z0-9_.\\-]+)'/", file_get_contents($file), $m);
+                foreach (array_unique($m[1]) as $name) {
+                    if (!Route::has($name)) {
+                        $missing[] = basename($file) . ' -> ' . $name;
+                    }
+                }
+            }
+        }
+        $this->assertSame([], $missing, 'Undefined route names: ' . implode(', ', $missing));
+    }
 }

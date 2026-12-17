@@ -57,7 +57,7 @@
                                 <li><a class="dropdown-item" href="{{ route('exam.index') }}">{{ get_phrase('Mock Tests') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('my.bootcamps') }}">{{ get_phrase('My Bootcamps') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('message') }}">{{ get_phrase('Message') }}</a></li>
-                                <li><a class="dropdown-item" href="{{ route('purchase.history') }}">{{ get_phrase('Purchase History') }}</a></li>
+                                <li><a class="dropdown-item" href="{{ route('purchase_history') }}">{{ get_phrase('Purchase History') }}</a></li>
                                 <li><a class="dropdown-item" href="{{ route('my.profile') }}">{{ get_phrase('My Profile') }}</a></li>
                             @endif
                             <li><hr class="dropdown-divider"></li>
