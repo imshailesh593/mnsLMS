@@ -320,6 +320,10 @@ class StudentExamController extends Controller
         abort_unless($belongs && $part->audio_path, 404);
         abort_unless(\Illuminate\Support\Facades\Storage::disk('local')->exists($part->audio_path), 404);
         $path = \Illuminate\Support\Facades\Storage::disk('local')->path($part->audio_path);
+        // exam mode: audio plays once (window opens on first request); practice mode is unrestricted
+        if ($attempt->mode === 'exam') {
+            abort_unless(\App\Services\Exam\AudioPlayGate::allowed($attempt->id, $part->id, $path), 403, 'Audio already played');
+        }
         return response()->file($path, ['Cache-Control' => 'private, no-store']);
     }
 

@@ -269,12 +269,12 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
     s.parts.forEach(p => {
       if (p.passage) { hasPassage = true; pass.appendChild(el('div', { html: p.passage })); }
       if (p.audio_url) {
-        const a = el('audio', { src: p.audio_url, preload: 'auto' });
+        const a = el('audio', EXAM_MODE ? { preload: 'none' } : { src: p.audio_url, preload: 'auto' }); // exam mode: src is set on Play so the server window starts then
         const key = 'played_' + p.id + '_' + D.urls.save;
         if (EXAM_MODE) {
           const btn = el('button', { class: 'primary', type: 'button', text: localStorage.getItem(key) ? 'Audio already played' : '▶ Play audio (plays once)' });
           if (localStorage.getItem(key)) btn.disabled = true;
-          btn.onclick = () => { localStorage.setItem(key, '1'); btn.disabled = true; btn.textContent = 'Playing…'; a.play(); };
+          btn.onclick = () => { localStorage.setItem(key, '1'); btn.disabled = true; btn.textContent = 'Playing…'; a.src = p.audio_url; a.play(); };
           a.addEventListener('ended', () => btn.textContent = 'Audio finished'); pane.appendChild(btn);
         } else { a.controls = true; pane.appendChild(a); }
       }
