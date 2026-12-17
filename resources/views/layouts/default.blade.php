@@ -54,6 +54,12 @@
     <link rel="stylesheet" href="{{ asset('assets/frontend/default/css/custom_style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/frontend/default/css/new_responsive.css') }}">
 
+    <!-- MNS design system -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="{{ asset('assets/frontend/default/css/mns-theme.css') }}?v=3">
+
     <!-- Jquery Js -->
     <script src="{{ asset('assets/frontend/default/js/jquery-3.7.1.min.js') }}"></script>
     @stack('css')
@@ -155,7 +161,7 @@
 <style>
     
 .gradient {
-    background-image: linear-gradient( to right, #00cccc 0%, #4287f5 51%, #99e6ff 100% );
+    background-image: linear-gradient( to right, #2f6fed 0%, #2459cc 51%, #2f6fed 100% );
     transition: 0.5s;
     background-size: 200% auto;
     box-shadow: 0 0 20px #eee;
@@ -166,7 +172,7 @@
     --bg-white: #fff;
     --text-color: #6b7385;
     --color-white: #fff;
-    --color-1: #00cccc;
+    --color-1: #2f6fed;
     --color-2: #192335;
     --color-black: #000;
     --box-shadow: rgba(100, 100, 111, 0.2) 12px 11px 34px 11px;
@@ -178,7 +184,7 @@
 }
 
 .pr-wrap {
-    background-image: linear-gradient( to right, #00cccc 0%, #4287f5 51%, #99e6ff 100% );
+    background-image: linear-gradient( to right, #2f6fed 0%, #2459cc 51%, #2f6fed 100% );
     transition: 0.5s;
     background-size: 200% auto;
     box-shadow: 0 0 20px #eee;
@@ -186,7 +192,7 @@
 }
 
 .user-slider .owl-nav .owl-prev, .user-slider .owl-nav .owl-next {
-    background-image: linear-gradient( to right, #00cccc 0%, #4287f5 51%, #99e6ff 100% ) !important;
+    background-image: linear-gradient( to right, #2f6fed 0%, #2459cc 51%, #2f6fed 100% ) !important;
 }
 
 .logo-image img {
@@ -223,7 +229,7 @@ body > section > header > div > div.row.flex-md-nowrap > div.ms-lg-auto.col-auto
 }
 
 /*.profile-banner-area {*/
-/*    background: linear-gradient(90deg, #4287f5 26%, #0D98BA 93%);*/
+/*    background: linear-gradient(90deg, #2459cc 26%, #0D98BA 93%);*/
 /*    width: 100%;*/
 /*    height: 310px;*/
 /*    position: relative;*/
@@ -237,7 +243,7 @@ body > section > header > div > div.row.flex-md-nowrap > div.ms-lg-auto.col-auto
 }
 
 /*.breadcum-area {*/
-/*    background: linear-gradient(90deg, #4287f5 26%, #0D98BA 93%);*/
+/*    background: linear-gradient(90deg, #2459cc 26%, #0D98BA 93%);*/
 /*    position: relative;*/
 /*    z-index: 0;*/
 /*}*/

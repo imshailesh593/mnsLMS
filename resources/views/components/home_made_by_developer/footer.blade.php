@@ -1,128 +1,79 @@
-{{-- To make a editable image or text need to be add a "builder editable" class and builder identity attribute with a unique value --}}
-{{-- builder identity and builder editable --}}
-{{-- builder identity value have to be unique under a single file --}}
-
 @if (get_frontend_settings('recaptcha_status'))
     @push('js')
         <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     @endpush
 @endif
-
-<footer class="footer-area">
+@php
+    $mns_phone = trim((string) get_settings('phone'));
+    $mns_phone = str_contains($mns_phone, '143-52') ? '' : $mns_phone;
+    $mns_email = get_settings('system_email') ?: config('mail.from.address');
+    $mns_social = array_filter([
+        'facebook-f' => get_frontend_settings('facebook'), 'twitter' => get_frontend_settings('twitter'),
+        'linkedin-in' => get_frontend_settings('linkedin'),
+    ], fn ($u) => $u && $u !== '#');
+@endphp
+<footer class="mns-footer">
     <div class="container">
-        <div class="row">
-            <div class="col-lg-4 col-md-4">
-                <div class="footer-content">
-                    <img src="{{ get_image(get_frontend_settings('light_logo')) }}" alt="system logo">
-                    <p class="description builder-editable" builder-identity="1">{{get_phrase('It is a long established fact that a reader will be the distract by the read content of a page layout')}}.</p>
-
-                    <ul class="f-socials d-flex">
-                        <li><a href="{{ get_frontend_settings('twitter') }}"><i class="fa-brands fa-twitter"></i></a>
-                        </li>
-                        <li><a href="{{ get_frontend_settings('facebook') }}"><i class="fa-brands fa-facebook-f"></i></a></li>
-                        <li><a href="{{ get_frontend_settings('linkedin') }}"><i class="fa-brands fa-linkedin-in"></i></a></li>
-                    </ul>
-                    <div class="gradient-border2">
-                        <a href="{{ route('contact.us') }}" class="gradient-border-btn">
-                            {{ get_phrase('Contact with Us') }}
-                            <i class="fa-solid fa-arrow-right-long ms-2"></i></a>
+        <div class="row g-5">
+            <div class="col-lg-4">
+                <div class="brandline"><img src="{{ asset('assets/frontend/default/image/mns-logo.png') }}" alt="MNS Institute"><b>MNS Institute</b></div>
+                <p style="max-width:340px;line-height:1.7">{{ get_phrase('Expert-led preparation for IELTS, OET and PTE — with realistic mock tests, human marking and a clear path to your target band.') }}</p>
+                @if ($mns_social)
+                    <div class="soc">
+                        @foreach ($mns_social as $ico => $url)<a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ $ico }}"><i class="fa-brands fa-{{ $ico }}"></i></a>@endforeach
                     </div>
-                </div>
+                @endif
             </div>
-            <div class="col-lg-8 col-md-8">
-                <div class="row">
-                    <div class="col-lg-3 col-md-6">
-                        <div class="footer-widget">
-                            <h4>{{ get_phrase('Top Categories') }}</h4>
-                            <ul>
-                                @foreach (top_categories() as $category)
-                                    <li>
-                                        <a href="{{ route('courses', $category->slug) }}">
-                                            {{ ucfirst($category->title) }}</a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-
-                    </div>
-                    <div class="col-lg-3 col-md-6">
-                        <div class="footer-widget">
-                            <h4>{{ get_phrase('Useful links') }}</h4>
-                            <ul>
-                                <li><a href="{{ route('courses') }}">{{ get_phrase('Course') }}</a></li>
-                                <li><a href="{{ route('blogs') }}">{{ get_phrase('Blog') }}</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-lg-6 col-md-6">
-                        <div class="footer-widget">
-                            <h4>{{ get_phrase('Company') }}</h4>
-                            <ul>
-                                <li>
-                                    <a href="#">
-                                        {{ get_phrase('Phone : ') }}
-                                        {{ get_settings('phone') }}
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#">
-                                        {{ get_phrase('Email : ') }}
-                                        {{ get_settings('system_email') }}
-                                    </a>
-                                </li>
-                            </ul>
-                            <div class="newslater-bottom">
-                                <h4 class="builder-editable" builder-identity="2">{{ get_phrase('Newsletter') }}</h4>
-                                <p class="description builder-editable" builder-identity="3">{{ get_phrase("Subscribe to stay tuned for new web design and latest updates. Let's do it!") }}</p>
-                                <form action="{{ route('newsletter.store') }}" method="post" class="newslater-form">
-                                    @csrf
-                                    <input type="text" name="email" class="form-control" placeholder="{{ get_phrase('Email address') }}">
-                                    @if(get_frontend_settings('recaptcha_status'))
-                                        <button class="eBtn gradient g-recaptcha" data-sitekey="{{ get_frontend_settings('recaptcha_sitekey') }}" data-callback='onNewslaterSubmit' data-action='submit'>{{ get_phrase('Submit') }}</button>
-                                    @else
-                                        <button class="eBtn gradient">{{ get_phrase('Submit') }}</button>
-                                    @endif
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+            <div class="col-6 col-lg-2">
+                <h5>{{ get_phrase('Prepare') }}</h5>
+                <ul>
+                    <li><a href="{{ route('exam.index') }}">{{ get_phrase('Mock Tests') }}</a></li>
+                    <li><a href="{{ route('courses') }}">{{ get_phrase('Courses') }}</a></li>
+                    <li><a href="{{ route('bootcamps') }}">{{ get_phrase('Bootcamp') }}</a></li>
+                    <li><a href="{{ route('tutor_list') }}">{{ get_phrase('Find A Tutor') }}</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h5>{{ get_phrase('Company') }}</h5>
+                <ul>
+                    <li><a href="{{ route('about.us') }}">{{ get_phrase('About Us') }}</a></li>
+                    <li><a href="{{ route('blogs') }}">{{ get_phrase('Blog') }}</a></li>
+                    <li><a href="{{ route('faq') }}">{{ get_phrase('FAQ') }}</a></li>
+                    <li><a href="{{ route('contact.us') }}">{{ get_phrase('Contact') }}</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h5>{{ get_phrase('Stay in the loop') }}</h5>
+                <p style="font-size:14.5px;line-height:1.6">{{ get_phrase('Exam tips, new mock tests and offers — no spam.') }}</p>
+                <form action="{{ route('newsletter.store') }}" method="post" class="news" id="newslater-form">
+                    @csrf
+                    <input type="email" name="email" required placeholder="{{ get_phrase('Email address') }}">
+                    @if (get_frontend_settings('recaptcha_status'))
+                        <button class="mns-btn mns-btn-primary g-recaptcha" data-sitekey="{{ get_frontend_settings('recaptcha_sitekey') }}" data-callback="onNewslaterSubmit" data-action="submit">{{ get_phrase('Join') }}</button>
+                    @else
+                        <button class="mns-btn mns-btn-primary">{{ get_phrase('Join') }}</button>
+                    @endif
+                </form>
+                <ul class="mt-4" style="font-size:14px">
+                    @if ($mns_phone !== '')<li><i class="fa-solid fa-phone me-2"></i>{{ $mns_phone }}</li>@endif
+                    @if ($mns_email)<li><i class="fa-solid fa-envelope me-2"></i><a href="mailto:{{ $mns_email }}">{{ $mns_email }}</a></li>@endif
+                </ul>
             </div>
         </div>
-    </div>
-    <div class="footer-bottom">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8">
-                    <ul class="footer-policy">
-                        <li><a href="{{ route('about.us') }}">{{ get_phrase('About Us') }}</a></li>
-                        <li><a href="{{ route('privacy.policy') }}">{{ get_phrase('Privacy Policy') }}</a></li>
-                        <li><a href="{{ route('terms.condition') }}">{{ get_phrase('Terms And Use') }}</a></li>
-                        <li><a href="{{ route('refund.policy') }}">{{ get_phrase('Sales and Refunds') }}</a></li>
-                        <li><a href="{{ route('cookie.policy') }}">{{ get_phrase('Cookie Policy') }}</a></li>
-                        <li><a href="{{ route('faq') }}">{{ get_phrase('FAQ') }}</a></li>
-                    </ul>
-                </div>
-                <div class="col-lg-4">
-                    <div class="copyright-text">
-                        <p class="builder-editable" builder-identity="4">{{ get_phrase('© 2024 All Rights Reserved') }}</p>
-                    </div>
-                </div>
-            </div>
+        <div class="legal">
+            <span>&copy; {{ date('Y') }} MNS Institute. {{ get_phrase('All rights reserved.') }}</span>
+            <ul>
+                <li><a href="{{ route('privacy.policy') }}">{{ get_phrase('Privacy Policy') }}</a></li>
+                <li><a href="{{ route('terms.condition') }}">{{ get_phrase('Terms') }}</a></li>
+                <li><a href="{{ route('refund.policy') }}">{{ get_phrase('Refunds') }}</a></li>
+                <li><a href="{{ route('cookie.policy') }}">{{ get_phrase('Cookies') }}</a></li>
+            </ul>
         </div>
     </div>
-
 </footer>
-
-
 @push('js')
-
     <script>
         "use strict";
-
-        function onNewslaterSubmit(token) {
-            document.getElementById("newslater-form").submit();
-        }
-        
+        function onNewslaterSubmit(token) { document.getElementById("newslater-form").submit(); }
     </script>
 @endpush
