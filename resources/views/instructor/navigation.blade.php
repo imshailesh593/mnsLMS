@@ -1,9 +1,9 @@
 @php $current_route = Route::currentRouteName(); @endphp
 
 <div class="sidebar-logo-area">
-    <a href="#" class="sidebar-logos">
-        <img class="sidebar-logo-lg" height="50px" src="{{ get_image(get_frontend_settings('dark_logo')) }}" alt="">
-        <img class="sidebar-logo-sm" height="40px" src="{{ get_image(get_frontend_settings('favicon')) }}" alt="">
+    <a href="{{ route('home') }}" class="sidebar-logos mns-side-brand">
+        <img src="{{ asset('assets/frontend/default/image/mns-logo.png') }}" alt="MNS Institute">
+        <span class="sidebar-logo-lg"><b>MNS Institute</b><small>{{ $current_route && str_starts_with($current_route, 'admin') ? get_phrase('Admin') : get_phrase('Instructor') }}</small></span>
     </a>
     <button class="sidebar-cross menu-toggler d-block d-lg-none">
         <span class="fi-rr-cross"></span>

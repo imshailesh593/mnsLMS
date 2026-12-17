@@ -45,6 +45,7 @@
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backend/css/style.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backend/css/responsive.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('assets/backend/css/custom.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ asset('assets/backend/css/mns-panel.css') }}?v=3">
 
     @stack('css')
 

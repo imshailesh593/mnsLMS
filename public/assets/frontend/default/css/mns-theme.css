@@ -214,3 +214,57 @@ section[data-background] {
 .mns-nav > li > a, .mns-btn, .mns-brand { white-space: nowrap; }
 .mns-search { max-width: 230px; min-width: 150px; }
 .mns-header .bar { gap: 20px; }
+
+/* ===== Course + student area ===================================== */
+.breadcum-area, .breadcum-area.bg-white, .breadcum-area.bg-default {
+    background: linear-gradient(135deg, #0b1530 0%, #16285a 60%, #1f3f93 130%) !important;
+}
+.breadcum-area:after, .breadcum-area.bg-white:after, .breadcum-area.bg-default:after { display: none !important; }
+.breadcum-area, .breadcum-area h1, .breadcum-area h2, .breadcum-area .g-title { color: #fff; }
+.breadcum-area .g-text, .breadcum-area .text-dark, .breadcum-area a.text-dark, .breadcum-area p { color: #cfd8f3 !important; }
+.breadcum-area .breadcrumb-item a { color: #a9b9e8 !important; }
+.breadcum-area .breadcrumb-item.active, .breadcum-area .breadcrumb-item + .breadcrumb-item::before { color: #fff !important; }
+.breadcum-area svg path { stroke: currentColor; }
+.breadcum-area .col-6 svg, .breadcum-area .col-6 img { filter: brightness(0) invert(1); opacity: .85; }
+.breadcum-area .col-6 img.rounded-circle, .breadcum-area .col-6 img.image-30 { filter: none; opacity: 1; }
+.breadcum-area h4, .breadcum-area span, .breadcum-area .fw-500 { color: inherit; }
+
+.gradient-border { background: linear-gradient(135deg, #2f6fed, #7fb0ff) !important; border-radius: 18px !important; }
+.gradient-border > div, .gradient-border .inner { border-radius: 16px; }
+.my-panel, .gradient-border > * { box-shadow: var(--mns-shadow); }
+.my-panel { border-radius: 20px; border: 1px solid var(--mns-line); }
+.Mycourses-wrapper { margin-top: 36px; }
+
+/* tabs (course details, forms) */
+.nav-tabs, .course-tabs, .eNtry-tabs { border-bottom: 1px solid var(--mns-line) !important; }
+.nav-tabs .nav-link { color: var(--mns-muted); font-weight: 600; border: 0 !important; border-bottom: 2px solid transparent !important; border-radius: 0; }
+.nav-tabs .nav-link:hover { color: var(--mns-brand); }
+.nav-tabs .nav-link.active { color: var(--mns-brand) !important; border-bottom-color: var(--mns-brand) !important; background: transparent !important; }
+
+/* generic accents that were purple/teal */
+a:hover { color: var(--mns-brand); }
+.text-primary, .btn-link { color: var(--mns-brand) !important; }
+.btn-primary { background: var(--mns-brand); border-color: var(--mns-brand); border-radius: 10px; font-weight: 600; }
+.btn-primary:hover { background: var(--mns-brand-600); border-color: var(--mns-brand-600); }
+.form-check-input:checked { background-color: var(--mns-brand); border-color: var(--mns-brand); }
+.progress-bar { background: var(--mns-brand); }
+.page-link { border-radius: 8px; color: var(--mns-brand); }
+.page-item.active .page-link { background: var(--mns-brand); border-color: var(--mns-brand); }
+.cart-top-number { background: var(--mns-brand) !important; }
+.table thead th { background: var(--mns-surface); color: var(--mns-ink); font-weight: 700; border-bottom: 1px solid var(--mns-line); }
+.table td, .table th { border-color: var(--mns-line); }
+.modal-content { border-radius: 18px; border: 0; box-shadow: var(--mns-shadow-lg); }
+
+/* course details: purchase card & lists */
+.course-sidebar, .course-pricing, .pricing-card, .price-card { border-radius: 18px; }
+.eBtn.btn-outline, .btn-outline-primary { border-color: var(--mns-brand); color: var(--mns-brand); border-radius: 12px; }
+
+/* student left sidebar nav */
+.profile-info ~ ul li a, .student-sidebar li a, .gradient-border ul li a { border-radius: 10px; }
+.gradient-border ul li.active a, .gradient-border ul li a.active { color: var(--mns-brand); background: var(--mns-brand-50); }
+
+/* student/instructor panel pages */
+.profile-banner-area { background: linear-gradient(135deg, #0b1530 0%, #16285a 60%, #1f3f93 130%) !important; height: 220px !important; }
+.profile-banner-area:after { display: none !important; }
+.profile-banner-area-container { margin-top: -150px !important; }
+.profile-banner-area-container .g-title, .profile-banner-area-container > .row > [class*="col-"] > h4.g-title:first-child { color: #fff; }

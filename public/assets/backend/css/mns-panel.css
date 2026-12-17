@@ -1,0 +1,47 @@
+/* MNS Institute – admin & instructor panel skin. Loaded after custom.css. */
+:root {
+    --skinColor: #2f6fed;
+    --mns-ink: #0b1530; --mns-line: #e4e9f4; --mns-surface: #f6f8fd;
+    --grayColor: #4b5675;
+}
+body { background: #f4f6fc; font-family: 'Inter', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5, h6 { color: var(--mns-ink); letter-spacing: -.01em; }
+
+/* sidebar */
+.ol-sidebar { background: #0b1530 !important; border-right: 0; }
+.mns-side-brand { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+.mns-side-brand img { width: 38px; height: 38px; border-radius: 10px; }
+.mns-side-brand .sidebar-logo-lg { display: block; line-height: 1.15; }
+.mns-side-brand b { display: block; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.mns-side-brand small { color: #8fa2d6; font-size: 11px; text-transform: uppercase; letter-spacing: .09em; font-weight: 600; }
+.sidebar-title { color: #6f82b8 !important; letter-spacing: .1em; }
+.sidebar-first-li > a { color: #b6c3e8 !important; }
+.sidebar-first-li > a svg path, .sidebar-first-li > a i { fill: #8fa2d6; color: #8fa2d6; }
+.sidebar-first-li:hover > a, .sidebar-first-li.active > a { background: rgba(47, 111, 237, .22) !important; color: #fff !important; }
+.sidebar-first-li.active > a svg path, .sidebar-first-li:hover > a svg path { fill: #fff !important; }
+.sidebar-first-li.active > a i, .sidebar-first-li:hover > a i { color: #fff !important; }
+.sidebar-second-ul li a, .sidebar-first-li ul a { color: #9fb0dd !important; }
+.sidebar-second-ul li a:hover, .sidebar-first-li ul a:hover, .sidebar-second-ul li.active a { color: #fff !important; }
+.sidebar-cross { color: #fff; }
+
+/* header & cards */
+.ol-header, .ol-sidebar-content > .ol-header { background: #fff; border-bottom: 1px solid var(--mns-line); }
+.ol-card, .card { border-radius: 14px; border: 1px solid var(--mns-line); box-shadow: 0 1px 2px rgba(11,21,48,.04), 0 6px 18px rgba(11,21,48,.05); }
+.ol-card:hover { transform: none; }
+.ol-btn-primary, .btn-primary { background: var(--skinColor) !important; border-color: var(--skinColor) !important; border-radius: 10px; font-weight: 600; box-shadow: 0 4px 12px rgba(47,111,237,.25); }
+.ol-btn-primary:hover, .btn-primary:hover { background: #2459cc !important; }
+.form-control, .form-select { border-radius: 10px; border-color: var(--mns-line); }
+.form-control:focus, .form-select:focus { border-color: var(--skinColor); box-shadow: 0 0 0 4px rgba(47,111,237,.12); }
+.table thead th { background: var(--mns-surface); color: var(--mns-ink); font-weight: 700; }
+.table td, .table th { border-color: var(--mns-line); vertical-align: middle; }
+.badge, .ol-badge { border-radius: 99px; }
+a { color: var(--skinColor); }
+.dropdown-menu { border-radius: 12px; border-color: var(--mns-line); box-shadow: 0 16px 40px rgba(11,21,48,.14); }
+.page-item.active .page-link { background: var(--skinColor); border-color: var(--skinColor); }
+.modal-content { border-radius: 16px; border: 0; }
+
+.ol-card-body, .ol-card .ol-card { border: 0; box-shadow: none; }
+.sidebar-logo-area { align-items: center; padding: 0 18px; }
+.sidebar-logo-area .mns-side-brand { height: 72px; margin: 0; }
+.sidebar-logo-area .sidebar-logos { display: flex !important; align-items: center; }
+.mns-side-brand .sidebar-logo-lg { height: auto !important; width: auto !important; position: static !important; display: block !important; }
