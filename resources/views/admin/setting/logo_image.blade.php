@@ -120,7 +120,7 @@
                             <div class="form-group mb-2">
                                 <div class="wrapper-image-preview d-flex justify-content-center">
                                     <div class="box">
-                                        <img width="100px" src="{{ asset(get_frontend_settings('favicon')) }}" alt="">
+                                        <img width="100px" src="{{ favicon_url() }}" alt="">
                                         <div class="upload-options">
                                             <label for="favicon" class="btn ol-card p-4-text">
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

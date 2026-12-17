@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>{{ get_phrase('Download Certificate') }}</title>
-    <link rel="shortcut icon" href="{{ asset(get_frontend_settings('favicon')) }}" />
+    <link rel="shortcut icon" href="{{ favicon_url() }}" />
     <script src="{{ asset('assets/frontend/default/js/jquery-3.7.1.min.js') }}"></script>
     <script src="{{ asset('assets/global/html2canvas/html2canvas.min.js') }}"></script>
 

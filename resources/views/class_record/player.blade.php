@@ -8,7 +8,7 @@
         <!-- Required meta tags -->
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <link rel="shortcut icon" href="{{ asset(get_frontend_settings('favicon')) }}" />
+        <link rel="shortcut icon" href="{{ favicon_url() }}" />
         <link rel="stylesheet" href="{{ asset('assets/frontend/default/css/bootstrap.min.css') }}">
         <script src="{{ asset('assets/frontend/default/js/jquery-3.7.1.min.js') }}"></script>
 

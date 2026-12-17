@@ -9,7 +9,7 @@
     <title>{{ get_phrase('Edit Layout') }} | {{ config('app.name') }}</title>
     <meta content="{{ csrf_token() }}" name="csrf_token" />
 
-    <link rel="shortcut icon" href="{{ asset(get_frontend_settings('favicon')) }}" />
+    <link rel="shortcut icon" href="{{ favicon_url() }}" />
 
     <!-- owl carousel -->
     <link rel="stylesheet" href="{{ asset('assets/frontend/default/css/owl.carousel.min.css') }}">
