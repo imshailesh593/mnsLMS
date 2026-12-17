@@ -27,6 +27,7 @@ class ExamEngineTest extends TestCase
             'database/migrations/2026_12_17_000001_create_test_engine_tables.php',
             'database/migrations/2026_12_19_000001_create_exam_speaking_recordings_table.php',
             'database/migrations/2026_12_21_000001_add_skill_to_exam_sections.php',
+            'database/migrations/2026_12_27_000001_add_section_lock_and_transfer_time.php',
         ] as $path) {
             Artisan::call('migrate', ['--path' => $path, '--force' => true]);
         }

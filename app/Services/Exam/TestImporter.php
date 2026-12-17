@@ -50,6 +50,9 @@ class TestImporter
                 'description'      => $d['description'] ?? null,
                 'duration_minutes' => max(1, min(300, (int) ($d['duration_minutes'] ?? 60))),
                 'is_free'          => (bool) ($d['is_free'] ?? false),
+                // IELTS + OET lock sections by default; IELTS Listening gets a 10-minute transfer time
+                'lock_sections'    => (bool) ($d['lock_sections'] ?? (str_starts_with($type->code, 'ielts_') || $type->code === 'oet')),
+                'transfer_minutes' => max(0, min(30, (int) ($d['transfer_minutes'] ?? ($skill === 'listening' && str_starts_with($type->code, 'ielts_') ? 10 : 0)))),
                 'status'           => 'draft',
                 'created_by'       => $userId,
             ]);

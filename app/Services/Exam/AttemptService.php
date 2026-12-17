@@ -59,7 +59,11 @@ class AttemptService
                 'mode'         => $mode,
                 'status'       => 'in_progress',
                 'started_at'   => now(),
-                'deadline_at'  => $mode === 'exam' ? now()->addMinutes($test->duration_minutes) : null,
+                'deadline_at'  => $mode === 'exam' ? now()->addMinutes($test->duration_minutes + (int) $test->transfer_minutes) : null,
+                // practice mode is never locked and has no transfer phase
+                'lock_sections'    => $mode === 'exam' && (bool) $test->lock_sections,
+                'current_section'  => 0,
+                'transfer_seconds' => $mode === 'exam' ? (int) $test->transfer_minutes * 60 : 0,
             ]);
         });
     }
@@ -84,6 +88,10 @@ class AttemptService
         }
 
         $valid = $this->questionIds($a->test_id);
+        if ($a->lock_sections) {   // one-way sections: only the current section accepts answers
+            $sec = $this->questionSectionIndex($a->test_id);
+            $valid = array_filter($valid, fn($type, $qid) => ($sec[$qid] ?? -1) === (int) $a->current_section, ARRAY_FILTER_USE_BOTH);
+        }
         DB::transaction(function () use ($a, $payload, $valid, $blurDelta) {
             foreach ($payload as $qid => $row) {
                 $qid = (int) $qid;
@@ -107,6 +115,52 @@ class AttemptService
             }
         });
         return true;
+    }
+
+    /** question id => zero-based section index (same ordering the runner uses). */
+    public function questionSectionIndex(int $testId): array
+    {
+        $order = DB::table('exam_sections')->where('test_id', $testId)->orderBy('position')->orderBy('id')->pluck('id')->values()->flip();
+        $out = [];
+        foreach (DB::table('exam_questions as q')->join('exam_groups as g', 'g.id', '=', 'q.group_id')->join('exam_parts as p', 'p.id', '=', 'g.part_id')
+            ->where(fn($w) => $w->whereIn('p.section_id', $order->keys()))->select('q.id', 'p.section_id')->get() as $r) {
+            $out[$r->id] = $order[$r->section_id];
+        }
+        return $out;
+    }
+
+    public function sectionCount(int $testId): int
+    {
+        return DB::table('exam_sections')->where('test_id', $testId)->count();
+    }
+
+    /** Move a locked attempt to the next section (idempotent: only when $from is the current one). Saves $answers first. */
+    public function advance(ExamAttempt $a, int $from, array $answers = []): int
+    {
+        if ($a->status !== 'in_progress' || !$a->lock_sections) {
+            return (int) $a->current_section;
+        }
+        if ($from !== (int) $a->current_section) {
+            return (int) $a->current_section;
+        }
+        if ($answers) {
+            $this->saveAnswers($a, $answers, 0);
+            $a->refresh();
+            if ($a->status !== 'in_progress') {
+                return (int) $a->current_section;
+            }
+        }
+        if ($a->current_section < $this->sectionCount($a->test_id) - 1) {
+            ExamAttempt::where('id', $a->id)->where('current_section', $from)->increment('current_section');
+            $a->refresh();
+        }
+        return (int) $a->current_section;
+    }
+
+    /** True while the Listening transfer phase (no audio, just checking answers) is running. */
+    public function inTransfer(ExamAttempt $a): bool
+    {
+        return $a->transfer_seconds > 0 && $a->deadline_at && now()->greaterThanOrEqualTo($a->deadline_at->copy()->subSeconds($a->transfer_seconds));
     }
 
     private function questionIds(int $testId): array

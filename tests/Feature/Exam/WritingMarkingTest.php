@@ -30,6 +30,7 @@ class WritingMarkingTest extends TestCase
             'database/migrations/2026_12_19_000001_create_exam_speaking_recordings_table.php',
             'database/migrations/2026_12_20_000001_add_remark_and_ai_prescore_to_exam_evaluations.php',
             'database/migrations/2026_12_21_000001_add_skill_to_exam_sections.php',
+            'database/migrations/2026_12_27_000001_add_section_lock_and_transfer_time.php',
         ] as $p) {
             Artisan::call('migrate', ['--path' => $p, '--force' => true]);
         }
@@ -39,6 +40,7 @@ class WritingMarkingTest extends TestCase
         DB::table('languages')->insert(['name' => 'english']);
         DB::table('settings')->insert(['type' => 'language', 'description' => 'english']);
         (new ExamSeeder())->run();
+        \App\Models\Exam\ExamTest::query()->update(['lock_sections' => false]);   // these tests submit every section at once; locking is covered in SectionLockTest
         $this->test = ExamTest::where('skill', 'writing')->firstOrFail();
         $this->test->update(['status' => 'published']);
         $this->student = $this->user('student', 's@example.com');

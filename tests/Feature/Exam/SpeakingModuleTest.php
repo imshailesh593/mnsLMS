@@ -36,6 +36,7 @@ class SpeakingModuleTest extends TestCase
             'database/migrations/2026_12_19_000001_create_exam_speaking_recordings_table.php',
             'database/migrations/2026_12_20_000001_add_remark_and_ai_prescore_to_exam_evaluations.php',
             'database/migrations/2026_12_21_000001_add_skill_to_exam_sections.php',
+            'database/migrations/2026_12_27_000001_add_section_lock_and_transfer_time.php',
         ] as $path) {
             Artisan::call('migrate', ['--path' => $path, '--force' => true]);
         }
@@ -47,6 +48,7 @@ class SpeakingModuleTest extends TestCase
         DB::table('settings')->insert(['type' => 'language', 'description' => 'english']);
 
         (new ExamSeeder())->run();
+        \App\Models\Exam\ExamTest::query()->update(['lock_sections' => false]);
         $this->test = ExamTest::where('skill', 'speaking')->where('title', 'like', 'Sample:%')->firstOrFail();
         $this->test->update(['status' => 'published']);
 

@@ -91,10 +91,11 @@ class StudentExamController extends Controller
         $saved = DB::table('exam_answers')->where('attempt_id', $attempt->id)->get()->keyBy('question_id');
         $recordings = SpeakingRecording::where('attempt_id', $attempt->id)->where('status', 'ready')->get()->keyBy('question_id');
 
-        $sections = $test->sections->map(function ($s) use ($attempt, $recordings) {
+        $sections = $test->sections->map(function ($s, $idx) use ($attempt, $recordings) {
+            $hidden = $attempt->lock_sections && $idx !== (int) $attempt->current_section;   // locked sections never leave the server
             return [
-                'id' => $s->id, 'title' => $s->title, 'instructions' => HtmlSanitizer::clean($s->instructions),
-                'parts' => $s->parts->map(function (ExamPart $p) use ($attempt, $recordings) {
+                'id' => $s->id, 'title' => $s->title, 'instructions' => $hidden ? null : HtmlSanitizer::clean($s->instructions),
+                'parts' => $hidden ? [] : $s->parts->map(function (ExamPart $p) use ($attempt, $recordings) {
                     return [
                         'id' => $p->id, 'title' => $p->title,
                         'passage' => HtmlSanitizer::clean($p->passage),
@@ -123,10 +124,12 @@ class StudentExamController extends Controller
         return response()->json([
             'title' => $test->title, 'skill' => $test->skill, 'mode' => $attempt->mode,
             'remaining' => $this->svc->remainingSeconds($attempt),
+            'lock' => (bool) $attempt->lock_sections, 'current' => (int) $attempt->current_section,
+            'transfer' => (int) $attempt->transfer_seconds,
             'sections' => $sections,
             'answers' => $saved->map(fn($r) => ['a' => json_decode($r->answer, true), 'f' => (bool) $r->flagged, 't' => $r->time_spent]),
             'urls' => [
-                'save' => route('exam.save', $attempt->id), 'submit' => route('exam.submit', $attempt->id),
+                'save' => route('exam.save', $attempt->id), 'advance' => route('exam.advance', $attempt->id), 'submit' => route('exam.submit', $attempt->id),
             ],
         ])->header('Cache-Control', 'no-store');
     }
@@ -141,6 +144,22 @@ class StudentExamController extends Controller
             return response()->json(['closed' => true, 'result_url' => route('exam.result', $attempt->id)], 409);
         }
         return response()->json(['ok' => true, 'remaining' => $this->svc->remainingSeconds($attempt)]);
+    }
+
+    /** One-way move to the next section (exam mode, locked tests). */
+    public function advance(Request $request, ExamAttempt $attempt)
+    {
+        $this->mine($attempt);
+        $request->validate(['from' => 'required|integer|min:0|max:50', 'answers' => 'array|max:300']);
+        if ($attempt->status !== 'in_progress') {
+            return response()->json(['closed' => true, 'result_url' => route('exam.result', $attempt->id)], 409);
+        }
+        if ($attempt->deadline_at && now()->greaterThan($attempt->deadline_at->copy()->addSeconds(AttemptService::GRACE_SECONDS))) {
+            $this->svc->finalize($attempt);
+            return response()->json(['closed' => true, 'result_url' => route('exam.result', $attempt->id)], 409);
+        }
+        $cur = $this->svc->advance($attempt, (int) $request->input('from'), (array) $request->input('answers', []));
+        return response()->json(['ok' => true, 'current' => $cur]);
     }
 
     /** Chunked MediaRecorder upload to private storage for speaking prompts. */
@@ -164,6 +183,9 @@ class StudentExamController extends Controller
             ->where('g.qtype', 'speaking_prompt')
             ->exists();
         abort_unless($belongs, 404);
+        if ($attempt->lock_sections) {
+            abort_unless(($this->svc->questionSectionIndex($attempt->test_id)[$question] ?? -1) === (int) $attempt->current_section, 403, 'Section is locked');
+        }
 
         $request->validate([
             'chunk'            => 'required|file|max:10240',
@@ -322,6 +344,11 @@ class StudentExamController extends Controller
         $path = \Illuminate\Support\Facades\Storage::disk('local')->path($part->audio_path);
         // exam mode: audio plays once (window opens on first request); practice mode is unrestricted
         if ($attempt->mode === 'exam') {
+            if ($attempt->lock_sections) {
+                $secIdx = DB::table('exam_sections')->where('test_id', $attempt->test_id)->orderBy('position')->orderBy('id')->pluck('id')->search($part->section_id);
+                abort_unless($secIdx === (int) $attempt->current_section, 403, 'Section is locked');
+            }
+            abort_if($this->svc->inTransfer($attempt), 403, 'Audio has ended – transfer time');
             abort_unless(\App\Services\Exam\AudioPlayGate::allowed($attempt->id, $part->id, $path), 403, 'Audio already played');
         }
         return response()->file($path, ['Cache-Control' => 'private, no-store']);

@@ -20,6 +20,10 @@ body{font:15.5px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;co
 #tabs:empty{display:none}
 #tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 16px;cursor:pointer;font:600 13.5px inherit;color:#1f2a44;white-space:nowrap}
 #tabs button.on{background:var(--p);border-color:var(--p);color:#fff}
+#tabs button.locked{opacity:.45;cursor:not-allowed}
+#transferBanner{background:#fff7e0;border-bottom:1px solid #f1d28a;color:#6b4e00;padding:9px 18px;font-weight:600;font-size:14px;flex-shrink:0}
+#transferBanner.hide{display:none}
+.finishSec{margin:22px 0 8px}
 #main{flex:1;display:flex;min-height:0;gap:0;padding:6px}.pane{flex:1;overflow:auto;padding:24px 26px;background:#fff;margin:6px;border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(11,21,48,.04)}
 #passage{max-width:50%}#passage.hide{display:none}
 #nav{background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-shrink:0}
@@ -44,6 +48,7 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
 <div id="bar"><span class="t"><img src="{{ asset('assets/frontend/default/image/mns-logo.png') }}" alt="">{{ $test->title }} @if($attempt->mode==='practice')<small>(practice)</small>@endif</span>
   <span id="timer">--:--</span>
   <button class="primary" id="submitBtn">Submit</button></div>
+<div id="transferBanner" class="hide"></div>
 <div id="tabs"></div>
 <div id="main"><div id="passage" class="pane hide"></div><div id="qpane" class="pane"></div></div>
 <div id="nav"></div>
@@ -284,7 +289,22 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
       });
     });
     pass.classList.toggle('hide', !hasPassage);
+    if (D.lock && idx < D.sections.length - 1) {
+      const f = el('button', { class: 'primary finishSec', type: 'button', text: 'Finish this section and continue →' });
+      f.onclick = finishSection; pane.appendChild(f);
+    }
     refreshNav();
+  }
+
+  async function finishSection() {
+    if (!confirm('Finish this section? You will NOT be able to come back to it.')) return;
+    const payload = {}; Object.keys(answers).forEach(id => payload[id] = answers[id]);
+    try {
+      const { status, body } = await api(D.urls.advance, { from: D.current, answers: payload });
+      if (status === 409 && body.result_url) { location.href = body.result_url; return; }
+      if (!body.ok) throw new Error('advance failed');
+      dirty.clear(); await loadData(); window.scrollTo(0, 0);
+    } catch (e) { toast('Could not move to the next section – check your connection and try again'); }
   }
 
   function allQuestions() { const out = []; D.sections.forEach((s, si) => s.parts.forEach(p => p.groups.forEach(g => g.questions.forEach(q => out.push({ q, si }))))); return out; }
@@ -303,6 +323,11 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
     const t = document.getElementById('timer');
     if (remaining === null) { t.textContent = 'Practice'; return; }
     remaining = Math.max(0, remaining - 1); t.textContent = fmt(remaining); t.classList.toggle('low', remaining <= 300);
+    if (D && D.transfer > 0 && remaining <= D.transfer) {
+      const b = document.getElementById('transferBanner');
+      if (b.classList.contains('hide')) { b.textContent = 'Transfer time: the audio has ended. Use the remaining time to check and complete your answers.'; b.classList.remove('hide'); }
+      document.querySelectorAll('#qpane button.primary').forEach(x => { if (!x.classList.contains('finishSec')) { x.disabled = true; x.textContent = 'Audio ended'; } });
+    }
     if (remaining === 0) doSubmit(true);
   }
 
@@ -318,14 +343,25 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
     submitting = false; toast('Could not submit – check your connection and try again');
   }
 
-  (async function init() {
+  async function loadData() {
     const r = await fetch(DATA_URL, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
-    if (!r.ok) { document.body.innerHTML = '<p style="padding:20px">This attempt is no longer active. <a href="/exams">Back</a></p>'; return; }
+    if (!r.ok) { document.body.innerHTML = '<p style="padding:20px">This attempt is no longer active. <a href="/exams">Back</a></p>'; return false; }
     D = await r.json(); remaining = D.remaining;
-    Object.entries(D.answers || {}).forEach(([id, v]) => answers[id] = v);
-    const tabs = document.getElementById('tabs');
-    D.sections.forEach((s, i) => { const b = el('button', { type: 'button', text: s.title }); b.onclick = () => renderSection(i); tabs.appendChild(b); });
-    renderSection(0); tick();
+    Object.entries(D.answers || {}).forEach(([id, v]) => { if (!answers[id]) answers[id] = v; });
+    const tabs = document.getElementById('tabs'); tabs.innerHTML = '';
+    D.sections.forEach((s, i) => {
+      const locked = D.lock && i !== D.current;
+      const b = el('button', { type: 'button', text: (D.lock && i < D.current ? '✓ ' : '') + s.title, class: locked ? 'locked' : '' });
+      if (locked) b.title = i < D.current ? 'Section finished' : 'Locked until you finish the current section';
+      else b.onclick = () => renderSection(i);
+      tabs.appendChild(b);
+    });
+    renderSection(D.lock ? D.current : curSection); return true;
+  }
+
+  (async function init() {
+    if (!(await loadData())) return;
+    tick();
     setInterval(tick, 1000); setInterval(save, 8000);
     document.getElementById('submitBtn').onclick = () => doSubmit(false);
     window.addEventListener('beforeunload', e => { if (dirty.size) { e.preventDefault(); e.returnValue = ''; } });

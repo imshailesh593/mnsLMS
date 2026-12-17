@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('exams/attempts/{attempt}', [StudentExamController::class, 'run'])->whereNumber('attempt')->name('exam.run');
     Route::get('exams/attempts/{attempt}/data', [StudentExamController::class, 'data'])->whereNumber('attempt')->name('exam.data');
     Route::post('exams/attempts/{attempt}/save', [StudentExamController::class, 'save'])->middleware('throttle:180,1')->whereNumber('attempt')->name('exam.save');
+    Route::post('exams/attempts/{attempt}/advance', [StudentExamController::class, 'advance'])->middleware('throttle:60,1')->whereNumber('attempt')->name('exam.advance');
     Route::post('exams/attempts/{attempt}/speaking/{question}/chunk', [StudentExamController::class, 'uploadSpeakingChunk'])->middleware('throttle:180,1')->whereNumber(['attempt', 'question'])->name('exam.speaking.chunk');
     Route::post('exams/attempts/{attempt}/submit', [StudentExamController::class, 'submit'])->middleware('throttle:30,1')->whereNumber('attempt')->name('exam.submit');
     Route::get('exams/attempts/{attempt}/result', [StudentExamController::class, 'result'])->whereNumber('attempt')->name('exam.result');
