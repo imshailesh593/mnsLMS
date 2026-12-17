@@ -1,32 +1,26 @@
-@extends('layouts.default')
-@push('title', get_phrase('500 error found'))
-@push('meta')@endpush
-@push('css')@endpush
-@section('content')
-    <!-- Start About Us -->
-    <section class="pb-120 pt-30 description-style mt-5">
-        <div class="container mt-5">
-            <div class="row align-items-center">
-                <div class="col-md-5">
-                    <img src="{{asset('assets/frontend/default/image/500.png')}}" alt="">
-                </div>
-                <div class="col-md-6 ms-auto">
-                    <h1 class="g-title fs-28px mb-5 mt-5">{{ get_phrase('500 error found') }}</h1>
-                    <p class="g-text mb-4">{{ get_phrase('A technical error has occurred') }}. {{ get_phrase('Please contact with site administrator') }}.</p>
-                    <p class="mb-2 fw-bold">
-                        {{ get_phrase('Contact Email') }} :
-                        @php
-                            $contact_info = json_decode(get_frontend_settings('contact_info'), true);
-                            if (is_array($contact_info) && array_key_exists('email', $contact_info)) {
-                                echo $contact_info['email'];
-                            }
-                        @endphp
-                    </p>
-                    <a class="eBtn gradient mt-5" href="{{route('home')}}">{{get_phrase('Back to home')}}</a>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- End About Us -->
-@endsection
-@push('js')@endpush
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Temporary problem — MNS Institute</title>
+    <link rel="icon" href="/favicon.ico">
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6f8fd; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #5b6784; }
+        .box { max-width: 460px; margin: 24px; padding: 40px 32px; background: #fff; border: 1px solid #e4e9f4; border-radius: 20px; text-align: center; box-shadow: 0 8px 24px rgba(11,21,48,.07); }
+        img { width: 56px; height: 56px; border-radius: 14px; }
+        h1 { color: #0b1530; font-size: 24px; margin: 18px 0 10px; letter-spacing: -.02em; }
+        p { line-height: 1.6; margin: 0 0 22px; }
+        a { display: inline-block; background: #2f6fed; color: #fff; text-decoration: none; font-weight: 700; padding: 12px 24px; border-radius: 12px; }
+    </style>
+</head>
+<body>
+    {{-- Deliberately standalone: no layout, no database, so it still renders when the database is down. --}}
+    <div class="box">
+        <img src="/assets/frontend/default/image/mns-logo.png" alt="MNS Institute">
+        <h1>We hit a temporary problem</h1>
+        <p>Something went wrong on our side. Please wait a minute and try again. If it keeps happening, contact MNS Institute.</p>
+        <a href="/">Try again</a>
+    </div>
+</body>
+</html>
