@@ -69,7 +69,7 @@
                         </div>
                         <h4 class="g-title">{{ get_phrase('Our Address') }}</h4>
                         <p>{{ get_phrase('Our location') }}</p>
-                        <a href="#">{{ $contact_info['address'] }}</a>
+                        <a href="https://maps.google.com/?q={{ urlencode($contact_info['location'] ?? $contact_info['address']) }}" target="_blank" rel="noopener">{{ $contact_info['address'] }}</a>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6 col-sm-6 mb-30">
@@ -102,7 +102,7 @@
                         </div>
                         <h4 class="g-title">{{ get_phrase('Contact Info') }}</h4>
                         <p>{{ get_phrase('Open a chat or give us call at') }}</p>
-                        <a href="#">{{ $contact_info['phone'] }}</a>
+                        <a href="tel:{{ preg_replace('/[^+0-9]/', '', $contact_info['phone']) }}">{{ $contact_info['phone'] }}</a>
                     </div>
                 </div>
                 <div class="col-lg-4 col-md-6 col-sm-6 mb-30">
@@ -145,7 +145,7 @@
                         </div>
                         <h4 class="g-title">{{ get_phrase('Contact Email') }}</h4>
                         <p>{{ get_phrase('Send your message') }}</p>
-                        <a href="#">{{ $contact_info['email'] }}</a>
+                        <a href="mailto:{{ $contact_info['email'] }}">{{ $contact_info['email'] }}</a>
                     </div>
                 </div>
             </div>

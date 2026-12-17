@@ -319,3 +319,5 @@ section.py-56[data-background] img { width: 16px; height: 16px; }
 .qnaaccordion-two .accordion-button, .accordion-button { padding: 20px 22px; }
 .qnaaccordion-two .accordion-body, .accordion-body { padding: 0 22px 20px; }
 .qnaaccordion-two .accordion-item { background: #fff; }
+#global-form button, .global-form button[type="submit"] { background: var(--mns-brand) !important; color: #fff !important; border: 0; border-radius: 12px; font-weight: 700; padding: 13px 28px; box-shadow: 0 6px 16px rgba(47,111,237,.28); transition: .15s; }
+#global-form button:hover, .global-form button[type="submit"]:hover { background: var(--mns-brand-600) !important; transform: translateY(-1px); }

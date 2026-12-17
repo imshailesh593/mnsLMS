@@ -8,8 +8,9 @@
     $mns_phone = str_contains($mns_phone, '143-52') ? '' : $mns_phone;
     $mns_email = get_settings('system_email') ?: config('mail.from.address');
     $mns_social = array_filter([
-        'facebook-f' => get_frontend_settings('facebook'), 'twitter' => get_frontend_settings('twitter'),
-        'linkedin-in' => get_frontend_settings('linkedin'),
+        'instagram' => get_frontend_settings('instagram'), 'youtube' => get_frontend_settings('youtube'),
+        'whatsapp' => get_frontend_settings('whatsapp'), 'facebook-f' => get_frontend_settings('facebook'),
+        'twitter' => get_frontend_settings('twitter'), 'linkedin-in' => get_frontend_settings('linkedin'),
     ], fn ($u) => $u && $u !== '#');
 @endphp
 <footer class="mns-footer">
@@ -55,7 +56,8 @@
                     @endif
                 </form>
                 <ul class="mt-4" style="font-size:14px">
-                    @if ($mns_phone !== '')<li><i class="fa-solid fa-phone me-2"></i>{{ $mns_phone }}</li>@endif
+                    @if ($mns_phone !== '')<li><i class="fa-solid fa-phone me-2"></i><a href="tel:{{ preg_replace('/[^+0-9]/', '', $mns_phone) }}">{{ $mns_phone }}</a></li>@endif
+                    @if (trim((string) get_settings('address')) !== '' && !str_contains((string) get_settings('address'), 'Sydney'))<li><i class="fa-solid fa-location-dot me-2"></i>{{ get_settings('address') }}</li>@endif
                     @if ($mns_email)<li><i class="fa-solid fa-envelope me-2"></i><a href="mailto:{{ $mns_email }}">{{ $mns_email }}</a></li>@endif
                 </ul>
             </div>
