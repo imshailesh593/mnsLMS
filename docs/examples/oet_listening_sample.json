@@ -1,0 +1,64 @@
+{
+  "exam": "oet",
+  "skill": "listening",
+  "title": "OET-style Listening Practice 1 (original, abbreviated)",
+  "description": "Original practice test in the OET Listening format: Part A consultation note-completion, Part B workplace extracts, Part C presentation. Abbreviated (11 questions); synthetic-voice audio.",
+  "duration_minutes": 15,
+  "is_free": true,
+  "sections": [
+    {
+      "title": "Part A",
+      "instructions": "<p>Part A: consultation extract. Complete the notes with a word or short phrase (maximum 3 words and/or a number). The audio plays once.</p>",
+      "parts": [{
+        "title": "Knee pain consultation",
+        "audio_path": "exam_audio/oet_listening_a.mp3",
+        "groups": [{
+          "instruction": "<p><strong>Patient: Mrs Walker.</strong> Complete the nurse's notes.</p>",
+          "qtype": "completion",
+          "config": {"word_limit": 3},
+          "questions": [
+            {"prompt": "Site of pain: ______ knee", "answer": ["left"]},
+            {"prompt": "Onset: ______ weeks ago", "answer": ["three", "3"]},
+            {"prompt": "Pain score climbing stairs: ______ out of 10", "answer": ["7", "seven"]},
+            {"prompt": "Stopped ibuprofen because it upset her ______", "answer": ["stomach"]},
+            {"prompt": "Allergy: ______", "answer": ["penicillin"]},
+            {"prompt": "Advice: ice pack for ______ minutes, three times a day", "answer": ["20", "twenty"]}
+          ]
+        }]
+      }]
+    },
+    {
+      "title": "Part B",
+      "instructions": "<p>Part B: workplace extracts. Choose the answer (A, B or C) which fits best according to what you hear.</p>",
+      "parts": [{
+        "title": "Two workplace extracts",
+        "audio_path": "exam_audio/oet_listening_b.mp3",
+        "groups": [{
+          "instruction": "<p>Choose the correct answer.</p>",
+          "qtype": "mcq_single",
+          "questions": [
+            {"prompt": "Extract 1: What is the main reason for moving handover to the bedside?", "options": ["To save time for the night shift", "To involve patients in their care and reduce errors", "To reduce the number of staff needed"], "answer": ["To involve patients in their care and reduce errors"], "explanation": "The manager says the aim is to involve patients and reduce errors."},
+            {"prompt": "Extract 2: When should the nurse hold Mr Chen's dose?", "options": ["If he has not eaten", "If his systolic blood pressure is below 100", "If he complains of stomach irritation"], "answer": ["If his systolic blood pressure is below 100"], "explanation": "Hold the dose if systolic falls below one hundred and contact the doctor."}
+          ]
+        }]
+      }]
+    },
+    {
+      "title": "Part C",
+      "instructions": "<p>Part C: presentation. Choose the answer (A, B or C) which fits best according to what you hear.</p>",
+      "parts": [{
+        "title": "Preventing falls in hospital",
+        "audio_path": "exam_audio/oet_listening_c.mp3",
+        "groups": [{
+          "instruction": "<p>Choose the correct answer.</p>",
+          "qtype": "mcq_single",
+          "questions": [
+            {"prompt": "According to the speaker, which patients are at greatest risk of falling?", "options": ["Patients confined to bed", "Patients who are partly mobile", "Patients who are fully independent"], "answer": ["Patients who are partly mobile"]},
+            {"prompt": "What does the speaker say about bed rails?", "options": ["They are the most effective measure", "They are unnecessary for any patient", "They do not reduce falls on their own"], "answer": ["They do not reduce falls on their own"]},
+            {"prompt": "Why does the speaker recommend involving families?", "options": ["They can notice increased confusion early", "They can help with personal care", "They can reduce the cost of care"], "answer": ["They can notice increased confusion early"]}
+          ]
+        }]
+      }]
+    }
+  ]
+}

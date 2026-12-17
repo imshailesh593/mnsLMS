@@ -1,0 +1,76 @@
+{
+  "exam": "oet",
+  "skill": "reading",
+  "title": "OET-style Reading Practice 1 (original, abbreviated)",
+  "description": "Original practice test in the OET Reading format: Part A short texts with gap-fill summary, Part B workplace texts, Part C a long text. Abbreviated (11 questions).",
+  "duration_minutes": 25,
+  "is_free": true,
+  "sections": [
+    {
+      "title": "Part A",
+      "instructions": "<p>Part A: look at the texts and complete the summary. Use no more than 3 words from the texts for each gap.</p>",
+      "parts": [{
+        "title": "Managing mild asthma in adults",
+        "passage": "<p><strong>Text A: Clinic guideline.</strong> Adults with mild asthma should use a reliever inhaler (salbutamol) only when symptoms occur. If the reliever is needed more than twice a week, a low-dose preventer inhaler should be added. Review the patient after eight weeks.</p><p><strong>Text B: Nursing note.</strong> Patients often hold their breath for too short a time after using an inhaler. Teach them to hold for ten seconds. A spacer device improves drug delivery, especially for older adults who find coordination difficult. Rinse the mouth after using a preventer to avoid oral thrush.</p><p><strong>Text C: Patient leaflet.</strong> Common triggers include cold air, dust and pollen. Keep a diary of symptoms. Call the clinic if you wake at night with a cough on more than two nights in a week.</p>",
+        "groups": [{
+          "instruction": "<p>Complete the summary using information from the texts.</p>",
+          "qtype": "completion",
+          "config": {"word_limit": 3},
+          "questions": [
+            {"prompt": "A ______ inhaler should be used only when symptoms occur.", "answer": ["reliever"]},
+            {"prompt": "If the reliever is needed more than twice a week, a ______ inhaler should be added.", "answer": ["preventer", "low-dose preventer", "low dose preventer"]},
+            {"prompt": "Patients should hold their breath for ______ after using an inhaler.", "answer": ["ten seconds", "10 seconds"]},
+            {"prompt": "A ______ can help older adults who find coordination difficult.", "answer": ["spacer", "spacer device"]},
+            {"prompt": "Patients should rinse the mouth after a preventer to avoid oral ______.", "answer": ["thrush"]},
+            {"prompt": "Patients should keep a ______ of symptoms.", "answer": ["diary"]}
+          ]
+        }]
+      }]
+    },
+    {
+      "title": "Part B",
+      "instructions": "<p>Part B: read the workplace texts and choose the answer (A, B or C) which fits best.</p>",
+      "parts": [
+        {
+          "title": "Text 1: Memo",
+          "passage": "<p><strong>To: All ward staff. From: Infection Control.</strong><br>Following a rise in hospital-acquired infections, hand hygiene audits will take place weekly from 1 March. Auditors will observe staff without prior notice. Results will be shared at the monthly team meeting, but individual staff will not be named. Wards with consistently high compliance will be recognised in the staff newsletter.</p>",
+          "groups": [{
+            "instruction": "<p>What is the purpose of this memo?</p>",
+            "qtype": "mcq_single",
+            "questions": [
+              {"prompt": "The memo is intended to", "options": ["announce disciplinary action for non-compliance", "inform staff of upcoming unannounced hand hygiene audits", "request volunteers to carry out audits"], "answer": ["inform staff of upcoming unannounced hand hygiene audits"]}
+            ]
+          }]
+        },
+        {
+          "title": "Text 2: Email",
+          "passage": "<p><strong>Subject: Roster change.</strong><br>Hi team, due to two nurses being on sick leave, the night shift on Thursday will need an extra person. If you can cover, please tell me by Tuesday noon. Anyone who works the extra shift will receive a day off in lieu within the next fortnight. I will not be able to approve overtime payment this month.</p>",
+          "groups": [{
+            "instruction": "<p>What will staff receive for working the extra night shift?</p>",
+            "qtype": "mcq_single",
+            "questions": [
+              {"prompt": "Staff who cover the shift will be given", "options": ["overtime payment", "a day off in lieu", "a bonus in the newsletter"], "answer": ["a day off in lieu"]}
+            ]
+          }]
+        }
+      ]
+    },
+    {
+      "title": "Part C",
+      "instructions": "<p>Part C: read the text and choose the answer (A, B, C or D) which fits best.</p>",
+      "parts": [{
+        "title": "Sleep and recovery in hospital",
+        "passage": "<p>Sleep is widely regarded as essential to healing, yet hospitals are among the worst places to get it. Noise from monitors, alarms and conversation regularly exceeds recommended levels, and patients are woken for observations, medication and procedures. One study of general wards found that patients averaged fewer than five hours of sleep per night, well below the seven to nine hours recommended for adults.</p><p>The consequences extend beyond tiredness. Sleep-deprived patients report higher levels of pain, and there is evidence that poor sleep impairs immune function and slows wound healing. Older patients may also become confused, and the resulting delirium is often mistaken for the underlying illness rather than a result of disturbed sleep.</p><p>Some hospitals have introduced 'quiet time' policies, dimming lights and reducing non-urgent activity during set hours. Early results are promising, with reductions in the use of sleeping tablets. However, critics point out that such policies are difficult to maintain when staffing is stretched, and that they do not address the underlying causes, such as noise from equipment. The most effective strategy may be to cluster care activities so that patients are disturbed less often, a change that requires planning rather than additional resources.</p>",
+        "groups": [{
+          "instruction": "<p>Choose the correct answer.</p>",
+          "qtype": "mcq_single",
+          "questions": [
+            {"prompt": "What does the first paragraph suggest about hospitals?", "options": ["They provide ideal conditions for rest", "They disturb sleep despite its importance to healing", "They follow recommended noise levels", "They give patients nine hours of sleep"], "answer": ["They disturb sleep despite its importance to healing"]},
+            {"prompt": "According to the second paragraph, delirium in older patients", "options": ["is always caused by medication", "is usually harmless", "may be wrongly attributed to the illness itself", "is rare in sleep-deprived patients"], "answer": ["may be wrongly attributed to the illness itself"]},
+            {"prompt": "What does the writer suggest is the most effective strategy for improving sleep?", "options": ["Buying quieter equipment", "Introducing quiet time policies in all hospitals", "Giving more sleeping tablets", "Grouping care activities to reduce disturbances"], "answer": ["Grouping care activities to reduce disturbances"]}
+          ]
+        }]
+      }]
+    }
+  ]
+}
