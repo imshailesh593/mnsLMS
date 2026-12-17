@@ -5,7 +5,7 @@
 body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;color:#273242;background:#f5f9fa}
 .q{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
 label{display:block;padding:6px 0}input[type=text]{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}
-button{background:#754ffe;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:16px;width:100%}
+button{background:#2f6fed;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:16px;width:100%}
 .ok{background:#d9f7e4;padding:10px;border-radius:8px}.warn{background:#fff3cd;padding:10px;border-radius:8px}
 </style></head><body>
 <h2>{{ $quiz->title }}</h2>

@@ -268,3 +268,49 @@ a:hover { color: var(--mns-brand); }
 .profile-banner-area:after { display: none !important; }
 .profile-banner-area-container { margin-top: -150px !important; }
 .profile-banner-area-container .g-title, .profile-banner-area-container > .row > [class*="col-"] > h4.g-title:first-child { color: #fff; }
+
+/* ===== Remaining pages ============================================ */
+/* Light page header used by tutor booking etc. */
+.lms1-breadcrumb-section { background: linear-gradient(135deg, #0b1530 0%, #16285a 60%, #1f3f93 130%) !important; padding: 36px 0 !important; }
+.lms1-breadcrumb-section h1, .lms1-breadcrumb-section h2, .lms1-breadcrumb-section h3, .lms1-breadcrumb-section .breadcrumb-item.active, .lms1-breadcrumb-section .breadcrumb-item a { color: #fff !important; }
+.lms1-breadcrumb-section .breadcrumb-item a { color: #a9b9e8 !important; }
+.lms1-breadcrumb-section img { filter: brightness(0) invert(1); }
+
+/* Policy / about / FAQ banner (utility classes missing from this build) */
+section.py-56[data-background] { padding: 56px 0 60px !important; }
+section.py-56[data-background] .ul-ol { list-style: none; margin: 0 0 16px; padding: 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+section.py-56[data-background] .ul-ol li { display: flex; align-items: center; gap: 10px; }
+section.py-56[data-background] .ul-ol p, section.py-56[data-background] a { margin: 0; color: #cfd8f3; font-size: 15px; font-weight: 600; }
+section.py-56[data-background] .ul-ol li:last-child p { color: #fff; }
+section.py-56[data-background] h4, section.py-56[data-background] h1 { color: #fff; font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.025em; margin: 0; line-height: 1.15; }
+section.py-56[data-background] img { width: 16px; height: 16px; }
+.course-details-wraper .description-style { max-width: 860px; margin-left: 0; margin-right: auto; color: var(--mns-ink-2); font-size: 16.5px; line-height: 1.8; }
+.course-details-wraper .description-style h1, .course-details-wraper .description-style h2, .course-details-wraper .description-style h3 { margin: 1.6em 0 .5em; font-weight: 800; }
+.course-details-wraper .description-style p, .course-details-wraper .description-style li { color: var(--mns-muted); }
+.course-details-wraper .description-style ul, .course-details-wraper .description-style ol { padding-left: 1.3em; }
+.course-details-wraper.pb-120 { padding-bottom: 80px; }
+.pt-30 { padding-top: 30px; }
+
+/* FAQ accordion */
+.accordion-item { border: 1px solid var(--mns-line) !important; border-radius: 14px !important; margin-bottom: 12px; overflow: hidden; }
+.accordion-button { font-weight: 700; color: var(--mns-ink); background: #fff; }
+.accordion-button:not(.collapsed) { color: var(--mns-brand); background: var(--mns-brand-50); box-shadow: none; }
+
+/* Auth pages */
+.login-area { padding: 48px 0 72px; background: var(--mns-surface); }
+.login-area .row { align-items: stretch; }
+.mns-auth-side { height: 100%; min-height: 520px; border-radius: 24px; padding: 44px 40px; color: #cfd8f3; display: flex; flex-direction: column; gap: 18px;
+    background: radial-gradient(520px 300px at 90% -5%, rgba(127,176,255,.4), transparent 60%), linear-gradient(160deg, #0b1530 0%, #16285a 100%); }
+.mns-auth-side h2 { color: #fff; font-size: clamp(28px, 3vw, 38px); font-weight: 800; line-height: 1.15; margin: 28px 0 6px; letter-spacing: -.025em; }
+.mns-auth-side ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.mns-auth-side li { display: flex; gap: 12px; align-items: center; font-size: 16px; }
+.mns-auth-side li i { color: #7fb0ff; }
+.login-area .login-form, .login-area .global-form { background: #fff; border: 1px solid var(--mns-line); border-radius: 24px; padding: 40px; box-shadow: var(--mns-shadow); margin-top: 0 !important; }
+.login-area .g-title { font-size: 28px; font-weight: 800; }
+.login-area .form-label { font-weight: 600; color: var(--mns-ink); }
+.login-area .form-control { height: 50px; }
+.login-area .remember-me a, .login-area a { color: var(--mns-brand) !important; font-weight: 600; }
+@media (max-width: 767px) { .mns-auth-side { min-height: 0; margin-bottom: 20px; padding: 28px 24px; } .login-area .login-form, .login-area .global-form { padding: 26px 22px; } }
+
+/* 404 + empty states */
+.page-404, .error-area { background: var(--mns-surface); }

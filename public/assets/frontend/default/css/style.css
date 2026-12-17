@@ -5258,7 +5258,7 @@ a#team-training-header-menu-icon svg{
     gap: 4px;
     padding: 10px 23px;
     border-radius: 6px;
-    background: #754FFE;
+    background: #2f6fed;
     color: var(--whiteColor);
     font-family: 'Inter';
     font-size: 12px;
@@ -5287,7 +5287,7 @@ a#team-training-header-menu-icon svg{
     gap: 4px;
     padding: 10px 23px;
     border-radius: 6px;
-    background: #754FFE;
+    background: #2f6fed;
     color: var(--whiteColor);
     font-family: 'Inter';
     font-size: 14px;
@@ -5316,7 +5316,7 @@ a#team-training-header-menu-icon svg{
     gap: 4px;
     padding: 12px 24px;
     border-radius: 6px;
-    background: #754FFE;
+    background: #2f6fed;
     color: var(--whiteColor);
     font-family: 'Inter';
     font-size: 14px;
@@ -5345,8 +5345,8 @@ a#team-training-header-menu-icon svg{
     gap: 4px;
     padding: 9px 22px;
     border-radius: 6px;
-    border: 1px solid #754FFE;
-    color: #754FFE;
+    border: 1px solid #2f6fed;
+    color: #2f6fed;
     font-family: 'Inter';
     font-size: 12px;
     font-style: normal;
@@ -5354,18 +5354,18 @@ a#team-training-header-menu-icon svg{
     line-height: normal;
 }
 .btn-outline-purple-sm path{
-    fill: #754FFE;
+    fill: #2f6fed;
     transition: .3s;
 }
 .btn-outline-purple-sm:hover{
     color: var(--whiteColor);
-    background: #754FFE;
-    border-color: #754FFE;
+    background: #2f6fed;
+    border-color: #2f6fed;
 }
 .btn-outline-purple-sm:active{
     color: var(--whiteColor) !important;
-    background: #754FFE !important;
-    border-color: #754FFE !important;
+    background: #2f6fed !important;
+    border-color: #2f6fed !important;
 }
 .btn-outline-purple-sm:hover path{
     fill: var(--whiteColor);
@@ -5382,8 +5382,8 @@ a#team-training-header-menu-icon svg{
     gap: 4px;
     padding: 9px 22px;
     border-radius: 6px;
-    border: 1px solid #754FFE;
-    color: #754FFE;
+    border: 1px solid #2f6fed;
+    color: #2f6fed;
     font-family: 'Inter';
     font-size: 14px;
     font-style: normal;
@@ -5391,18 +5391,18 @@ a#team-training-header-menu-icon svg{
     line-height: normal;
 }
 .btn-outline-purple-sm2 path{
-    fill: #754FFE;
+    fill: #2f6fed;
     transition: .3s;
 }
 .btn-outline-purple-sm2:hover{
     color: var(--whiteColor);
-    background: #754FFE;
-    border-color: #754FFE;
+    background: #2f6fed;
+    border-color: #2f6fed;
 }
 .btn-outline-purple-sm2:active{
     color: var(--whiteColor) !important;
-    background: #754FFE !important;
-    border-color: #754FFE !important;
+    background: #2f6fed !important;
+    border-color: #2f6fed !important;
 }
 .btn-outline-purple-sm2:hover path{
     fill: var(--whiteColor);
@@ -5539,8 +5539,8 @@ a#team-training-header-menu-icon svg{
     border-color: #6E798A;
 }
 .form-checkbox-input:checked {
-	background-color: #754FFE;
-	border-color: #754FFE !important;
+	background-color: #2f6fed;
+	border-color: #2f6fed !important;
 }
 .form-checkbox .form-checkbox-input {
 	margin-left: -27px;
@@ -5564,7 +5564,7 @@ a#team-training-header-menu-icon svg{
     padding: 1px 0;
 }
 .form-checkbox-input:checked ~ .form-checkbox-label{
-    color: #754FFE;
+    color: #2f6fed;
 }
 
 .side-accordion-price{
@@ -5597,8 +5597,8 @@ a#team-training-header-menu-icon svg{
 	height: 5px !important;
 }
 .lms-slider-range-wrapper .ui-widget-header {
-	border: 1px solid #754FFE !important;
-	background: #754FFE !important;
+	border: 1px solid #2f6fed !important;
+	background: #2f6fed !important;
 }
 .lms-slider-range-wrapper .ui-slider-horizontal .ui-slider-range {
 	height: 6px !important;
@@ -5653,20 +5653,20 @@ a#team-training-header-menu-icon svg{
     display: block;
 }
 .lms1-sidebar-btn:hover{
-    border-color: #754FFE;
-    background: #754FFE;
+    border-color: #2f6fed;
+    background: #2f6fed;
     color: var(--whiteColor);
 }
 .lms1-sidebar-btn:active{
-    border-color: #754FFE !important;
-    background: #754FFE !important;
+    border-color: #2f6fed !important;
+    background: #2f6fed !important;
     color: var(--whiteColor) !important;
 }
 .sm-search-btn{
     width: 28px;
     height: 28px;
     border-radius: 4px;
-    background: #754FFE;
+    background: #2f6fed;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -5691,14 +5691,14 @@ a#team-training-header-menu-icon svg{
     transition: .3s;
 }
 .sm-search-input:hover{
-    border-color: #754FFE;
+    border-color: #2f6fed;
 }
 .sm-search-input:focus{
-    border-color: #754FFE;
+    border-color: #2f6fed;
     color: #6E798A;
 }
 .sm-search-input:has(~ .sm-search-btn:hover){
-    border-color: #754FFE;
+    border-color: #2f6fed;
 }
 /* Select */
 .lms-sm-select{
@@ -5777,11 +5777,11 @@ a#team-training-header-menu-icon svg{
     width: 20px;
 }
 .lms1-video-player .plyr--video .plyr__control:hover{
-    background: #754FFE;
+    background: #2f6fed;
     color: var(--whiteColor);
 }
 .lms1-video-player .plyr--full-ui input[type=range]{
-    color: #754FFE;
+    color: #2f6fed;
 }
 .tutor-bootcamp-video{
     width: 267px;
@@ -5820,7 +5820,7 @@ a#team-training-header-menu-icon svg{
 }
 .lms-pagination-link.active,
 .lms-pagination-link:hover{
-    background: #754FFE;
+    background: #2f6fed;
     color: var(--whiteColor);
 }
 .lms-pagination-link path{
@@ -5860,7 +5860,7 @@ a#team-training-header-menu-icon svg{
     transition: .3s;
 }
 .svg-link:hover path{
-    fill: #754FFE;
+    fill: #2f6fed;
 }
 .gap-5px{
     gap: 5px !important;
@@ -5891,11 +5891,11 @@ a#team-training-header-menu-icon svg{
     line-height: 100%; /* 14px */
 }
 .lms-btn-secondary:hover{
-    background: #754FFE;
+    background: #2f6fed;
     color: var(--whiteColor);
 }
 .lms-btn-secondary:active{
-    background: #754FFE !important;
+    background: #2f6fed !important;
     color: var(--whiteColor) !important;
 }
 
@@ -5922,13 +5922,13 @@ a#team-training-header-menu-icon svg{
 }
 .lms-sm-btn-outline-secondary:hover{
     color: var(--whiteColor);
-    background: #754FFE;
-    border-color: #754FFE;
+    background: #2f6fed;
+    border-color: #2f6fed;
 }
 .lms-sm-btn-outline-secondary:active{
     color: var(--whiteColor) !important;
-    background: #754FFE !important;
-    border-color: #754FFE !important;
+    background: #2f6fed !important;
+    border-color: #2f6fed !important;
 }
 .lms-sm-btn-outline-secondary:hover path{
     fill: var(--whiteColor);
@@ -6010,7 +6010,7 @@ a#team-training-header-menu-icon svg{
     left: 0;
     height: 2px;
     width: 100%;
-    background: #754FFE;
+    background: #2f6fed;
     border-radius: 8px;
 }
 .tutor-tab-link path{
@@ -6026,15 +6026,15 @@ a#team-training-header-menu-icon svg{
 	color: #1E293B;
 }
 .nav-pills .nav-link.tutor-tab-link.active {
-	color: #754FFE;
+	color: #2f6fed;
 	background-color: transparent;
 }
 .nav-pills .nav-link.tutor-tab-link.active path{
-	stroke: #754FFE;
+	stroke: #2f6fed;
 }
 .nav-pills .nav-link.tutor-tab-link.svg-fill.active path{
 	stroke: inherit;
-	fill: #754FFE;
+	fill: #2f6fed;
 }
 
 .icontext-link{
@@ -6055,7 +6055,7 @@ a#team-training-header-menu-icon svg{
     font-size: 18px;
 }
 .icontext-link:hover{
-    color: #754FFE;
+    color: #2f6fed;
 }
 
 /* Flat Pickr */
@@ -6065,7 +6065,7 @@ a#team-training-header-menu-icon svg{
 }
 .flat-picker-dropdown .flatpickr-months .flatpickr-prev-month:hover svg path, 
 .flat-picker-dropdown .flatpickr-months .flatpickr-next-month:hover svg path {
-	fill: #754FFE;
+	fill: #2f6fed;
 }
 
 .flat-picker-dropdown .flatpickr-day.selected, 
@@ -6086,8 +6086,8 @@ a#team-training-header-menu-icon svg{
 .flat-picker-dropdown .flatpickr-day.selected.nextMonthDay, 
 .flat-picker-dropdown .flatpickr-day.startRange.nextMonthDay, 
 .flat-picker-dropdown .flatpickr-day.endRange.nextMonthDay {
-	background: #754FFE;
-	border-color: #754FFE;
+	background: #2f6fed;
+	border-color: #2f6fed;
 }
 .date-picker-input{
     border-radius: 8px;
@@ -6106,10 +6106,10 @@ a#team-training-header-menu-icon svg{
     line-height: 100%; /* 14px */
 }
 .date-picker-input:hover{
-    border-color: #754FFE;
+    border-color: #2f6fed;
 }
 .date-picker-input:focus{
-    border-color: #754FFE;
+    border-color: #2f6fed;
     color: #6E798A;
 }
 
@@ -6152,8 +6152,8 @@ a#team-training-header-menu-icon svg{
 
 .tutor-single-service:hover .lms-sm-btn-outline-secondary{
     color: var(--whiteColor);
-    background: #754FFE;
-    border-color: #754FFE;
+    background: #2f6fed;
+    border-color: #2f6fed;
 }
 .tutor-single-service:hover .lms-sm-btn-outline-secondary:hover{
     background: #5324FF;
@@ -6244,7 +6244,7 @@ a#team-training-header-menu-icon svg{
     pointer-events: none;
 }
 .date-check-input:checked ~ .date-check-btn{
-    background: #754FFE;
+    background: #2f6fed;
     color: var(--whiteColor);
 }
 .date-check-input:checked ~ .date-check-btn .date-checkbox-day,
@@ -6406,7 +6406,7 @@ a#team-training-header-menu-icon svg{
     height: 8px;
 }
 .lms-progress .progress-bar{
-    background: #754FFE;
+    background: #2f6fed;
 }
 .tutor-rating-progress{
     width: 341px;
@@ -6457,10 +6457,10 @@ a#team-training-header-menu-icon svg{
     transition: .3s;
 }
 .icontext-link2:hover{
-    color: #754FFE;
+    color: #2f6fed;
 }
 .icontext-link2:hover path{
-    stroke: #754FFE;
+    stroke: #2f6fed;
 }
 .single-comment-wrap:not(:last-child){
     margin-bottom: 30px;
@@ -6475,7 +6475,7 @@ a#team-training-header-menu-icon svg{
     line-height: 100%; /* 16px */
 }
 .text-link:hover{
-    color: #754FFE;
+    color: #2f6fed;
 }
 
 .all-reply-wrap{
@@ -6522,10 +6522,10 @@ a#team-training-header-menu-icon svg{
     line-height: 100%; /* 14px */
 }
 .lms-form-control:hover{
-    border-color: #754FFE;
+    border-color: #2f6fed;
 }
 .lms-form-control:focus{
-    border-color: #754FFE;
+    border-color: #2f6fed;
     color: #6E798A;
 }
 textarea.lms-form-control{

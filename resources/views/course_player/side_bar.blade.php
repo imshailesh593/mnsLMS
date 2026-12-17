@@ -27,7 +27,7 @@
 
 <style>
     .checkbox-icon {
-        color: #754ffe;
+        color: #2f6fed;
     }
 </style>
 

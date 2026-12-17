@@ -112,14 +112,14 @@
                 $('#filter-tutors').trigger('submit');
             });
 
-            var minFee = {{ $min_fee }};
-            var maxFee = {{ $max_fee }};
+            var minFee = {{ (float) ($min_fee ?: 0) }};
+            var maxFee = {{ (float) ($max_fee ?: 0) }};
 
             // Initialize the slider with independent handle movement
             $("#lms-slider-range").slider({
                 range: true,
-                min: {{ $lowestFee }},
-                max: {{ $highestFee }},
+                min: {{ (float) ($lowestFee ?: 0) }},
+                max: {{ (float) ($highestFee ?: 0) }},
                 values: [minFee, maxFee],
                 slide: function(event, ui) {
                     // Ensure the min handle doesn't exceed the max handle and vice versa
