@@ -3,9 +3,9 @@
         <div class="col-md-12">
             <div class="course-playing-header d-flex align-items-center justify-content-between py-1">
                 <div class="course-play-logo">
-                    <a href="{{ route('home') }}">
-                        <img class="d-none d-lg-block" src="{{ asset(get_frontend_settings('light_logo')) }}"
-                            alt="" height="40px">
+                    <a href="{{ route('home') }}" class="mns-player-brand">
+                        <img src="{{ asset('assets/frontend/default/image/mns-logo.png') }}" alt="MNS Institute">
+                        <b class="d-none d-lg-inline">MNS Institute</b>
                     </a>
                 </div>
                 <div class="playing-video-title py-2">

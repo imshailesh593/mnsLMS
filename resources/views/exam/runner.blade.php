@@ -4,30 +4,44 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $test->title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
+:root{--p:#2f6fed;--p6:#2459cc;--p5:#eef4ff;--ink:#0b1530;--line:#e4e9f4}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif;color:#1f2937;background:#f3f4f6;display:flex;flex-direction:column;
+body{font:15.5px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;color:#1f2a44;background:#f4f6fc;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
   @if($attempt->mode==='exam') user-select:none; @endif}
-#bar{background:#111827;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}
-#bar .t{font-weight:600}#timer{font:600 20px ui-monospace,monospace;background:#374151;border-radius:8px;padding:4px 12px}
-#timer.low{background:#b91c1c}#tabs{display:flex;gap:6px;background:#e5e7eb;padding:6px 10px;overflow:auto}
-#tabs button{border:0;background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer}#tabs button.on{background:#754ffe;color:#fff}
-#main{flex:1;display:flex;min-height:0}.pane{flex:1;overflow:auto;padding:16px;background:#fff;margin:8px;border-radius:10px}
+#bar{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px;gap:14px;flex-shrink:0}
+#bar .t{font-weight:700;display:flex;align-items:center;gap:11px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bar .t img{width:30px;height:30px;border-radius:8px;flex-shrink:0}#bar .t small{background:rgba(255,255,255,.12);border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:600}
+#timer{font:700 19px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 14px;letter-spacing:.04em}
+#timer.low{background:#d92d20;border-color:#d92d20;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.7}}
+#tabs{display:flex;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;overflow:auto;flex-shrink:0}
+#tabs:empty{display:none}
+#tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 16px;cursor:pointer;font:600 13.5px inherit;color:#1f2a44;white-space:nowrap}
+#tabs button.on{background:var(--p);border-color:var(--p);color:#fff}
+#main{flex:1;display:flex;min-height:0;gap:0;padding:6px}.pane{flex:1;overflow:auto;padding:24px 26px;background:#fff;margin:6px;border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(11,21,48,.04)}
 #passage{max-width:50%}#passage.hide{display:none}
-#nav{background:#fff;border-top:1px solid #e5e7eb;padding:8px 12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
-#nav button{width:32px;height:32px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer;font-size:13px}
-#nav button.done{background:#dcfce7;border-color:#22c55e}#nav button.flag{border-color:#f59e0b;box-shadow:inset 0 0 0 2px #f59e0b}
-.q{padding:10px 0;border-bottom:1px solid #f1f5f9}.q .n{display:inline-block;min-width:28px;font-weight:700}
-.q label{display:block;padding:3px 0}.q input[type=text]{width:260px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px}
-.ins{background:#f8fafc;border-left:4px solid #754ffe;padding:8px 12px;margin:12px 0;border-radius:6px}
-.flagbtn{font-size:12px;margin-left:8px;border:0;background:none;color:#b45309;cursor:pointer}
-button.primary{background:#754ffe;color:#fff;border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
-audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:60px;right:16px;background:#111827;color:#fff;padding:8px 14px;border-radius:8px;display:none}
-@media(max-width:800px){#main{flex-direction:column}#passage{max-width:100%}}
+#nav{background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-shrink:0}
+#nav button{min-width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;font:600 13px inherit;color:#1f2a44}
+#nav button:hover{border-color:var(--p)}
+#nav button.done{background:#e7f8ef;border-color:#12b76a;color:#067647}#nav button.flag{border-color:#f79009;box-shadow:inset 0 0 0 2px #f79009}
+.q{padding:14px 0;border-bottom:1px solid #eef1f8}.q .n{display:inline-block;min-width:30px;font-weight:800;color:var(--p)}
+.q label{display:block;padding:6px 10px;border-radius:9px;cursor:pointer}.q label:hover{background:var(--p5)}
+.q input[type=text]{width:280px;max-width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.q input[type=text]:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(47,111,237,.12)}
+.ins{background:var(--p5);border-left:4px solid var(--p);padding:11px 15px;margin:12px 0;border-radius:10px;color:#1f2a44}
+.flagbtn{font-size:12px;margin-left:8px;border:0;background:none;color:#b54708;cursor:pointer;font-weight:600}
+button.primary{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 20px;cursor:pointer;font:700 14px inherit;box-shadow:0 4px 12px rgba(47,111,237,.3)}
+button.primary:hover{background:var(--p6)}
+audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:70px;right:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:11px;display:none;font-weight:600;box-shadow:0 10px 30px rgba(11,21,48,.3)}
+textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.6}
+.q select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;max-width:100%}
+@media(max-width:800px){#main{flex-direction:column}#passage{max-width:100%}.pane{padding:18px}#bar{padding:0 12px}}
 </style>
 </head>
 <body>
-<div id="bar"><span class="t">{{ $test->title }} @if($attempt->mode==='practice')<small>(practice)</small>@endif</span>
+<div id="bar"><span class="t"><img src="{{ asset('assets/frontend/default/image/mns-logo.png') }}" alt="">{{ $test->title }} @if($attempt->mode==='practice')<small>(practice)</small>@endif</span>
   <span id="timer">--:--</span>
   <button class="primary" id="submitBtn">Submit</button></div>
 <div id="tabs"></div>
@@ -138,7 +152,7 @@ audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:60px;right:16px;backg
       const micBtn = el('button', { type: 'button', style: 'padding:6px 12px;border:1px solid #cbd5e1;background:#fff;border-radius:6px;cursor:pointer', text: 'Check Mic' });
       const prepSec = Number(g.prep_seconds || 0);
       const talkSec = Number(g.talk_seconds || 60);
-      const prepBtn = prepSec > 0 ? el('button', { type: 'button', style: 'padding:6px 12px;border:1px solid #754ffe;color:#754ffe;background:#fff;border-radius:6px;cursor:pointer', text: 'Start ' + prepSec + 's Prep' }) : null;
+      const prepBtn = prepSec > 0 ? el('button', { type: 'button', style: 'padding:6px 12px;border:1px solid #2f6fed;color:#2f6fed;background:#fff;border-radius:6px;cursor:pointer', text: 'Start ' + prepSec + 's Prep' }) : null;
       const recBtn = el('button', { type: 'button', class: 'primary', text: q.recording_url ? 'Re-record' : 'Start Recording' });
       const stopBtn = el('button', { type: 'button', style: 'padding:8px 14px;border:0;border-radius:8px;background:#b91c1c;color:#fff;cursor:pointer;display:none', text: 'Stop Recording' });
       const audioEl = el('audio', { controls: 'true', style: 'margin-top:10px;' + (q.recording_url ? '' : 'display:none') });

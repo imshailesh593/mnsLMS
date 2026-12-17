@@ -1,0 +1,46 @@
+/* MNS Institute – course player skin. Loaded after the player's own CSS. */
+:root { --mns-brand: #2f6fed; --mns-brand-600: #2459cc; --mns-brand-50: #eef4ff; --mns-ink: #0b1530; --mns-line: #e4e9f4; }
+body { font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif; background: #f4f6fc !important; -webkit-font-smoothing: antialiased; color: #1f2a44; }
+
+/* header */
+.playing-header-section { background: var(--mns-ink) !important; border-bottom: 1px solid rgba(255,255,255,.08); }
+.course-playing-header { padding: 8px 0 !important; }
+.mns-player-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.mns-player-brand img { width: 34px; height: 34px; border-radius: 9px; }
+.mns-player-brand b { color: #fff; font-weight: 800; font-size: 15px; }
+.playing-video-title .title { color: #fff; font-weight: 600; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.playing-header-btns a { border-radius: 10px !important; border: 1px solid rgba(255,255,255,.22) !important; color: #fff !important; font-weight: 600; transition: .15s; }
+.playing-header-btns a:hover { background: rgba(255,255,255,.12); border-color: #fff !important; }
+
+/* video + panels */
+.video-playlist-section { padding-top: 14px; }
+.video-playlist-section .plyr, .video-playlist-section .video-player, #player_content > div:first-child { border-radius: 16px; overflow: hidden; }
+.plyr { --plyr-color-main: var(--mns-brand); }
+.course-content-playlist, .course-video-navtab, .course-video-tab-content { background: #fff; border: 1px solid var(--mns-line); border-radius: 16px; box-shadow: 0 1px 2px rgba(11,21,48,.04), 0 8px 22px rgba(11,21,48,.05); }
+.course-content-playlist .heading { border-bottom: 1px solid var(--mns-line); }
+.course-content-playlist .heading h4, .course-content-playlist .heading .title { color: var(--mns-ink); font-weight: 800; }
+
+/* curriculum accordion */
+.course-playlist-accordion .accordion-button:not(.collapsed) { color: var(--mns-brand) !important; font-weight: 700; }
+.course-playlist-accordion .accordion-button { font-weight: 700; color: var(--mns-ink); }
+.coourse-playlist-item { border-radius: 11px !important; transition: background .15s; }
+.coourse-playlist-item:hover { background: var(--mns-brand-50); }
+.coourse-playlist-item.active { background: var(--mns-brand) !important; color: #fff; }
+.coourse-playlist-item.active * { color: #fff !important; }
+
+/* tabs under video */
+.course-video-navtab .nav-pills .nav-link { color: #5b6784; font-weight: 600; }
+.course-video-navtab .nav-pills .nav-link.active, .course-video-navtab .nav-pills .show > .nav-link { color: var(--mns-brand) !important; }
+.course-video-navtab .nav-pills .nav-link::after, .course-video-navtab .nav-pills .nav-link.active::after { background: var(--mns-brand) !important; height: 2px; }
+
+/* buttons & progress */
+.gradient, .btn-primary, .eBtn { background-image: none !important; background: var(--mns-brand) !important; border-color: var(--mns-brand) !important; color: #fff !important; border-radius: 10px; box-shadow: 0 4px 12px rgba(47,111,237,.25); }
+.gradient:hover, .btn-primary:hover { background: var(--mns-brand-600) !important; }
+.progress-bar, .progress .bar { background: var(--mns-brand) !important; }
+.form-control, .form-select { border-radius: 10px; border-color: var(--mns-line); }
+.form-control:focus { border-color: var(--mns-brand); box-shadow: 0 0 0 4px rgba(47,111,237,.12); }
+a { color: var(--mns-brand); }
+.plyr, .plyr--video { --plyr-color-main: #2f6fed; }
+.plyr__control--overlaid { background: rgba(47,111,237,.92) !important; }
+.plyr--full-ui input[type=range] { color: #2f6fed; }
+.course-content-playlist .heading { border-bottom: 0 !important; }
