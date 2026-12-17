@@ -11,7 +11,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta content="" name="description" />
     <meta content="" name="author" />
-    <link rel="shortcut icon" href="{{ asset(get_frontend_settings('favicon')) }}" />
+    <link rel="shortcut icon" href="{{ favicon_url() }}" />
     <meta content="{{ csrf_token() }}" name="csrf_token" />
     @stack('meta')
     <!-- End meta -->

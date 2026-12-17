@@ -886,6 +886,16 @@ if (!function_exists('get_frontend_settings')) {
         }
     }
 }
+if (!function_exists('favicon_url')) {
+    function favicon_url()
+    {
+        $path = get_frontend_settings('favicon');
+        if ($path && file_exists(public_path($path))) {
+            return asset($path);
+        }
+        return asset('assets/frontend/default/image/favicon.png');
+    }
+}
 if (!function_exists('check_registered')) {
     function check_registered($email = "")
     {
