@@ -150,12 +150,7 @@
                 </div>
             </div>
             <div class="row section-padding">
-                <div class="col-lg-5">
-                    <div class="conatact-map">
-                        <iframe class="border-0" src="https://maps.google.com/maps?q={{ $contact_info['location'] }}&hl=es&z=14&amp;output=embed" width="600" height="450" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    </div>
-                </div>
-                <div class="col-lg-7">
+                <div class="col-lg-8 mx-auto">
                     <div class="contact-left">
                         <h4 class="g-title">{{ get_phrase('Send Message') }}</h4>
                         <form action="{{ route('contact.store') }}" method="post" class="global-form mt-25" id="global-form">@csrf
