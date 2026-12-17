@@ -284,7 +284,9 @@ section.py-56[data-background] .ul-ol p, section.py-56[data-background] a { marg
 section.py-56[data-background] .ul-ol li:last-child p { color: #fff; }
 section.py-56[data-background] h4, section.py-56[data-background] h1 { color: #fff; font-size: clamp(30px, 4vw, 44px); font-weight: 800; letter-spacing: -.025em; margin: 0; line-height: 1.15; }
 section.py-56[data-background] img { width: 16px; height: 16px; }
-.course-details-wraper .description-style { max-width: 860px; margin-left: 0; margin-right: auto; color: var(--mns-ink-2); font-size: 16.5px; line-height: 1.8; }
+.course-details-wraper .description-style > * { max-width: 860px; }
+.course-details-wraper .description-style a { color: var(--mns-brand); font-weight: 600; }
+.course-details-wraper .description-style { color: var(--mns-ink-2); font-size: 16.5px; line-height: 1.8; }
 .course-details-wraper .description-style h1, .course-details-wraper .description-style h2, .course-details-wraper .description-style h3 { margin: 1.6em 0 .5em; font-weight: 800; }
 .course-details-wraper .description-style p, .course-details-wraper .description-style li { color: var(--mns-muted); }
 .course-details-wraper .description-style ul, .course-details-wraper .description-style ol { padding-left: 1.3em; }
@@ -314,3 +316,6 @@ section.py-56[data-background] img { width: 16px; height: 16px; }
 
 /* 404 + empty states */
 .page-404, .error-area { background: var(--mns-surface); }
+.qnaaccordion-two .accordion-button, .accordion-button { padding: 20px 22px; }
+.qnaaccordion-two .accordion-body, .accordion-body { padding: 0 22px 20px; }
+.qnaaccordion-two .accordion-item { background: #fff; }

@@ -28,11 +28,10 @@
     <!-- Frequently Asked Questions Area Start -->
     <section>
         <div class="container">
-            <div class="row mb-5">
+            <div class="row mb-3">
                 <div class="col-md-12">
-                    <h1 class="title mb-4">{{ get_phrase('Frequently Asked Questions?') }}</h1>
-                    <p class="info">
-                        {{ get_phrase("FAQ provides quick answers to common inquiries, helping users resolve doubts efficiently.") }}
+                    <p class="info" style="font-size:17px;margin-top:36px">
+                        {{ get_phrase("Quick answers about mock tests, marking, payments and your account. Can't find yours? Contact us and we'll help.") }}
                     </p>
                 </div>
             </div>
