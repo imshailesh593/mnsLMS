@@ -30,7 +30,7 @@ class TutorBookingController extends Controller
 
     public function booking_invoice($id = "")
     {
-        $page_data['booking'] = TutorBooking::find($id);
+        $page_data['booking'] = TutorBooking::where('id', $id)->where('student_id', auth()->user()->id)->firstOrFail();
         $page_data['invoice'] = random(10);
 
         $view_path = 'frontend.' . get_frontend_settings('theme') . '.student.my_bookings.invoice';

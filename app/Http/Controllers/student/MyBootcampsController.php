@@ -44,6 +44,7 @@ class MyBootcampsController extends Controller
     {
         $invoice = BootcampPurchase::join('bootcamps', 'bootcamp_purchases.bootcamp_id', 'bootcamps.id')
             ->where('bootcamp_purchases.id', $id)
+            ->where('bootcamp_purchases.user_id', auth()->user()->id)
             ->select(
                 'bootcamp_purchases.*',
                 'bootcamps.title',

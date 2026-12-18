@@ -14,6 +14,7 @@ class ReviewController extends Controller
 {
     public function store(Request $request)
     {
+        $request->validate(['course_id' => 'required|integer|exists:courses,id', 'review' => 'nullable|string|max:5000', 'rating' => 'required|numeric|min:1|max:5']);
         $data['course_id']   = $request->course_id;
         $data['user_id']     = auth()->user()->id;
         $data['review']      = $request->review;
@@ -52,13 +53,14 @@ class ReviewController extends Controller
             return redirect()->back();
         }
 
+        $request->validate(['course_id' => 'required|integer|exists:courses,id', 'review' => 'nullable|string|max:5000', 'rating' => 'required|numeric|min:1|max:5']);
         $data['course_id']   = $request->course_id;
-        $data['user_id']     = auth()->user()->id;
         $data['review']      = $request->review;
         $data['review_type'] = 'course';
         $data['rating']      = $request->rating;
 
-        Review::where('id', $id)->update($data);
+        // only the author can edit a review (it used to update any id and re-assign it to the caller)
+        Review::where('id', $id)->where('user_id', auth()->user()->id)->update($data);
 
         Session::flash('success', get_phrase('Your review has been updated.'));
         return redirect()->back();

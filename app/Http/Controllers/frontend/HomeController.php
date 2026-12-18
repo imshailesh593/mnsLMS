@@ -66,6 +66,7 @@ class HomeController extends Controller
 
     public function update_watch_history_with_duration(Request $request)
     {
+        $request->validate(['course_id' => 'required|integer', 'lesson_id' => 'required|integer', 'current_duration' => 'nullable|numeric']);
         $userId = auth()->user()->id;  // Get the logged-in user's ID
         $courseProgress = 0;
         $isCompleted = 0;
@@ -86,6 +87,7 @@ class HomeController extends Controller
 
         // Fetch course details
         $courseDetails = DB::table('courses')->where('id', $courseId)->first();
+        abort_unless($courseDetails, 404);
         $dripContentSettings = json_decode($courseDetails->drip_content_settings, true);
 
         if ($currentHistory) {

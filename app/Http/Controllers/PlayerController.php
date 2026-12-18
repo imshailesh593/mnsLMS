@@ -97,7 +97,8 @@ class PlayerController extends Controller
 
     public function set_watch_history(Request $request)
     {
-        $course     = Course::where('id', $request->course_id)->first();
+        $course     = Course::where('id', (int) $request->course_id)->first();
+        abort_unless($course, 404);
         $enrollment = Enrollment::where('course_id', $course->id)->where('user_id', auth()->user()->id)->first();
         if (! $enrollment && (auth()->user()->role != 'admin' || ! is_course_instructor($course->id))) {
             Session::flash('error', get_phrase('Not registered for this course.'));

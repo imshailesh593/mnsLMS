@@ -53,7 +53,7 @@ class BlogCommentController extends Controller
     public function update(Request $request, $id)
     {
         $comment['comment'] = $request->comment;
-        BlogComment::where('id', $id)->update($comment);
+        BlogComment::where('id', $id)->where('user_id', auth()->user()->id)->update($comment);
 
         Session::flash('success', get_phrase('Your comment has been updated.'));
         return redirect()->back();

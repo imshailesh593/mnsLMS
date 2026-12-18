@@ -29,8 +29,10 @@ class ForumController extends Controller
     public function store(Request $request)
     {
         $rules = [
-            'title'       => 'required',
-            'description' => 'required',
+            'title'       => 'required|string|max:255',
+            'description' => 'required|string|max:20000',
+            'course_id'   => 'nullable|integer',
+            'parent_id'   => 'nullable|integer',
         ];
 
         $validate = Validator::make($request->all(), $rules);

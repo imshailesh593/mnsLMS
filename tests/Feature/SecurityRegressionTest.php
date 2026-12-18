@@ -224,4 +224,60 @@ class SecurityRegressionTest extends TestCase
             return 404;
         }
     }
+
+    public function test_non_parent_cannot_use_add_child_endpoint_to_create_users(): void
+    {
+        $student = $this->student();
+        $before = User::count();
+        $this->actingAs($student)->post('/register-student', [
+            'name' => 'Evil', 'email' => 'evil@example.com', 'password' => 'secret1', 'password_confirmation' => 'secret1',
+            'role' => 'admin', 'course_id' => 1,
+        ])->assertForbidden();
+        $this->assertSame($before, User::count());
+        $this->assertFalse(User::where('email', 'evil@example.com')->exists());
+    }
+
+    public function test_public_signup_rejects_privileged_roles(): void
+    {
+        foreach (['admin', 'Admin', 'superadmin', ''] as $role) {
+            $this->post('/register', ['name' => 'Evil', 'email' => 'e' . md5($role) . '@example.com', 'password' => 'Str0ng!Passw0rd#1', 'password_confirmation' => 'Str0ng!Passw0rd#1', 'role' => $role]);
+        }
+        $this->assertSame(0, User::count());
+        Schema::table('users', function ($t) { $t->string('batch')->nullable(); $t->string('child_id')->nullable(); });   // legacy columns
+        $this->post('/register', ['name' => 'Ok', 'email' => 'ok@example.com', 'password' => 'Str0ng!Passw0rd#1', 'password_confirmation' => 'Str0ng!Passw0rd#1', 'role' => 'parent', 'childs' => '1']);
+        $u = User::where('email', 'ok@example.com')->first();
+        $this->assertNotNull($u);
+        $this->assertSame('parent', $u->role);
+        $this->assertNull($u->child_id);   // a public form can't link someone else's account as a child
+    }
+
+    public function test_other_students_cannot_touch_someone_elses_messages_reviews_comments_or_tickets(): void
+    {
+        $owner = $this->student('owner@example.com');
+        $other = $this->student('other@example.com');
+        Schema::create('message_threads', function ($t) { $t->id(); $t->string('code')->nullable(); $t->unsignedBigInteger('contact_one'); $t->unsignedBigInteger('contact_two'); $t->timestamps(); });
+        Schema::create('messages', function ($t) { $t->id(); $t->unsignedBigInteger('sender_id'); $t->unsignedBigInteger('receiver_id'); $t->unsignedBigInteger('thread_id'); $t->text('message')->nullable(); $t->integer('read')->default(0); $t->timestamps(); });
+        Schema::create('reviews', function ($t) { $t->id(); $t->unsignedBigInteger('user_id'); $t->unsignedBigInteger('course_id'); $t->text('review')->nullable(); $t->string('review_type')->nullable(); $t->integer('rating')->nullable(); $t->timestamps(); });
+        Schema::create('blog_comments', function ($t) { $t->id(); $t->unsignedBigInteger('user_id'); $t->text('comment')->nullable(); $t->timestamps(); });
+        Schema::create('support_tickets', function ($t) { $t->id(); $t->unsignedBigInteger('user_id'); $t->string('subject')->nullable(); $t->text('message')->nullable(); $t->string('email')->nullable(); $t->timestamps(); });
+        $thread = DB::table('message_threads')->insertGetId(['code' => 'abc', 'contact_one' => $owner->id, 'contact_two' => 999]);
+        $course = $this->course();
+        $rev = DB::table('reviews')->insertGetId(['user_id' => $owner->id, 'course_id' => $course, 'review' => 'mine', 'rating' => 5]);
+        $cm  = DB::table('blog_comments')->insertGetId(['user_id' => $owner->id, 'comment' => 'mine']);
+        $tk  = DB::table('support_tickets')->insertGetId(['user_id' => $owner->id, 'subject' => 'mine', 'message' => 'm']);
+
+        // messages: non-members can neither read a thread nor post into it
+        $this->actingAs($other)->get('/message/fetch?thread=' . $thread)->assertForbidden();
+        $this->actingAs($other)->post('/message/store', ['thread' => $thread, 'receiver_id' => $owner->id, 'message' => 'hi'])->assertForbidden();
+        $this->assertSame(0, DB::table('messages')->count());
+
+        // reviews / comments / tickets: edits and deletes by a non-owner change nothing
+        $this->actingAs($other)->post('/review/update/' . $rev, ['course_id' => $course, 'review' => 'HACKED', 'rating' => 1]);
+        $this->actingAs($other)->post('/blog/comment/update/' . $cm, ['comment' => 'HACKED']);
+        $this->actingAs($other)->get('/support-ticket/delete/' . $tk);
+        $this->assertSame('mine', DB::table('reviews')->where('id', $rev)->value('review'));
+        $this->assertSame($owner->id, (int) DB::table('reviews')->where('id', $rev)->value('user_id'));
+        $this->assertSame('mine', DB::table('blog_comments')->where('id', $cm)->value('comment'));
+        $this->assertSame(1, DB::table('support_tickets')->where('id', $tk)->count());
+    }
 }

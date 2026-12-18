@@ -11,6 +11,12 @@ class LiveClassController extends Controller
     function live_class_join($id)
     {
         $live_class = Live_class::where('id', $id)->first();
+        abort_unless($live_class, 404);
+        // paid content: only enrolled students (or the course's instructor / an admin) can join
+        $me = auth()->user();
+        if ($me->role !== 'admin' && !\App\Models\Enrollment::where('course_id', $live_class->course_id)->where('user_id', $me->id)->exists() && !is_course_instructor($live_class->course_id)) {
+            abort(403, get_phrase('Not registered for this course.'));
+        }
 
         if ($live_class->provider == 'zoom') {
             

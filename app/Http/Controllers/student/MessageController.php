@@ -35,6 +35,7 @@ class MessageController extends Controller
             $conversations = Message::join('message_threads', 'messages.thread_id', '=', 'message_threads.id')
                 ->select('messages.*', 'message_threads.code')
                 ->where('message_threads.code', $thread)
+                ->where(fn($q) => $q->where('message_threads.contact_one', auth()->id())->orWhere('message_threads.contact_two', auth()->id()))
                 ->get();
         } elseif (request()->has('instructor') && !empty(request()->query('instructor'))) {
             $new_thread = Str::random(25);
@@ -86,13 +87,20 @@ class MessageController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate(['thread' => 'required|integer', 'message' => 'nullable|string|max:10000']);
         if (empty($request->message) && !$request->media_files) {
             return redirect()->back();
         }
 
-        $data['sender_id']   = auth()->user()->id;
-        $data['receiver_id'] = $request->receiver_id;
-        $data['thread_id']   = $request->thread;
+        // only members of a thread may post to it; the receiver is always the other member
+        $me     = auth()->user()->id;
+        $thread = MessageThread::where('id', (int) $request->thread)
+            ->where(fn($q) => $q->where('contact_one', $me)->orWhere('contact_two', $me))->first();
+        abort_unless($thread, 403);
+
+        $data['sender_id']   = $me;
+        $data['receiver_id'] = $thread->contact_one == $me ? $thread->contact_two : $thread->contact_one;
+        $data['thread_id']   = $thread->id;
         $data['message']     = $request->message;
         $data['read']     = 0;
 
@@ -128,7 +136,12 @@ class MessageController extends Controller
 
     public function fetch_message(Request $request)
     {
-        $conversations = Message::where('thread_id', $request->thread)->get();
+        // only members of the thread can read it (thread ids are sequential, so this was readable by anyone)
+        $me = auth()->id();
+        $member = MessageThread::where('id', (int) $request->thread)
+            ->where(fn($q) => $q->where('contact_one', $me)->orWhere('contact_two', $me))->exists();
+        abort_unless($member, 403);
+        $conversations = Message::where('thread_id', (int) $request->thread)->get();
         return view('frontend.default.student.message.body', compact('conversations'));
     }
 

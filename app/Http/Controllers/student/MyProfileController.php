@@ -148,8 +148,10 @@ class MyProfileController extends Controller
     
     
     
-    public function appointments_update(Request $req, $id)
+    public function appointments_update(Request $req, $id = null)
     {
+        $id = $id ?? $req->input('id');   // the edit form posts the id in the body (route has no {id})
+        abort_unless(is_numeric($id), 404);
         $req->validate([
             'meeting_time' => 'required',
             'teacher' => 'required',

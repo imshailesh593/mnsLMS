@@ -174,6 +174,7 @@ public function update2(Request $request, $id)
     ]);
 
     $ticket = SupportTicket::find($request->ticket_id);
+    abort_unless($ticket, 404);
 
     Mail::to($ticket->email)->send(new TicketReplyMail($ticket,$reply));
 
@@ -263,14 +264,14 @@ public function index3(Request $request)
 
     public function edit3($id)
     {
-        $ticket = SupportTicket::findOrFail($id);
+        $ticket = SupportTicket::where('user_id', auth()->id())->findOrFail($id);   // own tickets only
         $view_path = 'frontend.' . get_frontend_settings('theme') . '.student.support_tickets.edit';
         return view($view_path, compact('ticket'));
     }
 
 public function update3(Request $request, $id)
 {
-    $ticket = SupportTicket::findOrFail($id);
+    $ticket = SupportTicket::where('user_id', auth()->id())->findOrFail($id);
 
     // ✅ Validation
     $request->validate([
@@ -292,7 +293,7 @@ public function update3(Request $request, $id)
 
     public function destroy3($id)
     {
-        SupportTicket::where('id',$id)->delete();
+        SupportTicket::where('id',$id)->where('user_id', auth()->id())->delete();
         return back()->with('success','Ticket deleted');
     }
     
@@ -308,6 +309,7 @@ public function update3(Request $request, $id)
     ]);
 
     $ticket = SupportTicket::find($request->ticket_id);
+    abort_unless($ticket, 404);
 
     Mail::to($ticket->email)->send(new TicketReplyMail($ticket,$reply));
 

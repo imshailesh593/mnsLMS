@@ -81,7 +81,7 @@ class RouteServiceProvider extends ServiceProvider
         // Brute-force protection for credential endpoints
         RateLimiter::for('auth', function (Request $request) {
             return [
-                Limit::perMinute(5)->by('auth|' . $request->ip() . '|' . strtolower((string) $request->input('email'))),
+                Limit::perMinute(5)->by('auth|' . $request->ip() . '|' . strtolower(is_scalar($request->input('email')) ? (string) $request->input('email') : 'invalid')),
                 Limit::perMinute(30)->by('auth-ip|' . $request->ip()),
             ];
         });

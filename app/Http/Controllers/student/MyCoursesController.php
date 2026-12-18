@@ -87,13 +87,17 @@ class MyCoursesController extends Controller
 
     public function register_child(Request $request)
     {
-        // Validation
+        // Only parents can add a child account, and a child is always a plain student
+        // (the role used to be taken from the request, letting any user create an admin).
+        abort_unless(auth()->user()->role === 'parent', 403);
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:6|confirmed',
-            'role' => 'required|string',
-            'course_id' => 'required',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:6|max:255|confirmed',
+            'phone' => 'nullable|string|max:50',
+            'skills' => 'nullable|string|max:1000',
+            'biography' => 'nullable|string|max:5000',
+            'course_id' => 'required|integer|exists:courses,id',
         ]);
         
         $cArr2 = DB::table('batches')->where('course_id', $request->course_id)->get();
@@ -120,7 +124,7 @@ class MyCoursesController extends Controller
             'biography' => $request->biography,
             // 'course_id' => $request->course_id,
             'password' => Hash::make($request->password),
-            'role' => $request->role, // 'student' from hidden field
+            'role' => 'student',
         ]);
         
         $user_id = $user->id;

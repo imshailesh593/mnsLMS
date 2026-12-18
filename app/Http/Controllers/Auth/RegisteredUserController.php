@@ -39,6 +39,9 @@ class RegisteredUserController extends Controller
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'email', 'unique:users,email'],
             'password' => ['required', Rules\Password::defaults()],
+            // only the roles offered on the form; anything else (e.g. admin) is rejected
+            'role'     => ['required', 'in:student,instructor,parent'],
+            'batch'    => ['nullable', 'integer'],
         ]);
 
         if ($validator->fails()) {
@@ -69,7 +72,7 @@ class RegisteredUserController extends Controller
             'role'     => $request->role,
             'batch'    => $request->batch,
             'status'   => 0,
-            'child_id' => $request->childs,
+            // child links are created by the parent from their dashboard, never from a public form
             'password' => Hash::make($request->password),
         ];
 

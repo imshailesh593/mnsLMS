@@ -772,6 +772,7 @@ if (!function_exists('currency')) {
 if (!function_exists('slugify')) {
     function slugify($string)
     {
+        $string = is_scalar($string) ? (string) $string : '';
         // Normalize the string to NFC (Normalization Form C) to preserve combining characters
         $string = Normalizer::normalize(trim($string), Normalizer::FORM_C);
 
