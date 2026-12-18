@@ -47,12 +47,12 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
         Route::get('courses', 'index')->name('courses');
         Route::get('course/create', 'create')->name('course.create');
         Route::post('course/store', 'store')->name('course.store');
-        Route::get('course/edit/{id}', 'edit')->name('course.edit');
-        Route::post('course/update/{id}', 'update')->name('course.update');
-        Route::get('course/duplicate/{id}', 'duplicate')->name('course.duplicate');
-        Route::get('course/delete/{id}', 'delete')->name('course.delete');
-        Route::get('course/draft/{id}', 'draft')->name('course.draft');
-        Route::get('course/status/{type}/{id}', 'status')->name('course.status');
+        Route::get('course/edit/{id}', 'edit')->name('course.edit')->middleware('instructor.owns:course,id');
+        Route::post('course/update/{id}', 'update')->name('course.update')->middleware('instructor.owns:course,id');
+        Route::get('course/duplicate/{id}', 'duplicate')->name('course.duplicate')->middleware('instructor.owns:course,id');
+        Route::get('course/delete/{id}', 'delete')->name('course.delete')->middleware('instructor.owns:course,id');
+        Route::get('course/draft/{id}', 'draft')->name('course.draft')->middleware('instructor.owns:course,id');
+        Route::get('course/status/{type}/{id}', 'status')->name('course.status')->middleware('instructor.owns:course,id');
 
     });
 
@@ -60,27 +60,27 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
      // Batches
     Route::get('batches', [CourseController::class, 'batches'])->name('batches');
     Route::get('batches/create', [CourseController::class, 'batches_create'])->name('batches.create');
-    Route::post('batches/store', [CourseController::class, 'batches_store'])->name('batches.store');
-    Route::any('batches/edit/{id}', [CourseController::class, 'batches_edit'])->name('batches.edit');
-    Route::post('batches/update', [CourseController::class, 'batches_update'])->name('batches.update');
-    Route::any('batches/delete/{id}', [CourseController::class, 'batches_delete'])->name('batches.delete');
+    Route::post('batches/store', [CourseController::class, 'batches_store'])->name('batches.store')->middleware('instructor.owns:course,course_id');
+    Route::any('batches/edit/{id}', [CourseController::class, 'batches_edit'])->name('batches.edit')->middleware('instructor.owns:batch,id');
+    Route::post('batches/update', [CourseController::class, 'batches_update'])->name('batches.update')->middleware('instructor.owns:batch,id');
+    Route::any('batches/delete/{id}', [CourseController::class, 'batches_delete'])->name('batches.delete')->middleware('instructor.owns:batch,id');
     
     
     // Classes
     Route::get('classes', [CourseController::class, 'classes'])->name('classes');
     Route::get('classes/create', [CourseController::class, 'classes_create'])->name('classes.create');
-    Route::post('classes/store', [CourseController::class, 'classes_store'])->name('classes.store');
-    Route::any('classes/edit/{id}', [CourseController::class, 'classes_edit'])->name('classes.edit');
-    Route::post('classes/update', [CourseController::class, 'classes_update'])->name('classes.update');
-    Route::any('classes/delete/{id}', [CourseController::class, 'classes_delete'])->name('classes.delete');
+    Route::post('classes/store', [CourseController::class, 'classes_store'])->name('classes.store')->middleware('instructor.owns:course,course_id');
+    Route::any('classes/edit/{id}', [CourseController::class, 'classes_edit'])->name('classes.edit')->middleware('instructor.owns:batch,id');
+    Route::post('classes/update', [CourseController::class, 'classes_update'])->name('classes.update')->middleware('instructor.owns:batch,id');
+    Route::any('classes/delete/{id}', [CourseController::class, 'classes_delete'])->name('classes.delete')->middleware('instructor.owns:batch,id');
     
     // Support ticket
     Route::get('support-tickets', [CourseController::class, 'index2'])->name('support_tickets');
     Route::get('support-ticket/create', [CourseController::class, 'create2'])->name('tickets.create');
     Route::post('support-ticket/store', [CourseController::class, 'store2'])->name('tickets.store');
-    Route::any('support-ticket/edit/{id}', [CourseController::class, 'edit2'])->name('tickets.edit');
-    Route::post('support-ticket/update/{id}', [CourseController::class, 'update2'])->name('tickets.update');
-    Route::any('support-ticket/delete/{id}', [CourseController::class, 'destroy2'])->name('tickets.delete');
+    Route::any('support-ticket/edit/{id}', [CourseController::class, 'edit2'])->name('tickets.edit')->middleware('instructor.owns:ticket,id');
+    Route::post('support-ticket/update/{id}', [CourseController::class, 'update2'])->name('tickets.update')->middleware('instructor.owns:ticket,id');
+    Route::any('support-ticket/delete/{id}', [CourseController::class, 'destroy2'])->name('tickets.delete')->middleware('instructor.owns:ticket,id');
     Route::post('/support-tickets/reply', [CourseController::class,'reply2'])->name('tickets.reply');
     Route::get('/support-tickets/ajax', [CourseController::class, 'ajax2'])->name('tickets.ajax');
     Route::post('/course-upload-video', [CourseController::class, 'course_video_upload'])
@@ -126,19 +126,19 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
 
     Route::post('appointments/store', [CourseController::class, 'appointments_store'])->name('appointments.store');
 
-    Route::any('appointments/edit/{id}', [CourseController::class, 'appointments_edit'])->name('appointments_edit.edit');
+    Route::any('appointments/edit/{id}', [CourseController::class, 'appointments_edit'])->name('appointments_edit.edit')->middleware('instructor.owns:appointment,id');
 
-    Route::post('appointments/update', [CourseController::class, 'appointments_update'])->name('appointments_edit.update');
+    Route::post('appointments/update', [CourseController::class, 'appointments_update'])->name('appointments_edit.update')->middleware('instructor.owns:appointment,id');
 
-    Route::any('appointments/delete/{id}', [CourseController::class, 'appointments_delete'])->name('appointments.delete');
+    Route::any('appointments/delete/{id}', [CourseController::class, 'appointments_delete'])->name('appointments.delete')->middleware('instructor.owns:appointment,id');
 
     Route::post('/appointment', [CourseController::class, 'appointment_store'])->name('appointment_store');
 
     Route::post('/check-availibility', [CourseController::class, 'check_availibility'])->name('check_availibility');
 
-    Route::get('/appointments-approved/{id}', [CourseController::class, 'appointments_approved'])->name('appointments_approved.approved');
+    Route::get('/appointments-approved/{id}', [CourseController::class, 'appointments_approved'])->name('appointments_approved.approved')->middleware('instructor.owns:appointment,id');
 
-    Route::get('/appointments-reject/{id}', [CourseController::class, 'appointments_reject'])->name('appointments_reject.reject');
+    Route::get('/appointments-reject/{id}', [CourseController::class, 'appointments_reject'])->name('appointments_reject.reject')->middleware('instructor.owns:appointment,id');
     
 
 
@@ -151,18 +151,18 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
 
     Route::post('/schedule-store', [CourseController::class, 'teacher_schedule_store'])->name('teacher_schedule_store');
 
-    Route::get('/schedule-edit/{id}', [TutorBookingController::class, 'schedule_edit'])->name('schedule_edit');
+    Route::get('/schedule-edit/{id}', [TutorBookingController::class, 'schedule_edit'])->name('schedule_edit')->middleware('instructor.owns:tutorsched,id');
 
-    Route::post('/schedule-update/{id}', [TutorBookingController::class, 'schedule_update'])->name('schedule_update');
+    Route::post('/schedule-update/{id}', [TutorBookingController::class, 'schedule_update'])->name('schedule_update')->middleware('instructor.owns:tutorsched,id');
 
-    Route::any('/schedule-delete/{id}', [TutorBookingController::class, 'schedule_delete'])->name('schedule_delete');
+    Route::any('/schedule-delete/{id}', [TutorBookingController::class, 'schedule_delete'])->name('schedule_delete')->middleware('instructor.owns:tutorsched,id');
     
     Route::get('/teacher-create-schedule', [CourseController::class, 'teacher_create_schedule'])->name('teacher_create_schedule');
     Route::get('/teacher-schedule', [CourseController::class, 'teacher_manage_schedule'])->name('teacher_manage_schedule');
     
-    Route::get('/teacher-schedule/edit-record/{id}', [CourseController::class, 'teacher_editrecord_schedule'])->name('teacher_editrecord_schedule');
-    Route::get('/teacher-schedule/delete-record/{id}', [CourseController::class, 'teacher_deleterecord_schedule'])->name('teacher_deleterecord_schedule');
-    Route::post('/schedule-updaterecord', [CourseController::class, 'teacher_schedule_updaterecord'])->name('teacher_schedule_updaterecord');
+    Route::get('/teacher-schedule/edit-record/{id}', [CourseController::class, 'teacher_editrecord_schedule'])->name('teacher_editrecord_schedule')->middleware('instructor.owns:tsched,id');
+    Route::get('/teacher-schedule/delete-record/{id}', [CourseController::class, 'teacher_deleterecord_schedule'])->name('teacher_deleterecord_schedule')->middleware('instructor.owns:tsched,id');
+    Route::post('/schedule-updaterecord', [CourseController::class, 'teacher_schedule_updaterecord'])->name('teacher_schedule_updaterecord')->middleware('instructor.owns:tsched,id');
     
     Route::post('/instructor/save-schedule', [CourseController::class, 'saveSchedule'])->name('save_schedule');
     Route::get('/instructor/schedules/filter', [CourseController::class, 'filterSchedules'])->name('schedules.filter');
@@ -181,14 +181,14 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
 
     // Meetings
 
-    Route::get('/start-meeting/{id}', [CourseController::class, 'start_meeting'])->name('start_meeting');
+    Route::get('/start-meeting/{id}', [CourseController::class, 'start_meeting'])->name('start_meeting')->middleware('instructor.owns:meeting,id');
 
     Route::get('meetings', [CourseController::class, 'manage_meetings'])->name('meetings');
     Route::get('meetings/create', [CourseController::class, 'meetings_create'])->name('meetings.create');
     Route::post('meetings/store', [CourseController::class, 'meetings_store'])->name('meetings.store');
-    Route::any('meetings/edit/{id}', [CourseController::class, 'meetings_edit'])->name('meetings.edit');
-    Route::post('meetings/update', [CourseController::class, 'meetings_update'])->name('meetings.update');
-    Route::any('meetings/delete/{id}', [CourseController::class, 'meetings_delete'])->name('meetings.delete');
+    Route::any('meetings/edit/{id}', [CourseController::class, 'meetings_edit'])->name('meetings.edit')->middleware('instructor.owns:meeting,id');
+    Route::post('meetings/update', [CourseController::class, 'meetings_update'])->name('meetings.update')->middleware('instructor.owns:meeting,id');
+    Route::any('meetings/delete/{id}', [CourseController::class, 'meetings_delete'])->name('meetings.delete')->middleware('instructor.owns:meeting,id');
     Route::post('/course-upload-thumbnails', [CourseController::class, 'course_thumbnails_upload'])
     ->name('course_thumbnails_upload');
 
@@ -196,34 +196,34 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
 
     //Section route
     Route::controller(SectionController::class)->group(function () {
-        Route::post('section/store', 'store')->name('section.store');
-        Route::post('section/update', 'update')->name('section.update');
-        Route::get('section/delete/{id}', 'delete')->name('section.delete');
-        Route::post('section/sort', 'sort')->name('section.sort');
+        Route::post('section/store', 'store')->name('section.store')->middleware('instructor.owns:course,course_id');
+        Route::post('section/update', 'update')->name('section.update')->middleware('instructor.owns:section,section_id');
+        Route::get('section/delete/{id}', 'delete')->name('section.delete')->middleware('instructor.owns:section,id');
+        Route::post('section/sort', 'sort')->name('section.sort')->middleware('instructor.owns:section,json:itemJSON');
     });
 
     // Lesson route
     Route::controller(LessonController::class)->group(function () {
-        Route::post('lesson/store', 'store')->name('lesson.store');
-        Route::post('lesson/update', 'update')->name('lesson.update');
-        Route::get('lesson/delete/{id}', 'delete')->name('lesson.delete');
-        Route::post('lesson/sort', 'sort')->name('lesson.sort');
+        Route::post('lesson/store', 'store')->name('lesson.store')->middleware('instructor.owns:course,course_id');
+        Route::post('lesson/update', 'update')->name('lesson.update')->middleware('instructor.owns:lesson,id');
+        Route::get('lesson/delete/{id}', 'delete')->name('lesson.delete')->middleware('instructor.owns:lesson,id');
+        Route::post('lesson/sort', 'sort')->name('lesson.sort')->middleware('instructor.owns:lesson,json:itemJSON');
     });
 
     // course quiz
     Route::controller(QuizController::class)->group(function () {
-        Route::post('course/quiz/store', 'store')->name('course.quiz.store');
-        Route::post('course/quiz/update/{id}', 'update')->name('course.quiz.update');
+        Route::post('course/quiz/store', 'store')->name('course.quiz.store')->middleware('instructor.owns:section,section');
+        Route::post('course/quiz/update/{id}', 'update')->name('course.quiz.update')->middleware('instructor.owns:quiz,id');
         Route::get('quiz/participant/result', 'result')->name('quiz.participant.result');
         Route::get('quiz/result/preview', 'result_preview')->name('quiz.result.preview');
     });
 
     // question route
     Route::controller(QuestionController::class)->group(function () {
-        Route::post('course/question/store', 'store')->name('course.question.store');
-        Route::get('course/question/delete/{id}', 'delete')->name('course.question.delete');
-        Route::post('course/question/update/{id}', 'update')->name('course.question.update');
-        Route::get('course/question/sort/', 'sort')->name('course.question.sort');
+        Route::post('course/question/store', 'store')->name('course.question.store')->middleware('instructor.owns:quiz,quiz_id');
+        Route::get('course/question/delete/{id}', 'delete')->name('course.question.delete')->middleware('instructor.owns:question,id');
+        Route::post('course/question/update/{id}', 'update')->name('course.question.update')->middleware('instructor.owns:question,id');
+        Route::get('course/question/sort/', 'sort')->name('course.question.sort')->middleware('instructor.owns:question,json:itemJSON');
 
         Route::get('load/question/type/', 'load_type')->name('load.question.type');
     });
@@ -277,40 +277,40 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
     Route::controller(BootcampController::class)->group(function () {
         Route::get('bootcamps/', 'index')->name('bootcamps');
         Route::get('bootcamp/create', 'create')->name('bootcamp.create');
-        Route::get('bootcamp/edit/{id}', 'edit')->name('bootcamp.edit');
+        Route::get('bootcamp/edit/{id}', 'edit')->name('bootcamp.edit')->middleware('instructor.owns:bootcamp,id');
         Route::post('bootcamp/store', 'store')->name('bootcamp.store');
-        Route::get('bootcamp/delete/{id}', 'delete')->name('bootcamp.delete');
-        Route::post('bootcamp/update/{id}', 'update')->name('bootcamp.update');
-        Route::get('bootcamp/status/{id}', 'status')->name('bootcamp.status');
-        Route::get('bootcamp/duplicate/{id}', 'duplicate')->name('bootcamp.duplicate');
+        Route::get('bootcamp/delete/{id}', 'delete')->name('bootcamp.delete')->middleware('instructor.owns:bootcamp,id');
+        Route::post('bootcamp/update/{id}', 'update')->name('bootcamp.update')->middleware('instructor.owns:bootcamp,id');
+        Route::get('bootcamp/status/{id}', 'status')->name('bootcamp.status')->middleware('instructor.owns:bootcamp,id');
+        Route::get('bootcamp/duplicate/{id}', 'duplicate')->name('bootcamp.duplicate')->middleware('instructor.owns:bootcamp,id');
         Route::get('bootcamp/purchase/history/', 'purchase_history')->name('bootcamp.purchase.history');
         Route::get('bootcamp/purchase/invoice/{id}', 'invoice')->name('bootcamp.purchase.invoice');
     });
 
     // bootcamp module
     Route::controller(BootcampModuleController::class)->group(function () {
-        Route::post('bootcamp/module/store', 'store')->name('bootcamp.module.store');
-        Route::get('bootcamp/module/delete/{id}', 'delete')->name('bootcamp.module.delete');
-        Route::post('bootcamp/module/update/{id}', 'update')->name('bootcamp.module.update');
-        Route::get('bootcamp/module/sort', 'sort')->name('bootcamp.module.sort');
+        Route::post('bootcamp/module/store', 'store')->name('bootcamp.module.store')->middleware('instructor.owns:bootcamp,bootcamp_id');
+        Route::get('bootcamp/module/delete/{id}', 'delete')->name('bootcamp.module.delete')->middleware('instructor.owns:module,id');
+        Route::post('bootcamp/module/update/{id}', 'update')->name('bootcamp.module.update')->middleware('instructor.owns:module,id');
+        Route::get('bootcamp/module/sort', 'sort')->name('bootcamp.module.sort')->middleware('instructor.owns:module,json:itemJSON');
     });
 
     // bootcamp live class
     Route::controller(BootcampLiveClassController::class)->group(function () {
-        Route::post('bootcamp/live-class/store', 'store')->name('bootcamp.live.class.store');
-        Route::get('bootcamp/live-class/delete/{id}', 'delete')->name('bootcamp.live.class.delete');
-        Route::post('bootcamp/live-class/update/{id}', 'update')->name('bootcamp.live.class.update');
-        Route::get('bootcamp/live-class/sort', 'sort')->name('bootcamp.live.class.sort');
+        Route::post('bootcamp/live-class/store', 'store')->name('bootcamp.live.class.store')->middleware('instructor.owns:module,module_id');
+        Route::get('bootcamp/live-class/delete/{id}', 'delete')->name('bootcamp.live.class.delete')->middleware('instructor.owns:bclass,id');
+        Route::post('bootcamp/live-class/update/{id}', 'update')->name('bootcamp.live.class.update')->middleware('instructor.owns:bclass,id');
+        Route::get('bootcamp/live-class/sort', 'sort')->name('bootcamp.live.class.sort')->middleware('instructor.owns:bclass,json:itemJSON');
 
         Route::get('bootcamp/live/class/join/{topic}', 'join_class')->name('bootcamp.live.class.join');
-        Route::get('bootcamp/live/class/end/{id}', 'stop_class')->name('bootcamp.class.end');
+        Route::get('bootcamp/live/class/end/{id}', 'stop_class')->name('bootcamp.class.end')->middleware('instructor.owns:bclass,id');
     });
 
     // bootcamp resource
     Route::controller(BootcampResourceController::class)->group(function () {
-        Route::post('bootcamp/resource/store', 'store')->name('bootcamp.resource.store');
-        Route::get('bootcamp/resource/delete/{id}', 'delete')->name('bootcamp.resource.delete');
-        Route::get('bootcamp/resource/download/{id}', 'download')->name('bootcamp.resource.download');
+        Route::post('bootcamp/resource/store', 'store')->name('bootcamp.resource.store')->middleware('instructor.owns:module,module_id');
+        Route::get('bootcamp/resource/delete/{id}', 'delete')->name('bootcamp.resource.delete')->middleware('instructor.owns:bresource,id');
+        Route::get('bootcamp/resource/download/{id}', 'download')->name('bootcamp.resource.download')->middleware('instructor.owns:bresource,id');
     });
 
     // team training
@@ -340,15 +340,15 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
         Route::get('tutor-booking/my-subject/create', 'my_subject_add')->name('my_subject_add');
         Route::post('tutor-booking/my-subject/store', 'my_subject_store')->name('my_subject_store');
         Route::get('tutor-booking/my-subject/edit', 'my_subject_edit')->name('my_subject_edit');
-        Route::post('tutor-booking/my-subject/update/{id}', 'my_subject_update')->name('my_subject_update');
-        Route::get('tutor-booking/my-subject/delete/{id}', 'my_subject_delete')->name('my_subject_delete');
+        Route::post('tutor-booking/my-subject/update/{id}', 'my_subject_update')->name('my_subject_update')->middleware('instructor.owns:tcanteach,id');
+        Route::get('tutor-booking/my-subject/delete/{id}', 'my_subject_delete')->name('my_subject_delete')->middleware('instructor.owns:tcanteach,id');
         Route::get('tutor-booking/my-subject/delete-category/{id}', 'my_subject_category_delete')->name('my_subject_category_delete');
 
         Route::get('tutor-booking/manage-schedules', 'manage_schedules')->name('manage_schedules');
         Route::get('tutor-booking/manage-schedules-by-date/{date}', 'manage_schedules_by_date')->name('manage_schedules_by_date');
-        Route::get('tutor-booking/schedule/edit/{id}', 'schedule_edit')->name('tutor_booking.schedule_edit');
-        Route::post('tutor-booking/schedule/update/{id}', 'schedule_update')->name('tutor_booking.schedule_update');
-        Route::get('tutor-booking/schedule/delete/{id}', 'schedule_delete')->name('tutor_booking.schedule_delete');
+        Route::get('tutor-booking/schedule/edit/{id}', 'schedule_edit')->name('tutor_booking.schedule_edit')->middleware('instructor.owns:tutorsched,id');
+        Route::post('tutor-booking/schedule/update/{id}', 'schedule_update')->name('tutor_booking.schedule_update')->middleware('instructor.owns:tutorsched,id');
+        Route::get('tutor-booking/schedule/delete/{id}', 'schedule_delete')->name('tutor_booking.schedule_delete')->middleware('instructor.owns:tutorsched,id');
         Route::get('tutor-booking/schedule-add', 'add_schedule')->name('add_schedule');
         Route::post('tutor-booking/schedule/store', 'schedule_store')->name('schedule_store');
 
@@ -359,11 +359,11 @@ Route::name('instructor.')->prefix('instructor')->middleware(['instructor'])->gr
     });
 
     Route::controller(LiveClassController::class)->group(function () {
-        Route::post('live-class/store/{course_id}', 'live_class_store')->name('live.class.store');
-        Route::post('live-class/update/{id}', 'live_class_update')->name('live.class.update');
-        Route::get('live-class/delete/{id}', 'live_class_delete')->name('live.class.delete');
+        Route::post('live-class/store/{course_id}', 'live_class_store')->name('live.class.store')->middleware('instructor.owns:course,course_id');
+        Route::post('live-class/update/{id}', 'live_class_update')->name('live.class.update')->middleware('instructor.owns:liveclass,id');
+        Route::get('live-class/delete/{id}', 'live_class_delete')->name('live.class.delete')->middleware('instructor.owns:liveclass,id');
 
-        Route::get('live-class/start/{id}', 'live_class_start')->name('live.class.start');
+        Route::get('live-class/start/{id}', 'live_class_start')->name('live.class.start')->middleware('instructor.owns:liveclass,id');
 
         Route::get('live-class/settings', 'live_class_settings')->name('live.class.settings');
         Route::post('live-class/settings/update', 'update_live_class_settings')->name('live.class.settings.update');

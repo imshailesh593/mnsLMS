@@ -74,6 +74,7 @@ class Kernel extends HttpKernel
         'becomeaninstructor'       => \App\Http\Middleware\Becomeaninstructor::class,
         'ip.detector'              => \App\Http\Middleware\IpDetectorMiddleware::class,
         'record.exists'            => \App\Http\Middleware\RecordVerification::class,
+        'instructor.owns'          => \App\Http\Middleware\InstructorOwns::class,
         'webConfig'            => \App\Http\Middleware\WebConfig::class,
     ];
 }
