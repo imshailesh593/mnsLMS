@@ -27,7 +27,7 @@ class TutorBookingController extends Controller
     public function tutor_subject_store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|max:255',
+            'name' => 'required|string|max:255',
         ]);
 
         if (TutorSubject::where('slug', slugify($request->name))->count() > 0) {
@@ -55,7 +55,7 @@ class TutorBookingController extends Controller
         $pre_data = TutorSubject::where('id', $id)->first();
 
         $validated = $request->validate([
-            'name' => 'required|max:255',
+            'name' => 'required|string|max:255',
         ]);
 
         if (TutorSubject::where('slug', slugify($request->name))->where('id', '!=', $id)->count() > 0) {
@@ -109,7 +109,7 @@ class TutorBookingController extends Controller
     public function tutor_category_store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|max:255',
+            'name' => 'required|string|max:255',
         ]);
 
         if (TutorCategory::where('slug', slugify($request->name))->count() > 0) {
@@ -134,10 +134,10 @@ class TutorBookingController extends Controller
     public function tutor_category_update(Request $request, $id)
     {
         $query = TutorCategory::where('id', $id);
-        $pre_data = TutorCategory::where('id', $id)->first();
+        $pre_data = TutorCategory::where('id', $id)->firstOrFail();
 
         $validated = $request->validate([
-            'name' => 'required|max:255',
+            'name' => 'required|string|max:255',
         ]);
 
         if (TutorCategory::where('slug', slugify($request->name))->where('id', '!=', $id)->count() > 0) {

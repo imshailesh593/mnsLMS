@@ -244,6 +244,7 @@ public function filter(Request $request)
     
 
     function batches_edit(Request $req, $id){
+        abort_unless(is_numeric($id) && \DB::table('batches')->where('id', $id)->exists(), 404);
         return view('admin.batches.edit', ['id' => $id]);
     }
 
@@ -395,6 +396,7 @@ public function search(Request $request)
     
 public function appointments_edit($id)
 {
+        abort_unless(is_numeric($id) && \DB::table('appointments')->where('id', $id)->exists(), 404);
      $teachers = DB::table('users')->where('role', 'instructor')->orderBy('id', 'desc')->get();
      return view('admin.appointments.edit', compact('teachers', 'id'));
     
@@ -892,6 +894,7 @@ public function getTeacherSchedules(Request $request)
     {
 
         $data['course_details'] = Course::where('id', $course_id)->first();
+        abort_unless($data['course_details'], 404);
         $data['sections']       = Section::where('course_id', $course_id)->orderBy('sort')->get();
         return view('admin.course.edit', $data);
     }
@@ -1149,9 +1152,9 @@ public function getTeacherSchedules(Request $request)
 
     function approval(Request $request, $id)
     {
+        $course = Course::where('id', $id)->firstOrFail();
         Course::where('id', $id)->update(['status' => 'active']);
-
-        $course = Course::where('id', $id)->first();
+        $course->refresh();
 
         config([
             'mail.mailers.smtp.transport'  => get_settings('protocol'),

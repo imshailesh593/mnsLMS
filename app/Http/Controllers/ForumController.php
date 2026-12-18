@@ -99,6 +99,7 @@ class ForumController extends Controller
         }
 
         $post = $this->ownedPost($id);
+        $request->validate(['title' => 'required|string|max:255', 'description' => 'required|string|max:20000']);
 
         $msg = 'Question updated successfully.';
         if ($request->title == 'reply') {

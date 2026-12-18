@@ -33,6 +33,7 @@ class BlogController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate(['title' => 'required|string|max:255', 'category_id' => 'nullable|integer']);
         $data['category_id'] = $request->category_id;
         $data['user_id']     = Auth()->user()->id;
         $data['title']       = $request->title;
@@ -63,6 +64,9 @@ class BlogController extends Controller
     }
     public function update(Request $request, $id)
     {
+        // authors only (this used to update any blog id and re-assign it to the caller)
+        Blog::where('id', $id)->where('user_id', auth()->user()->id)->firstOrFail();
+        $request->validate(['title' => 'required|string|max:255', 'category_id' => 'nullable|integer']);
         $data['category_id'] = $request->category_id;
         $data['user_id']     = Auth()->user()->id;
         $data['title']       = $request->title;
@@ -79,7 +83,7 @@ class BlogController extends Controller
         }
         $data['is_popular'] = $request->is_popular;
 
-        Blog::where('id', $id)->update($data);
+        Blog::where('id', $id)->where('user_id', auth()->user()->id)->update($data);
 
 
         // Blog SEO

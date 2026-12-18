@@ -404,6 +404,7 @@ class SettingController extends Controller
 
     function language_import(Request $request)
     {
+        $request->validate(['language_file' => 'required|file|max:5120']);
         // Get the file name without extension
         $fileName = pathinfo($request->file('language_file')->getClientOriginalName(), PATHINFO_FILENAME);
 
@@ -481,6 +482,7 @@ class SettingController extends Controller
 
     public function language_store(Request $request)
     {
+        $request->validate(['language' => 'required|string|max:100']);
 
         if (Language::where('name', 'like', $request->language)->count() == 0) {
             $new_lan_id = Language::insertGetId(['name' => $request->language, 'direction' => 'ltr']);
@@ -513,6 +515,7 @@ class SettingController extends Controller
 
     public function notification_settings_store(Request $request, $param1 = '', $id = '')
     {
+        $msg  = '';
         $data = $request->all();
 
         if ($param1 == 'smtp_settings') {
@@ -667,6 +670,7 @@ class SettingController extends Controller
     }
     public function user_review_stor(Request $request)
     {
+        $request->validate(['user_id' => 'required|integer|exists:users,id', 'rating' => 'required|numeric|min:1|max:5', 'review' => 'required|string|max:5000']);
         $data = $request->all();
         $reviewAdd = new UserReview;
         $reviewAdd['user_id'] = $data['user_id'];
@@ -685,8 +689,8 @@ class SettingController extends Controller
     }
     public function review_update(Request $request, $id)
     {
-        $data = $request->all();
-        unset($data['_token']);
+        $request->validate(['rating' => 'nullable|numeric|min:1|max:5', 'review' => 'nullable|string|max:5000', 'user_id' => 'nullable|integer|exists:users,id']);
+        $data = $request->only(['user_id', 'rating', 'review']);   // whitelist: the form used to pass every field straight to update()
         UserReview::where('id', $id)->update($data);
         Session::flash('success', get_phrase('Review Update successfully'));
         return redirect()->route('admin.website.settings');
@@ -702,6 +706,7 @@ class SettingController extends Controller
 
     public function update_home(Request $request, $id)
     {
+        $request->validate(['type' => 'required|in:cooking,university,development,kindergarden,marketplace,meditation']);
         $home_page = $request->type;
         if ($home_page == 'cooking') {
             $title = $request->input('title');

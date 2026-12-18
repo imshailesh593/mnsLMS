@@ -145,6 +145,7 @@ class UsersController extends Controller
     }
     public function admin_permission_store(Request $request)
     {
+        $request->validate(['user_id' => 'required|integer|exists:users,id', 'permission' => 'required|string|max:100']);
         $user_id = $request->user_id;
 
         $permission = Permission::where('admin_id', $user_id)->first();
@@ -1194,6 +1195,7 @@ public function student_post_basi(Request $request)
 
 public function teachers_post(Request $request)
 {
+    $request->validate(['user_id' => 'required', 'user_id.*' => 'integer|exists:users,id', 'batch_id' => 'required']);
     $user_ids = (array) $request->user_id; // multiple teachers ke liye array banaye rakho
     
     // return $request->batch_id;

@@ -16,10 +16,11 @@ class CurriculumController extends Controller
 {
     public function store(Request $request)
     {
-        $maximum_sort_value = Section::where('course_id', $request->course_id)->orderBy('sort', 'desc')->firstOrNew()->sort;
         $request->validate([
-            'title' => 'required',
+            'title' => 'required|string|max:255',
+            'course_id' => 'required|integer|exists:courses,id',
         ]);
+        $maximum_sort_value = Section::where('course_id', $request->course_id)->orderBy('sort', 'desc')->firstOrNew()->sort;
 
         $section            = new Section();
         $section->title     = $request->title;
@@ -49,7 +50,7 @@ class CurriculumController extends Controller
 
     public function section_sort(Request $request)
     {
-        $sections = json_decode($request->itemJSON);
+        $sections = (array) json_decode((string) $request->itemJSON);
         foreach ($sections as $key => $value) {
             $updater = $key + 1;
             Section::where('id', $value)->update(['sort' => $updater]);
@@ -60,7 +61,12 @@ class CurriculumController extends Controller
 
     public function lesson_store(Request $request)
     {
-
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'course_id' => 'required|integer|exists:courses,id',
+            'section_id' => 'required|integer|exists:sections,id',
+            'lesson_type' => 'required|string|max:50',
+        ]);
         $maximum_sort_value = Lesson::where('course_id', $request->course_id)->orderBy('sort', 'desc')->firstOrNew()->sort;
 
         $data['title']       = $request->title;
@@ -221,7 +227,7 @@ class CurriculumController extends Controller
 
     public function lesson_sort(Request $request)
     {
-        $lessons = json_decode($request->itemJSON);
+        $lessons = (array) json_decode((string) $request->itemJSON);
         foreach ($lessons as $key => $value) {
             $updater = $key + 1;
             Lesson::where('id', $value)->update(['sort' => $updater]);

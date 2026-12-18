@@ -14,9 +14,8 @@ class PayoutSettingsController extends Controller {
     }
 
     public function payout_setting_store(Request $request) {
-        $data = $request->all();
-        array_shift($data);
-        $data = json_encode($_POST['gateways']);
+        $request->validate(['gateways' => 'required|array']);
+        $data = json_encode($request->input('gateways'));
 
         User::where('id', auth()->user()->id)->update(['paymentkeys' => $data]);
         return redirect(route('instructor.payout.setting'))->with('success', get_phrase('Payout setting updated'));

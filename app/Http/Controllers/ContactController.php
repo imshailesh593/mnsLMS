@@ -36,6 +36,7 @@ class ContactController extends Controller
 
     public function reply(Request $request)
     {
+        $request->validate(['send_to' => 'required|integer|exists:contacts,id', 'subject' => 'required|string|max:255', 'reply_message' => 'required|string|max:20000']);
         $email = Contact::where('id', $request->send_to)->first();
         $this->send_mail($email->email, $request->subject, $request->reply_message);
         $data['replied'] = 1;

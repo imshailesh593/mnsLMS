@@ -18,7 +18,7 @@ class PageBuilderController extends Controller
     function page_store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required'
+            'name' => 'required|string|max:255'
         ]);
 
         Builder_page::insert(['name' => $request->name, 'created_at' => date('Y-m-d H:i:s')]);
@@ -191,6 +191,7 @@ class PageBuilderController extends Controller
 
     function page_layout_image_update(Request $request)
     {
+        $request->validate(['file' => 'required|file|image|max:8192', 'remove_file' => 'nullable|string|max:500']);
         $remove_file_arr = explode('/', $request->remove_file);
         $previous_image_path = 'uploads/home-page-builder/' . end($remove_file_arr);
         remove_file($previous_image_path);

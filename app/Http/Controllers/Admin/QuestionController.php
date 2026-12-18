@@ -67,7 +67,7 @@ class QuestionController extends Controller
     {
         $question = Question::where('id', $id)->first();
         if (! $question) {
-            return response()->json_encode([
+            return response()->json([
                 'error' => get_phrase('Data not found.'),
             ]);
         }

@@ -14,6 +14,12 @@ class LessonController extends Controller
 {
     public function store(Request $request)
     {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'course_id' => 'required|integer|exists:courses,id',
+            'section_id' => 'required|integer|exists:sections,id',
+            'lesson_type' => 'required|string|max:50',
+        ]);
         $maximum_sort_value = Lesson::where('course_id', $request->course_id)->orderBy('sort', 'desc')->firstOrNew()->sort;
         // duplicate check
         if (Lesson::where('course_id', $request->course_id)->where('title', $request->title)->exists()) {

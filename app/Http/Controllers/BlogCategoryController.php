@@ -16,6 +16,7 @@ class BlogCategoryController extends Controller
 
     public function store(Request $request)
     {
+        $request->validate(['title' => 'required|string|max:255', 'subtitle' => 'nullable|string|max:255']);
         $data['title']    = $request->title;
         $data['subtitle'] = $request->subtitle;
         $data['slug']     = str_replace(" ", "-", $request->title);

@@ -28,7 +28,7 @@ class SeoController extends Controller
     function seo_settings_update(Request $request, $route = "")
     {
         if (!empty($request->all())) {
-            $updateSeo = SeoField::where('route', $route)->first();
+            $updateSeo = SeoField::where('route', $route)->firstOrFail();
             $updateSeo->meta_title = $request->meta_title;
             $updateSeo->meta_keywords = $request->meta_keywords;
             $updateSeo->meta_description = $request->meta_description;

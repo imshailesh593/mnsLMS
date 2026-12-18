@@ -22,7 +22,7 @@ class BootcampResourceController extends Controller
         ]);
 
         if ($validator->fails()) {
-            return response()->back()->withErrors($validator)->withInput();
+            return back()->withErrors($validator)->withInput();
         }
 
         $module = BootcampModule::join('bootcamps', 'bootcamp_modules.bootcamp_id', 'bootcamps.id')

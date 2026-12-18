@@ -166,6 +166,7 @@ public function update2(Request $request, $id)
     
     public function reply2(Request $request)
     {
+        $request->validate(['ticket_id' => 'required|integer|exists:support_tickets,id', 'message' => 'required|string|max:10000']);
         
     $reply = SupportTicketReply::create([
         'ticket_id' => $request->ticket_id,
@@ -301,6 +302,7 @@ public function update3(Request $request, $id)
     
     public function reply3(Request $request)
     {
+        $request->validate(['ticket_id' => 'required|integer|exists:support_tickets,id', 'message' => 'required|string|max:10000']);
         
     $reply = SupportTicketReply::create([
         'ticket_id' => $request->ticket_id,
@@ -627,6 +629,7 @@ private function filterEnrollments($request)
     }
 
     function batches_edit(Request $req, $id){
+        abort_unless(is_numeric($id) && \DB::table('batches')->where('id', $id)->exists(), 404);
         return view('instructor.batches.edit', ['id' => $id]);
     }
 
@@ -709,6 +712,7 @@ private function filterEnrollments($request)
     }
 
     function classes_edit(Request $req, $id){
+        abort_unless(is_numeric($id) && \DB::table('batches')->where('id', $id)->exists(), 404);
         return view('instructor.classes.edit', ['id' => $id]);
     }
 
@@ -785,6 +789,8 @@ private function filterEnrollments($request)
     
 
     function teacher_schedule_store(Request $req){
+        $req->validate(['title' => 'required|string|max:255', 'wise' => 'required|string|max:50', 'mdays' => 'nullable|string|max:255',
+            'meeting_date' => 'nullable|date', 'meeting_time' => 'nullable|string|max:20', 'meeting_time_end' => 'nullable|string|max:20']);
         $title = $req->title;
         $wise = $req->wise;
         $mdays = $req->mdays;
@@ -1002,7 +1008,7 @@ private function filterEnrollments($request)
             ->get();
     }
 
-    if ($schedules->isEmpty()) {
+    if (empty($schedules) || (is_object($schedules) && $schedules->isEmpty())) {
         return response()->json(['html' => '']);
     }
 
@@ -1238,6 +1244,7 @@ public function filterSchedules(Request $request)
 
 
     function appointments_edit(Request $req, $id){
+        abort_unless(is_numeric($id) && \DB::table('appointments')->where('id', $id)->exists(), 404);
         return view('instructor.appointments.edit', ['id' => $id]);
     }
 
@@ -1426,6 +1433,8 @@ public function filterSchedules(Request $request)
     }
 
     function meetings_store(Request $req){
+        $req->validate(['title' => 'required|string|max:255', 'meeting_date' => 'required|date', 'meeting_start' => 'required|string|max:20',
+            'meeting_end' => 'required|string|max:20', 'course_id' => 'nullable|integer']);
 
         $meeting_date = $req->meeting_date;
         $title = $req->title;
@@ -1457,6 +1466,7 @@ public function filterSchedules(Request $request)
     }
 
     function meetings_edit($id){
+        abort_unless(is_numeric($id) && \DB::table('meetings')->where('id', $id)->exists(), 404);
         return view('instructor.meetings.edit', ['id' => $id]);
     }
 

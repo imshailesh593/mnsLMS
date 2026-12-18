@@ -75,6 +75,7 @@ class SupportTicketControllers extends Controller
     
     public function reply(Request $request)
     {
+        $request->validate(['ticket_id' => 'required|integer|exists:support_tickets,id', 'message' => 'required|string|max:10000']);
         
     $reply = SupportTicketReply::create([
         'ticket_id' => $request->ticket_id,
@@ -170,8 +171,9 @@ class SupportTicketControllers extends Controller
         return view('admin.support_tickets.edit', compact('ticket'));
     }
 
-public function update2(Request $request, $id)
+public function update2(Request $request, $id = null)
 {
+    $id = $id ?? $request->input('ticket_id');   // the edit form posts ticket_id in the body (route has no {id})
     $ticket = SupportTicket::findOrFail($id);
 
     // ✅ Validation
@@ -202,6 +204,7 @@ public function update2(Request $request, $id)
     
     public function reply2(Request $request)
     {
+        $request->validate(['ticket_id' => 'required|integer|exists:support_tickets,id', 'message' => 'required|string|max:10000']);
         
     $reply = SupportTicketReply::create([
         'ticket_id' => $request->ticket_id,

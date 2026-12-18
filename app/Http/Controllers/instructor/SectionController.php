@@ -13,7 +13,8 @@ class SectionController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'title' => 'required',
+            'title' => 'required|string|max:255',
+            'course_id' => 'required|integer|exists:courses,id',
         ]);
 
         // check duplicate

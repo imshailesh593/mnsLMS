@@ -19,6 +19,7 @@ class NewsletterController extends Controller
     }
     public function store(Request $request)
     {
+        $request->validate(['subject' => 'required|string|max:255', 'description' => 'required|string|max:50000']);
         $data["subject"]     = $request->subject;
         $data["description"] = $request->description;
 
