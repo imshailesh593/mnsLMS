@@ -201,6 +201,12 @@ class ClassPlusImporter
         return mb_substr($v, 0, $half) . '…' . mb_substr($v, -($max - 1 - $half));
     }
 
+    /** only videos with a YouTube link are imported (owner decision); ClassPlus-hosted ones have no file or link */
+    private function isYoutube(array $v): bool
+    {
+        return ($v['hosting'] ?? '') === 'youtube' && $this->s($v['youtube_link'] ?? '') !== '';
+    }
+
     private function isResoldCourse($courseId): bool
     {
         return isset($this->resoldCourses[(string) $courseId]);
@@ -297,7 +303,9 @@ class ClassPlusImporter
 
         $items = [];
         foreach ($this->t['videos'] as $v) {
-            $items[] = [$v['video_id'], $v];
+            if ($this->isYoutube($v)) {
+                $items[] = [$v['video_id'], $v];
+            }
         }
         foreach ($this->t['documents'] as $d) {
             $items[] = [$d['document_id'], $d];
@@ -475,12 +483,17 @@ class ClassPlusImporter
         $rows = $this->t['videos'];
         $this->stat('videos', count($rows));
         $bar = $this->bar('videos', count($rows));
-        $facts = ['own_pending_reupload' => 0, 'youtube_playable' => 0];
+        $facts = ['hosted_not_imported' => 0, 'youtube_playable' => 0];
         foreach ($rows as $v) {
             $bar->advance();
             $cid = (string) $v['video_id'];
             if (($v['parent_type'] ?? '') === 'course' && $this->isResoldCourse($v['course_id'])) {
                 $this->skip('videos', 'resold course content (not imported, by decision)');
+                continue;
+            }
+            if (!$this->isYoutube($v)) {
+                $this->skip('videos', 'hosted by ClassPlus, no YouTube link (not imported, by decision)');
+                $facts['hosted_not_imported']++;
                 continue;
             }
             $loc = $this->sectionAndCourse($cid);
@@ -490,7 +503,7 @@ class ClassPlusImporter
             }
             try {
                 $yt = $this->s($v['youtube_link'] ?? '');
-                $isYoutube = ($v['hosting'] ?? '') === 'youtube' && $yt !== '';
+                $isYoutube = true;
                 $this->upsert('lessons', $cid, [
                     'title' => $this->s($v['name'] ?? '', 250) ?: 'Video ' . $cid,
                     'user_id' => $this->adminId, 'course_id' => $loc[1], 'section_id' => $loc[0],
@@ -505,7 +518,7 @@ class ClassPlusImporter
                     'status' => $isYoutube ? 1 : 0,
                     'classplus_source_status' => $isYoutube ? 'ok' : 'pending_reupload',
                 ], 'videos');
-                $isYoutube ? $facts['youtube_playable']++ : $facts['own_pending_reupload']++;
+                $facts['youtube_playable']++;
             } catch (Throwable $e) {
                 $this->skip('videos', 'error: ' . $e->getMessage(), $cid);
             }

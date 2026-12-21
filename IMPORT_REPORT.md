@@ -13,8 +13,8 @@ First real run (students: see the note below the table).
 | courses | 51 | 34 | 0 | 17 |
 | batch_containers | 38 | 38 | 0 | 0 |
 | folders | 3767 | 0 | 0 | 3414 |
-| sections | 304 | 304 | 0 | 0 |
-| videos | 8003 | 1160 | 0 | 6843 |
+| sections | 257 | 257 | 0 | 0 |
+| videos | 8003 | 629 | 0 | 7374 |
 | documents | 3425 | 1018 | 0 | 2407 |
 | tests | 12390 | 121 | 0 | 12269 |
 | questions | 3798 | 3752 | 0 | 46 |
@@ -28,13 +28,14 @@ First real run (students: see the note below the table).
 
 **Students:** the first run created 263 accounts and treated 6 rows as duplicates, because 7 students in the export have an empty `student_id`. I fixed that (they are keyed by their ClassPlus `user_id`) and re-ran: **all 269 students now exist** (269 created, 0 matched to existing LMS users, no duplicates, 6 rows were first counted as 'updated' in the table above). Results referencing a student that is not in the students export: 7 skipped. `results` shows 39 'updated' because the export repeats 39 result ids; they collapse into one attempt each.
 
-Counts in the table are per ClassPlus row; `sections` is derived (one per folder that holds items, 304 sections from 353 own folders; 85 own folders are empty and skipped); `batch_containers` are the 38 draft courses that hold batch content; `payments` are the enrolments with an amount above 0; `options` are folded into their questions.
+Counts in the table are per ClassPlus row; `sections` is derived (one per folder that holds items, 257 sections from 353 own folders; the rest are empty, or held only ClassPlus-hosted videos, and are skipped); `batch_containers` are the 38 draft courses that hold batch content; `payments` are the enrolments with an amount above 0; `options` are folded into their questions.
 
 ### Skip reasons
 
 - **courses**: resold course (not imported, by decision): 17
 - **folders**: folder of a resold course: 3414
 - **videos**: resold course content (not imported, by decision): 6843
+- **videos**: hosted by ClassPlus, no YouTube link (not imported, by decision): 531
 - **documents**: resold course content (not imported, by decision): 2407
 - **tests**: resold course test (not imported, by decision): 12059
 - **tests**: another folder entry of an already-imported test (still linked in the course tree): 187
@@ -49,8 +50,8 @@ Counts in the table are per ClassPlus row; `sections` is derived (one per folder
 | Table | Rows |
 |---|---:|
 | courses | 72 (34 own courses + 38 batch containers) |
-| sections | 304 |
-| lessons | 2,422 |
+| sections | 257 |
+| lessons | 1,891 |
 | users (students) | 269 (65 with a placeholder email) |
 | enrollments | 97 (60 batch + 37 course) |
 | payment_histories | 37 |
@@ -59,13 +60,13 @@ Counts in the table are per ClassPlus row; `sections` is derived (one per folder
 | exam_questions | 3,752 |
 | exam_attempts (from ClassPlus results) | 434 |
 
-Lessons by kind: 1,008 documents with files, 629 playable YouTube lessons, **531 own hosted videos hidden and marked `pending_reupload`**, 244 text lessons that link to an exam, 10 documents with no file.
+Lessons by kind: 1,008 documents with files, 629 playable YouTube lessons, 244 text lessons that link to an exam, 10 documents with no file. **Only videos with a YouTube link are used (owner decision).**
 
 ## 3. Content the owner needs to act on
 
 | Item | Count | State |
 |---|---:|---|
-| Own course videos hosted by ClassPlus (no file, no link) | **531** | imported as hidden lessons (`status 0`, `pending_reupload`); title, duration, folder and order kept; needs the original video files |
+| Own course videos hosted by ClassPlus (no file, no link) | 531 | **not imported (owner decision: only YouTube videos are used)** |
 | Resold course videos | 6,843 | **not imported** (by decision) |
 | Batch videos on YouTube (unlisted) | 629 | imported and playable |
 | Own documents copied | 1,008 (978 course + 30 batch) | files in `public/uploads/lesson_file/attachment/` (2.5 GB) |
@@ -80,44 +81,44 @@ Lessons by kind: 1,008 documents with files, 629 playable YouTube lessons, **531
 
 Own courses only (the 17 resold courses are not imported). Course status mirrors ClassPlus (published and active = `active`, otherwise `pending`). Documents = lessons with a real file; 'no file' = hidden placeholder lessons.
 
-| Course | Status | Price | Sections | YouTube | Videos to re-upload | Documents | Doc, no file | Test links | Enrolments |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| ACLS/BLS CERTIFICATION | active | 4000 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
-| BSc Nursing 1st Year | active | 140 | 9 | 0 | 0 | 12 | 0 | 0 | 0 |
-| BSc Nursing 2nd Year | active | 140 | 5 | 0 | 0 | 5 | 0 | 0 | 0 |
-| BSc Nursing 3rd Year | active | 140 | 4 | 0 | 0 | 5 | 0 | 0 | 0 |
-| BSc Nursing 4th Year | active | 140 | 3 | 0 | 0 | 3 | 0 | 0 | 0 |
-| DHA ( BAMS ) | active | 11500 | 3 | 0 | 0 | 7 | 0 | 2 | 1 |
-| DHA ( MBBS ) | active | 17800 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| DHA ( NURSE ) | active | 8500 | 5 | 0 | 32 | 4 | 1 | 26 | 24 |
-| DHA ( PHARMACIST ) | active | 8000 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| DHA BPT | active | 8500 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| DHA DUMMY | pending | 1 | 7 | 0 | 52 | 18 | 0 | 31 | 0 |
-| DHA LAB TECHNICIAN | active | 8000 | 1 | 0 | 0 | 0 | 0 | 6 | 1 |
-| DOH (Department of Health – Abu Dhabi) | active | 8000 | 5 | 0 | 31 | 12 | 0 | 31 | 0 |
-| GNM 1st Year | active | 140 | 9 | 0 | 0 | 9 | 0 | 0 | 2 |
-| GNM 2nd year | active | 140 | 4 | 0 | 0 | 4 | 0 | 0 | 0 |
-| GNM 3rd Year | active | 140 | 5 | 0 | 0 | 5 | 0 | 0 | 0 |
-| IELTS ACADEMIC | active | 8500 | 17 | 0 | 34 | 117 | 5 | 0 | 1 |
-| IELTS DUMMY | pending | 1 | 18 | 0 | 34 | 124 | 0 | 0 | 0 |
-| LISTENING | active | 2500 | 5 | 0 | 26 | 10 | 0 | 0 | 0 |
-| MALTA RN | pending | 20000 | 1 | 0 | 1 | 2 | 0 | 0 | 0 |
-| MOH (Ministry of Health Exam) | active | 8000 | 2 | 0 | 0 | 6 | 0 | 21 | 0 |
-| NCLEX-RN | pending | 80000 | 1 | 0 | 0 | 14 | 0 | 0 | 0 |
-| New Zealand IQN CBT | active | 14000 | 1 | 0 | 0 | 5 | 0 | 0 | 0 |
-| NMC CBT | active | 8000 | 2 | 0 | 1 | 13 | 0 | 1 | 0 |
-| OET | active | 8500 | 28 | 0 | 31 | 100 | 2 | 29 | 7 |
-| OET DUMMY | pending | 1 | 53 | 0 | 135 | 241 | 0 | 61 | 0 |
-| OET DUMMY | pending | 1 | 29 | 0 | 51 | 101 | 0 | 30 | 0 |
-| Post Basic BSc Nursing 1st year | active | 140 | 10 | 0 | 0 | 10 | 0 | 0 | 0 |
-| Post Basic BSc Nursing 2nd year | active | 140 | 6 | 0 | 0 | 6 | 0 | 0 | 0 |
-| PRIVATE NURSE JOBS PREP (INDIA) | active | 3500 | 11 | 0 | 0 | 23 | 0 | 0 | 0 |
-| PTE Academic | active | 14500 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
-| READING | active | 2500 | 23 | 0 | 49 | 61 | 0 | 6 | 0 |
-| SPEAKING ( 1:1 SESSIONS ) | active | 2500 | 6 | 0 | 27 | 27 | 0 | 0 | 0 |
-| WRITING ( 1:1 SESSIONS ) | active | 2500 | 4 | 0 | 27 | 34 | 0 | 0 | 0 |
+| Course | Status | Price | Sections | YouTube | Documents | Doc, no file | Test links | Enrolments |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| ACLS/BLS CERTIFICATION | active | 4000 | 1 | 0 | 0 | 1 | 0 | 0 |
+| BSc Nursing 1st Year | active | 140 | 9 | 0 | 12 | 0 | 0 | 0 |
+| BSc Nursing 2nd Year | active | 140 | 5 | 0 | 5 | 0 | 0 | 0 |
+| BSc Nursing 3rd Year | active | 140 | 4 | 0 | 5 | 0 | 0 | 0 |
+| BSc Nursing 4th Year | active | 140 | 3 | 0 | 3 | 0 | 0 | 0 |
+| DHA ( BAMS ) | active | 11500 | 3 | 0 | 7 | 0 | 2 | 1 |
+| DHA ( MBBS ) | active | 17800 | 0 | 0 | 0 | 0 | 0 | 0 |
+| DHA ( NURSE ) | active | 8500 | 3 | 0 | 4 | 1 | 26 | 24 |
+| DHA ( PHARMACIST ) | active | 8000 | 0 | 0 | 0 | 0 | 0 | 0 |
+| DHA BPT | active | 8500 | 0 | 0 | 0 | 0 | 0 | 1 |
+| DHA DUMMY | pending | 1 | 5 | 0 | 18 | 0 | 31 | 0 |
+| DHA LAB TECHNICIAN | active | 8000 | 1 | 0 | 0 | 0 | 6 | 1 |
+| DOH (Department of Health – Abu Dhabi) | active | 8000 | 3 | 0 | 12 | 0 | 31 | 0 |
+| GNM 1st Year | active | 140 | 9 | 0 | 9 | 0 | 0 | 2 |
+| GNM 2nd year | active | 140 | 4 | 0 | 4 | 0 | 0 | 0 |
+| GNM 3rd Year | active | 140 | 5 | 0 | 5 | 0 | 0 | 0 |
+| IELTS ACADEMIC | active | 8500 | 14 | 0 | 117 | 5 | 0 | 1 |
+| IELTS DUMMY | pending | 1 | 15 | 0 | 124 | 0 | 0 | 0 |
+| LISTENING | active | 2500 | 3 | 0 | 10 | 0 | 0 | 0 |
+| MALTA RN | pending | 20000 | 1 | 0 | 2 | 0 | 0 | 0 |
+| MOH (Ministry of Health Exam) | active | 8000 | 2 | 0 | 6 | 0 | 21 | 0 |
+| NCLEX-RN | pending | 80000 | 1 | 0 | 14 | 0 | 0 | 0 |
+| New Zealand IQN CBT | active | 14000 | 1 | 0 | 5 | 0 | 0 | 0 |
+| NMC CBT | active | 8000 | 1 | 0 | 13 | 0 | 1 | 0 |
+| OET | active | 8500 | 22 | 0 | 100 | 2 | 29 | 7 |
+| OET DUMMY | pending | 1 | 23 | 0 | 101 | 0 | 30 | 0 |
+| OET DUMMY | pending | 1 | 42 | 0 | 241 | 0 | 61 | 0 |
+| Post Basic BSc Nursing 1st year | active | 140 | 10 | 0 | 10 | 0 | 0 | 0 |
+| Post Basic BSc Nursing 2nd year | active | 140 | 6 | 0 | 6 | 0 | 0 | 0 |
+| PRIVATE NURSE JOBS PREP (INDIA) | active | 3500 | 11 | 0 | 23 | 0 | 0 | 0 |
+| PTE Academic | active | 14500 | 1 | 0 | 0 | 1 | 0 | 0 |
+| READING | active | 2500 | 19 | 0 | 61 | 0 | 6 | 0 |
+| SPEAKING ( 1:1 SESSIONS ) | active | 2500 | 3 | 0 | 27 | 0 | 0 | 0 |
+| WRITING ( 1:1 SESSIONS ) | active | 2500 | 2 | 0 | 34 | 0 | 0 | 0 |
 
-**Batch containers:** 38 draft courses named `[Batch] ...`, holding 629 YouTube lessons and 30 documents; 60 batch enrolments are attached to them. Batch-linked courses: none of the 38 ClassPlus batches is linked to an own course in the export.
+**Batch containers:** 38 draft courses named `[Batch] ...`, holding 629 YouTube lessons and 30 documents; 60 batch enrolments are attached to them.
 
 ## 5. Students
 
@@ -132,7 +133,7 @@ Own courses only (the 17 resold courses are not imported). Course status mirrors
 
 ## 7. Things to know
 
-- Own, published courses (28 of 34) are `active` and so already show on the public course list locally. Their ClassPlus-hosted videos are hidden, so those courses look thin until the videos are re-uploaded. Decide before any deploy whether to keep them `pending`.
+- Own, published courses (28 of 34) are `active` and so already show on the public course list locally. ClassPlus-hosted videos are not imported, so several of those courses hold only documents until videos are added. Decide before any deploy whether to keep them `pending`.
 - Imported exam tests are drafts. The 244 course-tree entries that link to them are hidden until the tests are published.
 - Question images (56 questions) still point to ClassPlus CDN links and may expire.
 - Course thumbnails (ClassPlus image URLs) were not downloaded.

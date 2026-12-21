@@ -6,7 +6,8 @@ Status: **APPROVED ("move ahead"). Built on branch `feature/classplus-import`, l
 1. **Resold courses are not imported** (17 courses), and nothing inside them: no folders (3,414), videos (6,843), documents (2,407), tests (12,059) or enrolments. This replaces D1.
 2. **The 12,059 resold tests are not imported and not archived.** There is no `classplus_test_items` table. This replaces D4.
 3. **All 269 students are imported, including the 65 without an email.** They get an account with their name and number, and a placeholder `cp<student_id>@students.invalid` email (flagged in `users.classplus_placeholder_email = 1`). The owner will decide later how they log in. This replaces D3.
-4. D2 (exam engine for tests), D5 (PHPUnit, not Pest) and D6 (batch container courses) stay as planned.
+4. **Only videos with a YouTube link are imported** (629). The 531 own ClassPlus-hosted videos are not imported, and no empty sections are created for them.
+5. D2 (exam engine for tests), D5 (PHPUnit, not Pest) and D6 (batch container courses) stay as planned.
 
 Source: `F:\Classplus` (read-only), `IMPORT__classplus_export_v2.json` (ClassPlus org 827984, exported 2026-12-19).
 Target: this repo, branch `mns-main` → work branch `feature/classplus-import`. LOCAL database only. No production access, no deploy.

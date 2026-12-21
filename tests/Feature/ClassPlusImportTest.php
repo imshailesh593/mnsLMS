@@ -125,6 +125,8 @@ class ClassPlusImportTest extends TestCase
                     'is_resold' => '0', 'is_own' => '1', 'format' => 'pdf', 'file_path' => 'does_not_exist.pdf', 'status' => 'downloaded'],
                 ['document_id' => 'cd_5', 'parent_type' => 'course', 'batch_id' => '', 'course_id' => '200', 'folder_id' => '91', 'sort_order' => '1', 'name' => 'Locked resold',
                     'is_resold' => '1', 'is_own' => '0', 'format' => 'pdf', 'file_path' => '', 'status' => 'locked_resold'],
+                ['document_id' => 'cd_7', 'parent_type' => 'course', 'batch_id' => '', 'course_id' => '100', 'folder_id' => '12', 'sort_order' => '1', 'name' => 'Passage pack',
+                    'is_resold' => '0', 'is_own' => '1', 'format' => 'pdf', 'file_path' => 'c100_one.pdf', 'status' => 'downloaded'],
                 ['document_id' => 'cd_6', 'parent_type' => 'course', 'batch_id' => '', 'course_id' => '100', 'folder_id' => '999', 'sort_order' => '1', 'name' => 'Orphan folder doc',
                     'is_resold' => '0', 'is_own' => '1', 'format' => 'pdf', 'file_path' => 'c100_one.pdf', 'status' => 'downloaded'],
             ],
@@ -243,22 +245,22 @@ class ClassPlusImportTest extends TestCase
         $this->assertSame('Reading / Passages', DB::table('sections')->where('classplus_id', 'f:100:12')->value('classplus_path'));
     }
 
-    public function test_hosted_videos_are_hidden_and_flagged_and_youtube_is_playable(): void
+    public function test_only_youtube_videos_are_imported(): void
     {
         $imp = $this->run_import();
-        $hosted = DB::table('lessons')->where('classplus_id', 'cv_1')->first();
-        $this->assertSame(0, (int) $hosted->status);
-        $this->assertSame('pending_reupload', $hosted->classplus_source_status);
-        $this->assertNull($hosted->lesson_src);
-        $this->assertSame('00:10:00', $hosted->duration);
+        // ClassPlus-hosted videos (no link) are not imported at all, and leave no empty sections behind
+        $this->assertSame(0, DB::table('lessons')->where('classplus_id', 'cv_1')->count());
+        $this->assertSame(0, DB::table('lessons')->where('classplus_source_status', 'pending_reupload')->count());
+        $this->assertSame(1, $imp->facts['hosted_not_imported']);
+        $this->assertArrayHasKey('hosted by ClassPlus, no YouTube link (not imported, by decision)', $imp->report['videos']['reasons']);
 
         $yt = DB::table('lessons')->where('classplus_id', 'bv_900_a')->first();
         $this->assertSame(1, (int) $yt->status);
         $this->assertSame('video-url', $yt->lesson_type);
         $this->assertSame('youtube', $yt->video_type);
         $this->assertSame('https://youtu.be/AAAAAAAAAAA', $yt->lesson_src);
+        $this->assertSame('00:45:00', $yt->duration);
         $this->assertSame(1, $imp->facts['youtube_playable']);
-        $this->assertSame(1, $imp->facts['own_pending_reupload']);
     }
 
     public function test_documents_copied_flagged_and_missing_handled(): void
