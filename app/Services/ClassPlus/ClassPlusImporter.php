@@ -903,7 +903,8 @@ class ClassPlusImporter
         $bar = $this->bar('students', count($rows));
         foreach ($rows as $s) {
             $bar->advance();
-            $cid = 's_' . $s['student_id'];
+            // 7 students in the export have no student_id: key them by their ClassPlus user_id instead
+            $cid = 's_' . ($this->s($s['student_id'] ?? '') !== '' ? $s['student_id'] : 'u' . $this->s($s['user_id'] ?? ''));
             try {
                 if (isset($this->maps['users'][$cid])) {
                     $this->report['students']['updated']++;
@@ -935,7 +936,7 @@ class ClassPlusImporter
                     if ($email !== '' && isset($byEmail[$email])) {
                         $this->log->warning("[students] email $email belongs to a non-student user; created with a placeholder email ({$s['student_id']})");
                     }
-                    $email = 'cp' . $s['student_id'] . '@' . self::PLACEHOLDER_DOMAIN;
+                    $email = 'cp' . substr($cid, 2) . '@' . self::PLACEHOLDER_DOMAIN;
                     $placeholder = true;
                 }
                 $name = $this->s($s['name'] ?? '', 250) ?: 'Student ' . $p10;

@@ -164,6 +164,8 @@ class ClassPlusImportTest extends TestCase
                 ['student_id' => '2', 'user_id' => '12', 'name' => 'Priya', 'email' => 'Priya@Example.com', 'country_code' => '91', 'mobile' => '919000000002'],
                 ['student_id' => '3', 'user_id' => '13', 'name' => 'Matches by phone', 'email' => '', 'country_code' => '91', 'mobile' => '919000000003'],
                 ['student_id' => '4', 'user_id' => '14', 'name' => 'Admin email clash', 'email' => 'admin@mns.test', 'country_code' => '91', 'mobile' => '919000000004'],
+                ['student_id' => '', 'user_id' => '15', 'name' => 'No student id A', 'email' => '', 'country_code' => '91', 'mobile' => '919000000005'],
+                ['student_id' => '', 'user_id' => '16', 'name' => 'No student id B', 'email' => '', 'country_code' => '91', 'mobile' => '919000000006'],
             ],
             'batches' => [
                 ['batch_id' => '900', 'batch_code' => 'abc900', 'name' => 'OET Batch 1', 'course_id' => '', 'created_at' => '2026-08-01T00:00:00.000Z', 'is_archived' => '0', 'student_count' => '1'],
@@ -354,8 +356,9 @@ class ClassPlusImportTest extends TestCase
         $this->assertNull(DB::table('users')->where('id', 1)->value('classplus_id'));
 
         $this->assertSame(1, $imp->facts['students_matched']);
-        $this->assertSame(3, $imp->facts['students_created']);
-        $this->assertSame(2, $imp->facts['students_placeholder_email']);
+        $this->assertSame(5, $imp->facts['students_created'], 'students without a student_id are separate accounts');
+        $this->assertSame(4, $imp->facts['students_placeholder_email']);
+        $this->assertSame(['No student id A', 'No student id B'], DB::table('users')->whereIn('classplus_id', ['s_u15', 's_u16'])->orderBy('id')->pluck('name')->all());
     }
 
     public function test_batches_enrolments_payments_and_results(): void
