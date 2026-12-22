@@ -32,12 +32,22 @@ body{font:15px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;colo
 #transferBanner.hide{display:none}
 .finishSec{margin:22px 0 8px}
 #main{flex:1;display:flex;min-height:0}
-.pane{flex:1;overflow:auto;padding:26px 34px;background:#fff}
+.pane{flex:1;overflow:auto;padding:28px 40px;background:#fff;scrollbar-width:thin}
 #passage{max-width:50%;border-right:1px solid var(--line);background:#fcfcfe}#passage.hide{display:none}
 #cover{position:fixed;left:0;right:0;top:128px;bottom:56px;background:rgba(255,255,255,.55);backdrop-filter:blur(7px);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;font-weight:700;color:#0b1530}
 #cover .go{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 8px 30px rgba(11,21,48,.18);display:grid;place-items:center}
 #notes{width:300px;border-left:1px solid var(--line);background:#fcfcfe;padding:18px;display:none;flex-direction:column;gap:10px;flex-shrink:0}#notes.open{display:flex}
 #notes h4{margin:0;color:var(--ink)}#notes textarea{flex:1;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:none;font:inherit}
+.ph{margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}.ph small{display:block;font-weight:700;letter-spacing:.08em;color:#5b6784;font-size:12px;text-transform:uppercase}
+.ph h2{margin:6px 0 0;font-size:23px;line-height:1.25;color:var(--ink);letter-spacing:-.01em}
+#passage{font-size:16px;line-height:1.95;color:#1f2a44}#passage p{margin:0 0 14px}
+.grange{font-weight:800;color:var(--ink);font-size:17px;margin:22px 0 8px}.grange:first-child{margin-top:0}
+.chip{display:inline-block;background:var(--pl);color:var(--p2);border-radius:99px;padding:3px 13px;font-size:12.5px;font-weight:700;margin-left:10px;vertical-align:middle}
+.gins{color:#1f2a44;margin:0 0 14px;line-height:1.7}.gins p{margin:0 0 4px}
+.blank{display:inline-block;vertical-align:baseline}
+.q input[type=text].inl{width:170px;height:34px;padding:4px 12px;margin:0 6px;background:#fff;border:1.5px solid #cfd5e6;border-radius:9px}
+.q input[type=text].inl:focus{border-color:var(--p2)}
+.qh{display:flex;gap:10px;align-items:baseline;line-height:2.1}.qh .n{flex-shrink:0}.qh .pt{flex:1;min-width:0}
 .partpill{display:inline-block;background:var(--g);border-radius:10px;padding:8px 16px;font-weight:700;color:var(--ink);margin:6px 0 14px}
 .qrange{font-weight:700;color:var(--ink);margin-bottom:10px}
 .partbox{margin-bottom:18px}
@@ -57,8 +67,8 @@ body{font:15px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;colo
 .q input[type=text]{width:240px;max-width:100%;padding:9px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--g)}
 .q input[type=text]:focus,textarea:focus{outline:none;border-color:var(--p2);background:#fff;box-shadow:0 0 0 4px rgba(23,54,214,.1)}
 .q.act{background:#fafbff;border-radius:12px;box-shadow:-3px 0 0 var(--p2)}
-.ins{background:var(--g);padding:11px 16px;margin:12px 0;border-radius:12px;color:#1f2a44}
-.flagbtn{font-size:12px;margin-left:8px;border:0;background:none;color:#b54708;cursor:pointer;font-weight:600}
+.ins{background:none;padding:0;margin:0 0 14px;color:#1f2a44;line-height:1.7}
+.flagbtn{font-size:14px;margin-left:8px;border:0;background:none;color:#b54708;cursor:pointer;font-weight:600;opacity:0;transition:.15s}.q:hover .flagbtn,.flagbtn.on{opacity:1}.flagbtn.on{color:#f79009}
 button.primary{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 20px;cursor:pointer;font:700 14px inherit}
 button.primary:hover{background:var(--p2)}button.primary:disabled{opacity:.55;cursor:default}
 audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:80px;right:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:11px;display:none;font-weight:600;box-shadow:0 10px 30px rgba(11,21,48,.3)}
@@ -124,9 +134,11 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
 
   function renderQuestion(g, q) {
     const wrap = el('div', { class: 'q', id: 'q' + q.id });
-    const head = el('div', {}, [el('span', { class: 'n', text: q.number + '.' }), el('span', { html: q.prompt || '' })]);
-    const fl = el('button', { class: 'flagbtn', type: 'button', text: '⚑ flag' });
-    fl.onclick = () => { const row = answers[q.id] || { a: null, f: false, t: 0 }; row.f = !row.f; answers[q.id] = row; dirty.add(q.id); refreshNav(); };
+    const promptEl = el('span', { html: q.prompt || '' });
+    promptEl.className = 'pt';
+    const head = el('div', { class: 'qh' }, [el('span', { class: 'n', text: q.number }), promptEl]);
+    const fl = el('button', { class: 'flagbtn' + (answers[q.id]?.f ? ' on' : ''), type: 'button', title: 'Flag for review', text: '⚑' });
+    fl.onclick = () => { const row = answers[q.id] || { a: null, f: false, t: 0 }; row.f = !row.f; answers[q.id] = row; dirty.add(q.id); fl.classList.toggle('on', row.f); refreshNav(); };
     head.appendChild(fl); wrap.appendChild(head);
     const cur = answers[q.id]?.a;
     const name = 'q' + q.id;
@@ -288,8 +300,12 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
       wrap.appendChild(box);
     } else { // completion / short_answer
       const i = el('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: '200', value: cur || '' });
-      i.oninput = () => setAnswer(q.id, i.value); wrap.appendChild(i);
-      if (g.word_limit) wrap.appendChild(el('small', { text: ' (max ' + g.word_limit + ' words)' }));
+      i.oninput = () => setAnswer(q.id, i.value);
+      if (g.word_limit) i.title = 'Maximum ' + g.word_limit + ' word' + (g.word_limit == 1 ? '' : 's');
+      const blank = /_{3,}/.test(promptEl.textContent) ? promptEl.innerHTML.replace(/_{3,}/, '<span class="blank"></span>') : null;
+      if (blank !== null) { promptEl.innerHTML = blank; i.classList.add('inl'); promptEl.querySelector('.blank').appendChild(i); }
+      else { wrap.appendChild(i); }
+      if (g.word_limit && blank === null) wrap.appendChild(el('small', { style: 'color:#5b6784;margin-left:4px', text: '(max ' + g.word_limit + ' word' + (g.word_limit == 1 ? '' : 's') + ')' }));
     }
     return wrap;
   }
@@ -303,13 +319,17 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
     pane.innerHTML = ''; pass.innerHTML = '';
     if (s.instructions) pane.appendChild(el('div', { class: 'ins', html: s.instructions }));
     let hasPassage = false;
+    const QT = { tfng: 'True / False / Not Given', ynng: 'Yes / No / Not Given', mcq_single: 'Multiple Choice', mcq_multi: 'Multiple Choice (more than one)', matching: 'Matching', completion: 'Completion', short_answer: 'Short Answer', essay: 'Writing', speaking_prompt: 'Speaking' };
+    const skillLabel = (D.skill && D.skill !== 'full') ? D.skill : '';
     s.parts.forEach((p, pi) => {
       const nums = p.groups.flatMap(g => g.questions.map(q => q.number));
-      if (nums.length) {
+      if (p.passage) {
+        hasPassage = true;
+        const ph = el('div', { class: 'ph' }, [el('small', { text: (skillLabel ? skillLabel + ' · ' : '') + (s.title || '') }), p.title ? el('h2', { text: p.title }) : null]);
+        pass.appendChild(ph); pass.appendChild(el('div', { html: p.passage }));
+      } else if (nums.length) {
         pane.appendChild(el('div', { class: 'partpill', id: 'part' + p.id, text: p.title || ('Part - ' + (pi + 1)) }));
-        pane.appendChild(el('div', { class: 'qrange', text: nums.length > 1 ? 'Questions ' + Math.min(...nums) + ' — ' + Math.max(...nums) : 'Question ' + nums[0] }));
       }
-      if (p.passage) { hasPassage = true; pass.appendChild(el('div', { html: p.passage })); }
       if (p.audio_url) {
         const a = el('audio', EXAM_MODE ? { preload: 'none' } : { src: p.audio_url, preload: 'auto' }); // exam mode: src is set on Play so the server window starts then
         const key = 'played_' + p.id + '_' + D.urls.save;
@@ -321,7 +341,12 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
         } else { a.controls = true; pane.appendChild(a); }
       }
       p.groups.forEach(g => {
-        if (g.instruction) pane.appendChild(el('div', { class: 'ins', html: g.instruction }));
+        const gn = g.questions.map(q => q.number);
+        if (gn.length) {
+          const t = gn.length > 1 ? 'Questions ' + Math.min(...gn) + '—' + Math.max(...gn) : 'Question ' + gn[0];
+          pane.appendChild(el('div', { class: 'grange' }, [document.createTextNode(t), el('span', { class: 'chip', text: QT[g.qtype] || g.qtype.replace(/_/g, ' ') })]));
+        }
+        if (g.instruction) pane.appendChild(el('div', { class: 'gins', html: g.instruction }));
         g.questions.forEach(q => pane.appendChild(renderQuestion(g, q)));
       });
     });
