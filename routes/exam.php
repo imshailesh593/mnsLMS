@@ -60,6 +60,26 @@ Route::prefix('admin/exams')->name('admin.exam.')->middleware(['auth', 'admin'])
     Route::put('bands/{table}', [AdminExamController::class, 'bandsUpdate'])->name('bands.update');
 });
 
+// Admin MCQ exam builder
+Route::prefix('admin/mcq-exams')->name('admin.mcq.')->middleware(['auth', 'admin'])->group(function () {
+    $c = \App\Http\Controllers\Exam\McqExamController::class;
+    Route::get('/', [$c, 'index'])->name('index');
+    Route::get('create', [$c, 'create'])->name('create');
+    Route::post('/', [$c, 'store'])->name('store');
+    Route::get('{test}', [$c, 'edit'])->name('edit');
+    Route::put('{test}', [$c, 'update'])->name('update');
+    Route::post('{test}/publish', [$c, 'togglePublish'])->name('publish');
+    Route::delete('{test}', [$c, 'destroy'])->name('destroy');
+    Route::post('{test}/questions', [$c, 'addQuestion'])->name('q.add');
+    Route::put('{test}/questions/{question}', [$c, 'updateQuestion'])->name('q.update');
+    Route::delete('{test}/questions/{question}', [$c, 'deleteQuestion'])->name('q.delete');
+    Route::post('{test}/questions/{question}/move', [$c, 'moveQuestion'])->name('q.move');
+    Route::get('{test}/import', [$c, 'importForm'])->name('import.form');
+    Route::post('{test}/import', [$c, 'import'])->name('import');
+    Route::get('{test}/results', [$c, 'results'])->name('results');
+    Route::get('{test}/results.csv', [$c, 'exportCsv'])->name('results.csv');
+});
+
 // Trainer marking console (instructors + admins; role re-checked in the controller)
 Route::prefix('marking')->name('marking.')->middleware(['auth', 'verified', 'throttle:120,1'])->group(function () {
     Route::get('/', [MarkingController::class, 'queue'])->name('queue');

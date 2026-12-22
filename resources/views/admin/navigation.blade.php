@@ -39,6 +39,8 @@
                         <li class="sidebar-second-li {{ $current_route == 'admin.exam.import.form' ? 'active' : '' }}"><a href="{{ route('admin.exam.import.form') }}">{{ get_phrase('Import test') }}</a></li>
                         <li class="sidebar-second-li {{ $current_route == 'admin.exam.series.create' ? 'active' : '' }}"><a href="{{ route('admin.exam.series.create') }}">{{ get_phrase('New series') }}</a></li>
                         <li class="sidebar-second-li {{ $current_route == 'admin.exam.bands' ? 'active' : '' }}"><a href="{{ route('admin.exam.bands') }}">{{ get_phrase('Band tables') }}</a></li>
+                        <li class="first-sub-menu-title fs-14px mb-18px mt-2">{{ get_phrase('MCQ exams') }}</li>
+                        <li class="sidebar-second-li {{ str_starts_with($current_route, 'admin.mcq.') ? 'active' : '' }}"><a href="{{ route('admin.mcq.index') }}">{{ get_phrase('MCQ exams') }}</a></li>
                         <li class="sidebar-second-li"><a href="{{ route('marking.queue') }}">{{ get_phrase('Marking queue') }}</a></li>
                     </ul>
                 </li>

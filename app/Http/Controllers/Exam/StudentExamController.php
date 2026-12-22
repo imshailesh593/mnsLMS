@@ -58,7 +58,8 @@ class StudentExamController extends Controller
             ? ExamAttempt::where('user_id', auth()->id())->where('test_id', $test->id)->where('status', 'submitted')->orderByDesc('id')->get() : collect();
         $series = DB::table('exam_series')->join('exam_series_items', 'exam_series.id', '=', 'exam_series_items.series_id')
             ->where('exam_series_items.test_id', $test->id)->where('exam_series.status', 'published')->select('exam_series.*')->get();
-        return view('exam.show', compact('test', 'can', 'live', 'past', 'series'));
+        $blocked = ($can && auth()->check() && !$live) ? $this->svc->blockReason(auth()->user(), $test) : null;
+        return view('exam.show', compact('test', 'can', 'live', 'past', 'series', 'blocked'));
     }
 
     /* ---------- attempt lifecycle ---------- */
@@ -67,6 +68,10 @@ class StudentExamController extends Controller
     {
         $test = ExamTest::published()->where('slug', $slug)->firstOrFail();
         abort_unless($this->svc->canAccess($request->user(), $test), 403, 'Purchase a test series to unlock this test.');
+        $live = ExamAttempt::where('user_id', $request->user()->id)->where('test_id', $test->id)->where('status', 'in_progress')->whereNull('part_id')->exists();
+        if (!$live) {
+            abort_if(($why = $this->svc->blockReason($request->user(), $test)) !== null, 403, $why);
+        }
         $attempt = $this->svc->start($request->user(), $test, (string) $request->input('mode', 'exam'));
         return redirect()->route('exam.run', $attempt->id);
     }
@@ -125,6 +130,10 @@ class StudentExamController extends Controller
             ];
         })->values();
 
+        if ($test->shuffle_questions || $test->shuffle_options) {
+            $sections = $this->shuffled($sections, $attempt->id, (bool) $test->shuffle_questions, (bool) $test->shuffle_options);
+        }
+
         return response()->json([
             'title' => $test->title, 'skill' => $test->skill, 'mode' => $attempt->mode, 'part' => (bool) $attempt->part_id,
             'remaining' => $this->svc->remainingSeconds($attempt),
@@ -136,6 +145,41 @@ class StudentExamController extends Controller
                 'save' => route('exam.save', $attempt->id), 'advance' => route('exam.advance', $attempt->id), 'submit' => route('exam.submit', $attempt->id),
             ],
         ])->header('Cache-Control', 'no-store');
+    }
+
+    /** Per-attempt deterministic shuffle (seed = attempt id) so a page refresh never reorders; display numbers are renumbered 1..n. */
+    private function shuffled($sections, int $seed, bool $qs, bool $opts)
+    {
+        $n = 0;
+        $rng = function (array $items, int $salt) use ($seed) {
+            mt_srand($seed * 7919 + $salt);
+            for ($i = count($items) - 1; $i > 0; $i--) {
+                $j = mt_rand(0, $i);
+                [$items[$i], $items[$j]] = [$items[$j], $items[$i]];
+            }
+            mt_srand();
+            return $items;
+        };
+        return $sections->map(function ($s) use (&$n, $qs, $opts, $rng) {
+            $s['parts'] = collect($s['parts'])->map(function ($p) use (&$n, $qs, $opts, $rng) {
+                $p['groups'] = collect($p['groups'])->map(function ($g) use (&$n, $qs, $opts, $rng) {
+                    $questions = $g['questions']->all();
+                    if ($qs) {
+                        $questions = $rng($questions, (int) $g['id']);
+                    }
+                    $g['questions'] = collect($questions)->map(function ($q) use (&$n, $opts, $rng) {
+                        $q['number'] = ++$n;
+                        if ($opts && is_array($q['options'] ?? null)) {
+                            $q['options'] = $rng(array_values($q['options']), (int) $q['id']);
+                        }
+                        return $q;
+                    })->values();
+                    return $g;
+                })->values();
+                return $p;
+            })->values();
+            return $s;
+        })->values();
     }
 
     public function save(Request $request, ExamAttempt $attempt)
@@ -338,7 +382,10 @@ class StudentExamController extends Controller
                 $s->setRelation('parts', $s->parts->where('id', (int) $attempt->part_id)->values());
             }
         }
-        return view('exam.result', compact('attempt', 'test', 'answers', 'evals'));
+        $showAnswers = ($test->show_answers ?? 'after_submit') !== 'never';
+        $passed = ($test->pass_percent && (float) $attempt->max_score > 0)
+            ? ((float) $attempt->raw_score / (float) $attempt->max_score * 100) >= (float) $test->pass_percent : null;
+        return view('exam.result', compact('attempt', 'test', 'answers', 'evals', 'showAnswers', 'passed'));
     }
 
     /** Signed, owner-checked, range-capable audio stream. */
