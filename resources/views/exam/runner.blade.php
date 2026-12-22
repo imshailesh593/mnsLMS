@@ -7,51 +7,79 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
-:root{--p:#2f6fed;--p6:#2459cc;--p5:#eef4ff;--ink:#0b1530;--line:#e4e9f4}
+:root{--p:#0a1a8c;--p2:#1736d6;--pl:#eef1ff;--ink:#0b1530;--line:#e8ebf5;--g:#f6f7fb}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font:15.5px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;color:#1f2a44;background:#f4f6fc;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
+body{font:15px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;color:#1f2a44;background:#fff;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;
   @if($attempt->mode==='exam') user-select:none; @endif}
-#bar{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:60px;gap:14px;flex-shrink:0}
-#bar .t{font-weight:700;display:flex;align-items:center;gap:11px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#bar .t img{width:30px;height:30px;border-radius:8px;flex-shrink:0}#bar .t small{background:rgba(255,255,255,.12);border-radius:99px;padding:2px 10px;font-size:11.5px;font-weight:600}
-#timer{font:700 19px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:5px 14px;letter-spacing:.04em}
-#timer.low{background:#d92d20;border-color:#d92d20;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.7}}
-#tabs{display:flex;gap:6px;background:#fff;border-bottom:1px solid var(--line);padding:8px 14px;overflow:auto;flex-shrink:0}
+#bar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;height:68px;gap:18px;flex-shrink:0}
+#bar .brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--p);font-size:19px;padding-right:18px;border-right:1px solid var(--line);height:38px;white-space:nowrap}
+#bar .brand img{width:34px;height:34px;border-radius:9px}
+#skillTitle{font-weight:700;color:var(--ink);font-size:17px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bar .sp{flex:1}
+#timerBox{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+#timer{font:700 18px "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.02em}
+#timerBox.low #timer{color:#d92d20}#timerBox.low svg{stroke:#d92d20;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.5}}
+.ib{display:flex;align-items:center;gap:6px;background:none;border:0;cursor:pointer;color:var(--p);font:600 12.5px inherit;padding:6px;border-radius:9px;line-height:1.1;text-align:center}
+.ib:hover{background:var(--pl)}.ib svg{flex-shrink:0}
+#submitBtn{background:var(--p);color:#fff;border:0;border-radius:11px;padding:11px 26px;cursor:pointer;font:700 15px inherit}
+#submitBtn:hover{background:var(--p2)}
+#tabs{display:flex;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:8px 24px;overflow:auto;flex-shrink:0}
 #tabs:empty{display:none}
-#tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 16px;cursor:pointer;font:600 13.5px inherit;color:#1f2a44;white-space:nowrap}
-#tabs button.on{background:var(--p);border-color:var(--p);color:#fff}
+#tabs button{border:0;background:var(--g);border-radius:10px;padding:7px 18px;cursor:pointer;font:600 13.5px inherit;color:#1f2a44;white-space:nowrap}
+#tabs button.on{background:var(--p);color:#fff}
 #tabs button.locked{opacity:.45;cursor:not-allowed}
-#transferBanner{background:#fff7e0;border-bottom:1px solid #f1d28a;color:#6b4e00;padding:9px 18px;font-weight:600;font-size:14px;flex-shrink:0}
+#transferBanner{background:#fff7e0;border-bottom:1px solid #f1d28a;color:#6b4e00;padding:9px 24px;font-weight:600;font-size:14px;flex-shrink:0}
 #transferBanner.hide{display:none}
 .finishSec{margin:22px 0 8px}
-#main{flex:1;display:flex;min-height:0;gap:0;padding:6px}.pane{flex:1;overflow:auto;padding:24px 26px;background:#fff;margin:6px;border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(11,21,48,.04)}
-#passage{max-width:50%}#passage.hide{display:none}
-#nav{background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex-shrink:0}
-#nav button{min-width:34px;height:34px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;font:600 13px inherit;color:#1f2a44}
-#nav button:hover{border-color:var(--p)}
-#nav button.done{background:#e7f8ef;border-color:#12b76a;color:#067647}#nav button.flag{border-color:#f79009;box-shadow:inset 0 0 0 2px #f79009}
-.q{padding:14px 0;border-bottom:1px solid #eef1f8}.q .n{display:inline-block;min-width:30px;font-weight:800;color:var(--p)}
-.q label{display:block;padding:6px 10px;border-radius:9px;cursor:pointer}.q label:hover{background:var(--p5)}
-.q input[type=text]{width:280px;max-width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:9px;font:inherit}
-.q input[type=text]:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(47,111,237,.12)}
-.ins{background:var(--p5);border-left:4px solid var(--p);padding:11px 15px;margin:12px 0;border-radius:10px;color:#1f2a44}
+#main{flex:1;display:flex;min-height:0}
+.pane{flex:1;overflow:auto;padding:26px 34px;background:#fff}
+#passage{max-width:50%;border-right:1px solid var(--line);background:#fcfcfe}#passage.hide{display:none}
+#notes{width:300px;border-left:1px solid var(--line);background:#fcfcfe;padding:18px;display:none;flex-direction:column;gap:10px;flex-shrink:0}#notes.open{display:flex}
+#notes h4{margin:0;color:var(--ink)}#notes textarea{flex:1;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:none;font:inherit}
+.partpill{display:inline-block;background:var(--g);border-radius:10px;padding:8px 16px;font-weight:700;color:var(--ink);margin:6px 0 14px}
+.qrange{font-weight:700;color:var(--ink);margin-bottom:10px}
+.partbox{margin-bottom:18px}
+#nav{background:#fff;border-top:1px solid var(--line);padding:10px 24px;display:flex;gap:18px;align-items:center;flex-shrink:0;position:relative}
+#navq{display:flex;flex-wrap:wrap;gap:12px;align-items:center;flex:1;min-width:0;overflow:auto}
+.pgroup{display:flex;align-items:center;gap:8px}.pgroup b{color:var(--ink);font-size:14px}
+.pgroup button.qb{min-width:32px;height:32px;border:1px solid transparent;background:none;border-radius:8px;cursor:pointer;font:600 14px inherit;color:#1f2a44;padding:0 4px}
+.pgroup button.qb:hover{background:var(--pl)}
+.pgroup button.qb.cur{border:2px solid var(--p2);color:var(--p)}
+.pgroup button.qb.done{background:var(--pl);color:var(--p);font-weight:800}.pgroup button.qb.flag{box-shadow:inset 0 -3px 0 #f79009}
+.pgroup button.sum{border:0;background:none;cursor:pointer;font:600 14px inherit;color:#1f2a44;padding:6px 4px}
+.pgroup button.sum:hover{color:var(--p)}
+.arrows{display:flex;gap:10px}.arrows button{width:44px;height:40px;border:0;border-radius:11px;background:var(--g);cursor:pointer;font-size:20px;color:var(--ink)}
+.arrows button:hover{background:var(--pl)}.arrows button:last-child{background:var(--g)}
+.q{padding:12px 0}.q .n{display:inline-block;min-width:30px;text-align:center;background:var(--pl);border-radius:8px;font-weight:700;color:var(--p);padding:2px 8px;margin-right:8px}
+.q label{display:block;padding:8px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent}.q label:hover{background:var(--g)}
+.q input[type=text]{width:240px;max-width:100%;padding:9px 13px;border:1px solid var(--line);border-radius:10px;font:inherit;background:var(--g)}
+.q input[type=text]:focus,textarea:focus{outline:none;border-color:var(--p2);background:#fff;box-shadow:0 0 0 4px rgba(23,54,214,.1)}
+.q.act{background:#fafbff;border-radius:12px;box-shadow:-3px 0 0 var(--p2)}
+.ins{background:var(--g);padding:11px 16px;margin:12px 0;border-radius:12px;color:#1f2a44}
 .flagbtn{font-size:12px;margin-left:8px;border:0;background:none;color:#b54708;cursor:pointer;font-weight:600}
-button.primary{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 20px;cursor:pointer;font:700 14px inherit;box-shadow:0 4px 12px rgba(47,111,237,.3)}
-button.primary:hover{background:var(--p6)}
-audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:70px;right:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:11px;display:none;font-weight:600;box-shadow:0 10px 30px rgba(11,21,48,.3)}
-textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:12px;line-height:1.6}
-.q select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;max-width:100%}
-@media(max-width:800px){#main{flex-direction:column}#passage{max-width:100%}.pane{padding:18px}#bar{padding:0 12px}}
+button.primary{background:var(--p);color:#fff;border:0;border-radius:10px;padding:9px 20px;cursor:pointer;font:700 14px inherit}
+button.primary:hover{background:var(--p2)}button.primary:disabled{opacity:.55;cursor:default}
+audio{width:100%;margin:8px 0}#toast{position:fixed;bottom:80px;right:18px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:11px;display:none;font-weight:600;box-shadow:0 10px 30px rgba(11,21,48,.3)}
+textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;padding:12px;line-height:1.6;background:var(--g)}
+.q select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--g);max-width:100%}
+@media(max-width:800px){#main{flex-direction:column}#passage{max-width:100%;border-right:0}.pane{padding:18px}#bar{padding:0 12px;gap:10px}#bar .brand span,.ib span{display:none}#nav{padding:8px 12px}#notes{width:auto}}
 </style>
 </head>
 <body>
-<div id="bar"><span class="t"><img src="{{ asset('assets/frontend/default/image/mns-logo.png') }}" alt="">{{ $test->title }} @if($attempt->mode==='practice')<small>(practice)</small>@endif</span>
-  <span id="timer">--:--</span>
-  <button class="primary" id="submitBtn">Submit</button></div>
+<div id="bar">
+  <span class="brand"><img src="{{ asset('assets/frontend/default/image/mns-logo.png') }}" alt=""><span>MNS Institute</span></span>
+  <span id="skillTitle">{{ $test->title }}@if($attempt->mode==='practice') (practice)@endif</span>
+  <span class="sp"></span>
+  <span id="timerBox"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0b1530" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 3h6"/></svg><span id="timer">--:--</span></span>
+  <button class="ib" id="notesBtn" type="button" title="My notes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0a1a8c" stroke-width="2.2" stroke-linejoin="round"><path d="M5 3h14v12l-6 6H5z"/><path d="M13 21v-6h6M8 8h8M8 12h5"/></svg></button>
+  <button class="ib" id="fsBtn" type="button"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0a1a8c" stroke-width="2.4"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span>Full<br>Screen</span></button>
+  <button id="submitBtn" type="button">Finish</button>
+</div>
 <div id="transferBanner" class="hide"></div>
 <div id="tabs"></div>
-<div id="main"><div id="passage" class="pane hide"></div><div id="qpane" class="pane"></div></div>
-<div id="nav"></div>
+<div id="main"><div id="passage" class="pane hide"></div><div id="qpane" class="pane"></div>
+<div id="notes"><h4>My Notes</h4><textarea id="notesText" placeholder="Jot down anything here. Notes stay on this device and are not marked."></textarea></div></div>
+<div id="nav"><div id="navq"></div><div class="arrows"><button type="button" id="prevQ" aria-label="Previous question">‹</button><button type="button" id="nextQ" aria-label="Next question">›</button></div></div>
 <div id="toast"></div>
 
 <script>
@@ -60,7 +88,7 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
   const DATA_URL = @json(route('exam.data', $attempt->id));
   const CSRF = document.querySelector('meta[name=csrf-token]').content;
   const EXAM_MODE = @json($attempt->mode === 'exam');
-  let D = null, answers = {}, dirty = new Set(), blur = 0, remaining = null, curSection = 0, submitting = false;
+  let curQ = null, D = null, answers = {}, dirty = new Set(), blur = 0, remaining = null, curSection = 0, submitting = false;
   const el = (tag, attrs = {}, kids = []) => { const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
     (Array.isArray(kids) ? kids : [kids]).forEach(c => c && e.appendChild(c)); return e; };
@@ -266,12 +294,19 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
 
   function renderSection(idx) {
     curSection = idx; const s = D.sections[idx];
+    document.getElementById('skillTitle').textContent = s.title + (EXAM_MODE ? '' : ' (practice)');
+    curQ = null;
     document.querySelectorAll('#tabs button').forEach((b, i) => b.classList.toggle('on', i === idx));
     const pane = document.getElementById('qpane'), pass = document.getElementById('passage');
     pane.innerHTML = ''; pass.innerHTML = '';
     if (s.instructions) pane.appendChild(el('div', { class: 'ins', html: s.instructions }));
     let hasPassage = false;
-    s.parts.forEach(p => {
+    s.parts.forEach((p, pi) => {
+      const nums = p.groups.flatMap(g => g.questions.map(q => q.number));
+      if (nums.length) {
+        pane.appendChild(el('div', { class: 'partpill', id: 'part' + p.id, text: p.title || ('Part - ' + (pi + 1)) }));
+        pane.appendChild(el('div', { class: 'qrange', text: nums.length > 1 ? 'Questions ' + Math.min(...nums) + ' — ' + Math.max(...nums) : 'Question ' + nums[0] }));
+      }
       if (p.passage) { hasPassage = true; pass.appendChild(el('div', { html: p.passage })); }
       if (p.audio_url) {
         const a = el('audio', EXAM_MODE ? { preload: 'none' } : { src: p.audio_url, preload: 'auto' }); // exam mode: src is set on Play so the server window starts then
@@ -308,21 +343,44 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
   }
 
   function allQuestions() { const out = []; D.sections.forEach((s, si) => s.parts.forEach(p => p.groups.forEach(g => g.questions.forEach(q => out.push({ q, si }))))); return out; }
-  function refreshNav() {
-    const nav = document.getElementById('nav'); nav.innerHTML = '';
-    allQuestions().forEach(({ q, si }) => {
-      const b = el('button', { type: 'button', text: q.number });
-      if (isDone(q.id)) b.classList.add('done'); if (answers[q.id]?.f) b.classList.add('flag');
-      b.onclick = () => { if (si !== curSection) renderSection(si); const t = document.getElementById('q' + q.id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-      nav.appendChild(b);
-    });
+  function goTo(q, si) {
+    if (si !== curSection) renderSection(si);
+    curQ = q.id;
+    const t = document.getElementById('q' + q.id);
+    if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); const i = t.querySelector('input,textarea,select'); if (i) i.focus({ preventScroll: true }); }
+    refreshNav();
   }
+  function refreshNav() {
+    const nav = document.getElementById('navq'); nav.innerHTML = '';
+    const all = allQuestions(); if (!all.length) return;
+    if (curQ === null || !all.find(x => x.q.id === curQ)) curQ = all[0].q.id;
+    document.querySelectorAll('.q.act').forEach(x => x.classList.remove('act'));
+    document.getElementById('q' + curQ)?.classList.add('act');
+    const curPartId = (() => { for (const s of D.sections) for (const p of s.parts) if (p.groups.some(g => g.questions.some(q => q.id === curQ))) return p.id; })();
+    D.sections.forEach((s, si) => s.parts.forEach((p, pi) => {
+      const qs = p.groups.flatMap(g => g.questions); if (!qs.length) return;
+      const grp = el('div', { class: 'pgroup' });
+      const label = (p.title || ('Part ' + (pi + 1)));
+      if (p.id === curPartId) {
+        grp.appendChild(el('b', { text: label + ' :' }));
+        qs.forEach(q => { const b = el('button', { type: 'button', class: 'qb', text: q.number });
+          if (isDone(q.id)) b.classList.add('done'); if (answers[q.id]?.f) b.classList.add('flag'); if (q.id === curQ) b.classList.add('cur');
+          b.onclick = () => goTo(q, si); grp.appendChild(b); });
+      } else {
+        const done = qs.filter(q => isDone(q.id)).length;
+        const b = el('button', { type: 'button', class: 'sum', text: label + ' :' + done + '/' + qs.length });
+        b.onclick = () => goTo(qs[0], si); grp.appendChild(b);
+      }
+      nav.appendChild(grp);
+    }));
+  }
+  function step(d) { const all = allQuestions(); const i = all.findIndex(x => x.q.id === curQ); const n = all[Math.max(0, Math.min(all.length - 1, i + d))]; if (n) goTo(n.q, n.si); }
 
   function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
   function tick() {
     const t = document.getElementById('timer');
     if (remaining === null) { t.textContent = 'Practice'; return; }
-    remaining = Math.max(0, remaining - 1); t.textContent = fmt(remaining); t.classList.toggle('low', remaining <= 300);
+    remaining = Math.max(0, remaining - 1); t.textContent = fmt(remaining); document.getElementById('timerBox').classList.toggle('low', remaining <= 300);
     if (D && D.transfer > 0 && remaining <= D.transfer) {
       const b = document.getElementById('transferBanner');
       if (b.classList.contains('hide')) { b.textContent = 'Transfer time: the audio has ended. Use the remaining time to check and complete your answers.'; b.classList.remove('hide'); }
@@ -364,6 +422,12 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:10px;pad
     tick();
     setInterval(tick, 1000); setInterval(save, 8000);
     document.getElementById('submitBtn').onclick = () => doSubmit(false);
+    document.getElementById('prevQ').onclick = () => step(-1); document.getElementById('nextQ').onclick = () => step(1);
+    document.getElementById('fsBtn').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); };
+    const nk = 'notes_' + D.urls.save, nt = document.getElementById('notesText');
+    nt.value = localStorage.getItem(nk) || ''; nt.oninput = () => localStorage.setItem(nk, nt.value);
+    document.getElementById('notesBtn').onclick = () => document.getElementById('notes').classList.toggle('open');
+    document.getElementById('qpane').addEventListener('focusin', e => { const w = e.target.closest('.q'); if (w && w.id) { const id = +w.id.slice(1); if (id !== curQ) { curQ = id; refreshNav(); } } });
     window.addEventListener('beforeunload', e => { if (dirty.size) { e.preventDefault(); e.returnValue = ''; } });
   })();
 })();
