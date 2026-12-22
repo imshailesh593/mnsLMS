@@ -13,6 +13,16 @@ use Illuminate\Support\Facades\Validator;
 
 class ChatController extends Controller
 {
+    public function __construct()
+    {
+        // Legacy module: needs a Message_thrade model and a `chats` table this app does not have.
+        // Without them every chat route crashed with a 500, so answer 404 instead.
+        $this->middleware(function ($request, $next) {
+            abort_unless(class_exists(\App\Models\Message_thrade::class) && \Illuminate\Support\Facades\Schema::hasTable('chats'), 404);
+            return $next($request);
+        });
+    }
+
 
     public function message()
     {
