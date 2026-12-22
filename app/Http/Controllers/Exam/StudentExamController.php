@@ -34,6 +34,9 @@ class StudentExamController extends Controller
 
     public function index()
     {
+        if (auth()->check() && auth()->user()->role === 'student') {
+            return redirect()->route('exam.portal.dashboard');
+        }
         $types   = ExamType::where('active', 1)->get();
         $tests   = ExamTest::published()->with('examType')->orderBy('exam_type_id')->orderBy('skill')->orderBy('id')->get();
         $series  = ExamSeries::where('status', 'published')->with('examType')->withCount('tests')->get();

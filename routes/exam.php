@@ -2,12 +2,23 @@
 
 use App\Http\Controllers\Exam\AdminExamController;
 use App\Http\Controllers\Exam\MarkingController;
+use App\Http\Controllers\Exam\PortalController;
 use App\Http\Controllers\Exam\StudentExamController;
 use Illuminate\Support\Facades\Route;
 
 // Public catalogue
 Route::get('exams', [StudentExamController::class, 'index'])->name('exam.index');
 Route::get('exams/test/{slug}', [StudentExamController::class, 'show'])->name('exam.show');
+
+// Student portal (dashboard, mock / section tests, series, results, calculator)
+Route::middleware(['auth', 'verified'])->prefix('exams')->name('exam.portal.')->group(function () {
+    Route::get('dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('mock-tests', [PortalController::class, 'mockTests'])->name('mock');
+    Route::get('section-tests', [PortalController::class, 'sectionTests'])->name('section');
+    Route::get('test-series', [PortalController::class, 'series'])->name('series');
+    Route::get('my-results', [PortalController::class, 'results'])->name('results');
+    Route::get('band-calculator', [PortalController::class, 'bandCalculator'])->name('calculator');
+});
 
 // Signed audio (signature + owner check inside)
 Route::get('exams/attempts/{attempt}/audio/{part}', [StudentExamController::class, 'audio'])
