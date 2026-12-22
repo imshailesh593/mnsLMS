@@ -94,11 +94,12 @@ class StudentExamController extends Controller
         $saved = DB::table('exam_answers')->where('attempt_id', $attempt->id)->get()->keyBy('question_id');
         $recordings = SpeakingRecording::where('attempt_id', $attempt->id)->where('status', 'ready')->get()->keyBy('question_id');
 
-        $sections = $test->sections->map(function ($s, $idx) use ($attempt, $recordings) {
+        $partOnly = $attempt->part_id ? (int) $attempt->part_id : null;   // single-part practice: other parts never leave the server
+        $sections = $test->sections->filter(fn($s) => !$partOnly || $s->parts->contains('id', $partOnly))->values()->map(function ($s, $idx) use ($attempt, $recordings, $partOnly) {
             $hidden = $attempt->lock_sections && $idx !== (int) $attempt->current_section;   // locked sections never leave the server
             return [
                 'id' => $s->id, 'title' => $s->title, 'instructions' => $hidden ? null : HtmlSanitizer::clean($s->instructions),
-                'parts' => $hidden ? [] : $s->parts->map(function (ExamPart $p) use ($attempt, $recordings) {
+                'parts' => $hidden ? [] : $s->parts->filter(fn($p) => !$partOnly || $p->id === $partOnly)->values()->map(function (ExamPart $p) use ($attempt, $recordings) {
                     return [
                         'id' => $p->id, 'title' => $p->title,
                         'passage' => HtmlSanitizer::clean($p->passage),
@@ -125,7 +126,7 @@ class StudentExamController extends Controller
         })->values();
 
         return response()->json([
-            'title' => $test->title, 'skill' => $test->skill, 'mode' => $attempt->mode,
+            'title' => $test->title, 'skill' => $test->skill, 'mode' => $attempt->mode, 'part' => (bool) $attempt->part_id,
             'remaining' => $this->svc->remainingSeconds($attempt),
             'lock' => (bool) $attempt->lock_sections, 'current' => (int) $attempt->current_section,
             'transfer' => (int) $attempt->transfer_seconds,
@@ -332,6 +333,11 @@ class StudentExamController extends Controller
         $test    = ExamTest::with(['examType', 'sections.parts.groups.questions'])->findOrFail($attempt->test_id);
         $answers = DB::table('exam_answers')->where('attempt_id', $attempt->id)->get()->keyBy('question_id');
         $evals = \App\Models\Exam\ExamEvaluation::where('attempt_id', $attempt->id)->get()->keyBy('question_id');
+        if ($attempt->part_id) {   // review only the practised part
+            foreach ($test->sections as $s) {
+                $s->setRelation('parts', $s->parts->where('id', (int) $attempt->part_id)->values());
+            }
+        }
         return view('exam.result', compact('attempt', 'test', 'answers', 'evals'));
     }
 

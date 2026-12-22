@@ -45,8 +45,8 @@ class PortalController extends Controller
     private function decorate($tests, int $userId)
     {
         $ids      = $tests->pluck('id');
-        $mine     = ExamAttempt::where('user_id', $userId)->whereIn('test_id', $ids)->orderBy('id')->get()->groupBy('test_id');
-        $students = ExamAttempt::whereIn('test_id', $ids)->select('test_id', DB::raw('count(distinct user_id) n'))->groupBy('test_id')->pluck('n', 'test_id');
+        $mine     = ExamAttempt::where('user_id', $userId)->whereNull('part_id')->whereIn('test_id', $ids)->orderBy('id')->get()->groupBy('test_id');
+        $students = ExamAttempt::whereNull('part_id')->whereIn('test_id', $ids)->select('test_id', DB::raw('count(distinct user_id) n'))->groupBy('test_id')->pluck('n', 'test_id');
         return $tests->map(function ($t) use ($mine, $students) {
             $a = $mine->get($t->id, collect());
             $live = $a->firstWhere('status', 'in_progress');
@@ -93,7 +93,7 @@ class PortalController extends Controller
         $mock    = $tests->where('skill', 'full');
         $section = $tests->whereIn('skill', self::SKILLS);
 
-        $attempts = ExamAttempt::with('test')->where('user_id', $user->id)->where('status', 'submitted')
+        $attempts = ExamAttempt::with('test')->where('user_id', $user->id)->whereNull('part_id')->where('status', 'submitted')
             ->whereHas('test', fn($q) => $q->where('exam_type_id', $type?->id))->orderBy('id')->get();
         $mockBands = $attempts->filter(fn($a) => $a->test && $a->test->skill === 'full' && $a->band !== null);
         $bySkill = [];
@@ -141,6 +141,102 @@ class PortalController extends Controller
         return view('exam.portal.list', ['types' => $types, 'type' => $type, 'active' => 'section', 'title' => 'Section Test',
             'note' => 'Practise one skill at a time', 'rows' => $rows, 'counts' => $counts,
             'unlocked' => $this->unlockedSeriesTestIds($user->id), 'svc' => $this->svc, 'user' => $user, 'skillTabs' => true, 'skill' => $skill]);
+    }
+
+    private function partSkill(string $secSkill = null, string $secTitle = '', string $testSkill = ''): string
+    {
+        if ($secSkill) {
+            return $secSkill;
+        }
+        if (in_array($testSkill, self::SKILLS, true)) {
+            return $testSkill;
+        }
+        $t = strtolower($secTitle);
+        foreach (['listen' => 'listening', 'read' => 'reading', 'writ' => 'writing', 'speak' => 'speaking'] as $k => $v) {
+            if (str_contains($t, $k)) {
+                return $v;
+            }
+        }
+        return '';
+    }
+
+    /** Question-wise practice: every part of every published test is a practice item of its own. */
+    public function practice(Request $request)
+    {
+        [$types, $type] = $this->module($request);
+        $user  = $request->user();
+        $skill = in_array($request->query('skill'), self::SKILLS, true) ? $request->query('skill') : 'listening';
+
+        $rows = DB::table('exam_parts as p')
+            ->join('exam_sections as s', 's.id', '=', 'p.section_id')->join('exam_tests as t', 't.id', '=', 's.test_id')
+            ->join('exam_groups as g', 'g.part_id', '=', 'p.id')->join('exam_questions as q', 'q.group_id', '=', 'g.id')
+            ->where('t.status', 'published')->where('t.exam_type_id', $type?->id)
+            ->groupBy('p.id', 'p.title', 'p.position', 's.id', 's.title', 's.skill', 's.position', 't.id', 't.title', 't.skill', 't.is_free')
+            ->orderBy('t.id')->orderBy('s.position')->orderBy('s.id')->orderBy('p.position')->orderBy('p.id')
+            ->select('p.id as part_id', 'p.title as part_title', 's.id as sec_id', 's.title as sec_title', 's.skill as sec_skill',
+                't.id as test_id', 't.title as test_title', 't.skill as test_skill', 't.is_free', DB::raw('count(q.id) as qn'), DB::raw('sum(q.marks) as marks'),
+                DB::raw("group_concat(distinct g.qtype) as qtypes"))
+            ->get();
+
+        $ordinal = [];
+        $items = collect();
+        foreach ($rows as $r) {
+            $sk = $this->partSkill($r->sec_skill, (string) $r->sec_title, (string) $r->test_skill);
+            if ($sk === '') {
+                continue;
+            }
+            $ordinal[$r->test_id.'|'.$sk] = ($ordinal[$r->test_id.'|'.$sk] ?? 0) + 1;
+            $r->skill   = $sk;
+            $r->ordinal = $ordinal[$r->test_id.'|'.$sk];
+            $r->code    = strtoupper(substr($sk, 0, 3)).'_T'.$r->test_id.'_P'.$r->ordinal;
+            $r->qtypes  = array_filter(explode(',', (string) $r->qtypes));
+            $items->push($r);
+        }
+
+        $mine = ExamAttempt::where('user_id', $user->id)->whereIn('part_id', $items->pluck('part_id'))->orderBy('id')->get()->groupBy('part_id');
+        foreach ($items as $r) {
+            $a    = $mine->get($r->part_id, collect());
+            $live = $a->firstWhere('status', 'in_progress');
+            $done = $a->where('status', 'submitted');
+            $r->p_status = $live ? 'in_progress' : ($done->count() ? 'practiced' : 'not_practiced');
+            $r->p_live   = $live?->id;
+            $r->p_last   = $done->last()?->id;
+            $r->p_best   = $done->count() ? $done->map(fn($x) => (float) $x->raw_score)->max() : null;
+            $r->p_max    = $done->count() ? (float) $done->last()->max_score : null;
+            $r->locked   = !$r->is_free && $user->role !== 'admin' && !in_array($r->test_id, $this->unlockedSeriesTestIds($user->id), true);
+        }
+
+        $forSkill = $items->where('skill', $skill)->values();
+        $partNums = $forSkill->pluck('ordinal')->unique()->sort()->values();
+        $qtypeOpts = $forSkill->flatMap(fn($r) => $r->qtypes)->unique()->sort()->values();
+        $list = $forSkill;
+        if ($n = (int) $request->query('part')) {
+            $list = $list->where('ordinal', $n);
+        }
+        if ($s = $request->query('status')) {
+            $list = $list->where('p_status', $s);
+        }
+        if ($qt = $request->query('qtype')) {
+            $list = $list->filter(fn($r) => in_array($qt, $r->qtypes, true));
+        }
+        if ($q = trim((string) $request->query('q'))) {
+            $list = $list->filter(fn($r) => stripos($r->code.' '.$r->test_title.' '.$r->part_title, $q) !== false);
+        }
+        $counts = ['total' => $forSkill->count(), 'practiced' => $forSkill->where('p_status', 'practiced')->count(),
+                   'in_progress' => $forSkill->where('p_status', 'in_progress')->count(), 'not_practiced' => $forSkill->where('p_status', 'not_practiced')->count()];
+
+        return view('exam.portal.practice', ['types' => $types, 'type' => $type, 'active' => 'practice', 'skill' => $skill,
+            'rows' => $this->paginate($list->values(), $request, 15), 'counts' => $counts, 'partNums' => $partNums, 'qtypeOpts' => $qtypeOpts]);
+    }
+
+    public function startPractice(Request $request, int $part)
+    {
+        $row = DB::table('exam_parts as p')->join('exam_sections as s', 's.id', '=', 'p.section_id')->where('p.id', $part)->select('s.test_id')->first();
+        abort_unless($row, 404);
+        $test = ExamTest::published()->findOrFail($row->test_id);
+        abort_unless($this->svc->canAccess($request->user(), $test), 403, 'Purchase a test series to unlock this practice item.');
+        $attempt = $this->svc->start($request->user(), $test, 'practice', $part);
+        return redirect()->route('exam.run', $attempt->id);
     }
 
     public function series(Request $request)

@@ -36,12 +36,13 @@ class AttemptService
     }
 
     /** Start or resume. Never creates two live attempts for the same user+test. */
-    public function start(User $user, ExamTest $test, string $mode): ExamAttempt
+    public function start(User $user, ExamTest $test, string $mode, ?int $partId = null): ExamAttempt
     {
-        $mode = $mode === 'practice' ? 'practice' : 'exam';
+        $mode = ($mode === 'practice' || $partId) ? 'practice' : 'exam';   // single-part attempts are always practice
 
-        return DB::transaction(function () use ($user, $test, $mode) {
+        return DB::transaction(function () use ($user, $test, $mode, $partId) {
             $live = ExamAttempt::where('user_id', $user->id)->where('test_id', $test->id)
+                ->when($partId, fn($q) => $q->where('part_id', $partId), fn($q) => $q->whereNull('part_id'))
                 ->where('status', 'in_progress')->lockForUpdate()->first();
 
             if ($live) {
@@ -56,6 +57,7 @@ class AttemptService
                 'user_id'      => $user->id,
                 'test_id'      => $test->id,
                 'test_version' => $test->version,
+                'part_id'      => $partId,
                 'mode'         => $mode,
                 'status'       => 'in_progress',
                 'started_at'   => now(),
@@ -87,7 +89,7 @@ class AttemptService
             return false;
         }
 
-        $valid = $this->questionIds($a->test_id);
+        $valid = $this->questionIds($a->test_id, $a->part_id);
         if ($a->lock_sections) {   // one-way sections: only the current section accepts answers
             $sec = $this->questionSectionIndex($a->test_id);
             $valid = array_filter($valid, fn($type, $qid) => ($sec[$qid] ?? -1) === (int) $a->current_section, ARRAY_FILTER_USE_BOTH);
@@ -163,14 +165,14 @@ class AttemptService
         return $a->transfer_seconds > 0 && $a->deadline_at && now()->greaterThanOrEqualTo($a->deadline_at->copy()->subSeconds($a->transfer_seconds));
     }
 
-    private function questionIds(int $testId): array
+    private function questionIds(int $testId, ?int $partId = null): array
     {
         // id => qtype
         return DB::table('exam_questions as q')
             ->join('exam_groups as g', 'g.id', '=', 'q.group_id')
             ->join('exam_parts as p', 'p.id', '=', 'g.part_id')
             ->join('exam_sections as s', 's.id', '=', 'p.section_id')
-            ->where('s.test_id', $testId)->pluck('g.qtype', 'q.id')->all();
+            ->where('s.test_id', $testId)->when($partId, fn($q) => $q->where('p.id', $partId))->pluck('g.qtype', 'q.id')->all();
     }
 
     /** Idempotent grading + band. */
@@ -188,6 +190,7 @@ class AttemptService
                 ->join('exam_parts as p', 'p.id', '=', 'g.part_id')
                 ->join('exam_sections as s', 's.id', '=', 'p.section_id')
                 ->where('s.test_id', $a->test_id)
+                ->when($a->part_id, fn($q) => $q->where('p.id', $a->part_id))
                 ->select('q.id', 'q.answer', 'q.marks', 'g.qtype', 'g.config', 's.id as section_id', 's.title as section_title', 's.skill as section_skill')
                 ->get();
             $answers = ExamAnswer::where('attempt_id', $a->id)->get()->keyBy('question_id');
@@ -225,7 +228,9 @@ class AttemptService
 
             $band = null;
             $skillBands = [];
-            if ($test && in_array($test->skill, ['listening', 'reading'], true)) {
+            if ($a->part_id) {
+                $band = null;   // a single part is practice: no band
+            } elseif ($test && in_array($test->skill, ['listening', 'reading'], true)) {
                 $table = BandTable::where('exam_code', $test->examType->code)->where('skill', $test->skill)->first();
                 $band  = $table ? BandConverter::convert($table->rows, $raw) : null;
             } elseif ($test && $test->skill === 'full') {

@@ -39,7 +39,7 @@
 
 @if($recent->count())
 <div class="card" style="margin-top:20px"><h3 style="margin-bottom:8px">Recent attempts</h3><table class="tl"><tbody>
-@foreach($recent as $a)<tr><td class="nm">{{ $a->test->title ?? '—' }}</td><td class="muted">{{ $a->created_at->format('d M Y H:i') }}</td>
+@foreach($recent as $a)<tr><td class="nm">{{ $a->test->title ?? '—' }}@if($a->part_id) <span class="badge addon">Practice</span>@endif</td><td class="muted">{{ $a->created_at->format('d M Y H:i') }}</td>
  <td>@if($a->status==='submitted'){{ $a->raw_score }}/{{ $a->max_score }} @if($a->band!==null)· <b>Band {{ $a->band }}</b>@endif @else In progress @endif</td>
  <td><a class="btn alt" href="{{ $a->status==='submitted' ? route('exam.result',$a->id) : route('exam.run',$a->id) }}">{{ $a->status==='submitted' ? 'Review' : 'Resume' }}</a></td></tr>@endforeach
 </tbody></table></div>

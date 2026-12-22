@@ -22,10 +22,13 @@ class PortalTest extends TestCase
         foreach ([
             'database/migrations/2014_10_12_000000_create_users_table.php',
             'database/migrations/2026_12_17_000001_create_test_engine_tables.php',
+            'database/migrations/2026_12_18_000001_create_exam_evaluations_table.php',
             'database/migrations/2026_12_19_000001_create_exam_speaking_recordings_table.php',
+            'database/migrations/2026_12_20_000001_add_remark_and_ai_prescore_to_exam_evaluations.php',
             'database/migrations/2026_12_21_000001_add_skill_to_exam_sections.php',
             'database/migrations/2026_12_27_000001_add_section_lock_and_transfer_time.php',
             'database/migrations/2026_12_29_000001_add_difficulty_to_exam_tests.php',
+            'database/migrations/2026_12_30_000001_add_part_id_to_exam_attempts.php',
         ] as $p) {
             Artisan::call('migrate', ['--path' => $p, '--force' => true]);
         }
@@ -143,5 +146,78 @@ class PortalTest extends TestCase
                 $this->assertTrue(true);
             }
         }
+    }
+
+    /** A reading test with two parts (3 + 2 questions) so single-part practice can be told apart from the whole test. */
+    private function twoPartTest(array $attrs = []): array
+    {
+        $grp = fn($n, $tag) => ['qtype' => 'short_answer', 'questions' => array_map(fn($i) => ['prompt' => "$tag Q$i", 'answer' => ["a$i"]], range(1, $n))];
+        $t = app(TestImporter::class)->import(['exam' => 'ielts_academic', 'skill' => 'reading', 'title' => 'Reading Two Parts', 'duration_minutes' => 20, 'sections' => [[
+            'title' => 'Reading', 'parts' => [
+                ['title' => 'Alpha passage', 'passage' => '<p>alpha text</p>', 'groups' => [$grp(3, 'ALPHA')]],
+                ['title' => 'Beta passage', 'passage' => '<p>beta text</p>', 'groups' => [$grp(2, 'BETA')]],
+            ]]]]);
+        DB::table('exam_tests')->where('id', $t->id)->update(array_merge(['status' => 'published', 'is_free' => 1], $attrs));
+        $parts = DB::table('exam_parts as p')->join('exam_sections as s', 's.id', '=', 'p.section_id')->where('s.test_id', $t->id)->orderBy('p.id')->pluck('p.id')->all();
+        return [$t->id, $parts];
+    }
+
+    public function test_practice_lists_every_part_as_its_own_item(): void
+    {
+        $this->twoPartTest();
+        $this->make('listening', 'Listening Only Test');
+        $r = $this->actingAs($this->user)->get('/exams/practice?skill=reading');
+        $r->assertOk()->assertSee('Total : 2')->assertSee('REA_T')->assertSee('Alpha passage')->assertSee('Beta passage')->assertDontSee('Listening Only Test');
+        $this->actingAs($this->user)->get('/exams/practice?skill=reading&part=2')->assertSee('Beta passage')->assertDontSee('Alpha passage');
+        $this->actingAs($this->user)->get('/exams/practice?skill=listening')->assertSee('Listening Only Test');
+    }
+
+    public function test_part_attempt_sends_only_that_part_and_scores_only_that_part_without_band(): void
+    {
+        [$tid, $parts] = $this->twoPartTest();
+        $this->actingAs($this->user)->post("/exams/practice/{$parts[1]}/start")->assertRedirect();
+        $att = ExamAttempt::where('user_id', $this->user->id)->firstOrFail();
+        $this->assertSame((int) $parts[1], (int) $att->part_id);
+        $this->assertSame('practice', $att->mode);
+
+        $data = $this->actingAs($this->user)->getJson("/exams/attempts/{$att->id}/data")->assertOk();
+        $json = json_encode($data->json());
+        $this->assertStringContainsString('BETA Q1', $json);
+        $this->assertStringNotContainsString('ALPHA Q1', $json);
+        $this->assertStringNotContainsString('alpha text', $json);
+
+        $qids = DB::table('exam_questions as q')->join('exam_groups as g', 'g.id', '=', 'q.group_id')->where('g.part_id', $parts[1])->orderBy('q.id')->pluck('q.id')->all();
+        $other = DB::table('exam_questions as q')->join('exam_groups as g', 'g.id', '=', 'q.group_id')->where('g.part_id', $parts[0])->value('q.id');
+        $this->actingAs($this->user)->postJson("/exams/attempts/{$att->id}/submit", ['answers' => [
+            $qids[0] => ['a' => 'a1'], $qids[1] => ['a' => 'a2'], $other => ['a' => 'a1'],   // answer to a question outside the part is ignored
+        ]])->assertOk();
+
+        $att->refresh();
+        $this->assertSame('submitted', $att->status);
+        $this->assertEquals(2.0, (float) $att->max_score);     // 2 questions in Beta, not 5
+        $this->assertEquals(2.0, (float) $att->raw_score);
+        $this->assertNull($att->band);
+        $this->assertSame(0, DB::table('exam_answers')->where('attempt_id', $att->id)->where('question_id', $other)->count());
+
+        $this->actingAs($this->user)->get("/exams/attempts/{$att->id}/result")->assertOk()->assertSee('BETA Q1')->assertDontSee('ALPHA Q1');
+        $this->actingAs($this->user)->get('/exams/practice?skill=reading')->assertSee('Practiced : 1')->assertSee('2 / 2');
+    }
+
+    public function test_part_attempts_do_not_count_as_mock_or_section_progress_and_can_run_beside_a_full_attempt(): void
+    {
+        [$tid, $parts] = $this->twoPartTest();
+        $this->actingAs($this->user)->post("/exams/practice/{$parts[0]}/start")->assertRedirect();
+        $this->actingAs($this->user)->get('/exams/section-tests?skill=reading')->assertSee('Not Started : 1')->assertDontSee('Paused : 1');
+        $this->actingAs($this->user)->post('/exams/test/' . DB::table('exam_tests')->where('id', $tid)->value('slug') . '/start', ['mode' => 'exam'])->assertRedirect();
+        $this->assertSame(2, ExamAttempt::where('user_id', $this->user->id)->count());   // one part attempt + one full attempt
+        $this->assertSame(1, ExamAttempt::where('user_id', $this->user->id)->whereNull('part_id')->count());
+    }
+
+    public function test_paid_parts_are_locked_and_cannot_be_started(): void
+    {
+        [$tid, $parts] = $this->twoPartTest(['is_free' => 0]);
+        $this->actingAs($this->user)->get('/exams/practice?skill=reading')->assertSee('Locked');
+        $this->actingAs($this->user)->post("/exams/practice/{$parts[0]}/start")->assertForbidden();
+        $this->assertSame(0, ExamAttempt::count());
     }
 }

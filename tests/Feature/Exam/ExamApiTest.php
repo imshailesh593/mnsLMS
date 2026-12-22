@@ -26,6 +26,7 @@ class ExamApiTest extends TestCase
             'database/migrations/2019_12_14_000001_create_personal_access_tokens_table.php',
             'database/migrations/2026_12_16_000001_create_mobile_devices_table.php',
             'database/migrations/2026_12_17_000001_create_test_engine_tables.php',
+            'database/migrations/2026_12_30_000001_add_part_id_to_exam_attempts.php',
             'database/migrations/2026_12_18_000001_create_exam_evaluations_table.php',
             'database/migrations/2026_12_19_000001_create_exam_speaking_recordings_table.php',
             'database/migrations/2026_12_20_000001_add_remark_and_ai_prescore_to_exam_evaluations.php',

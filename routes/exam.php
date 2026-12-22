@@ -13,6 +13,8 @@ Route::get('exams/test/{slug}', [StudentExamController::class, 'show'])->name('e
 // Student portal (dashboard, mock / section tests, series, results, calculator)
 Route::middleware(['auth', 'verified'])->prefix('exams')->name('exam.portal.')->group(function () {
     Route::get('dashboard', [PortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('practice', [PortalController::class, 'practice'])->name('practice');
+    Route::post('practice/{part}/start', [PortalController::class, 'startPractice'])->middleware('throttle:30,1')->whereNumber('part')->name('practice.start');
     Route::get('mock-tests', [PortalController::class, 'mockTests'])->name('mock');
     Route::get('section-tests', [PortalController::class, 'sectionTests'])->name('section');
     Route::get('test-series', [PortalController::class, 'series'])->name('series');

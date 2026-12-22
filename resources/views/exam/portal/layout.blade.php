@@ -60,6 +60,7 @@ table.tl{width:100%;border-collapse:collapse;margin-top:10px}.tl th{text-align:l
 @php
   $nav = [
     ['dashboard', 'exam.portal.dashboard', 'Dashboard', '▦'],
+    ['practice',  'exam.portal.practice',  'Practice', '✎'],
     ['section',   'exam.portal.section',   'Section Test', '◫'],
     ['mock',      'exam.portal.mock',      'Mock Test', '▣'],
     ['series',    'exam.portal.series',    'Test Series', '₹'],
