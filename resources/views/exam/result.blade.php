@@ -6,7 +6,9 @@
   <h1>{{ $test->title }}</h1>
   <p class="muted">Submitted {{ $attempt->submitted_at?->format('d M Y H:i') }} · {{ ucfirst($attempt->mode) }} mode</p>
   <h2>Score: {{ $attempt->raw_score }} / {{ $attempt->max_score }} @if($attempt->band !== null) &nbsp;·&nbsp; Band {{ number_format($attempt->band, 1) }}@endif</h2>
-  <p class="muted">Band conversions are indicative and based on the conversion table configured by the institute.</p>
+  @if (($passed ?? null) !== null)<p><span class="tag" style="background:{{ $passed ? '#d9f7e4' : '#fde2e2' }}"><strong>{{ $passed ? 'PASSED' : 'NOT PASSED' }}</strong></span> <span class="muted">pass mark {{ rtrim(rtrim(number_format($test->pass_percent, 2), '0'), '.') }}%</span></p>@endif
+  @if ($test->examType && $test->examType->code === 'mcq')<p class="muted">Time taken: {{ $attempt->started_at && $attempt->submitted_at ? gmdate('H:i:s', max(0, $attempt->submitted_at->diffInSeconds($attempt->started_at, true))) : '—' }}</p>@else
+  <p class="muted">Band conversions are indicative and based on the conversion table configured by the institute.</p>@endif
   @if ($attempt->blur_count > 0 && $attempt->mode === 'exam')<p class="muted">Tab/window switches recorded: {{ $attempt->blur_count }}</p>@endif
 </div>
 
@@ -62,8 +64,8 @@
     <strong>{{ $q->number }}.</strong> {!! \App\Support\HtmlSanitizer::clean($q->prompt) !!}
     <div>Your answer: <strong>{{ is_array($given) ? implode(', ', $given) : ($given ?? '—') }}</strong>
       @if ($a && $a->is_correct !== null && (int) $a->is_correct === 1)<span class="tag" style="background:#d9f7e4">Correct</span>@elseif($a && $a->is_correct !== null)<span class="tag" style="background:#fde2e2">Wrong</span>@else<span class="tag" style="background:#fde2e2">Not answered / wrong</span>@endif</div>
-    <div class="muted">Correct answer: {{ implode(' / ', (array) $q->answer) }}</div>
-    @if ($q->explanation)<div class="muted">{{ $q->explanation }}</div>@endif
+    @if ($showAnswers ?? true)<div class="muted">Correct answer: {{ implode(' / ', (array) $q->answer) }}</div>@endif
+    @if (($showAnswers ?? true) && $q->explanation)<div class="muted">{{ $q->explanation }}</div>@endif
   </div>
 @endforeach @endforeach @endforeach @endforeach
 </div>

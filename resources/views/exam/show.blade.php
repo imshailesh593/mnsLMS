@@ -11,8 +11,18 @@
     <a class="btn" href="{{ route('login') }}">Log in to start</a>
   @else
     @if ($can)
+      @if ($test->examType && $test->examType->code === 'mcq')
+        <ul class="muted">
+          @if($test->negative_percent)<li>Negative marking: {{ $test->negative_percent }}% of a question's marks for each wrong answer</li>@endif
+          @if($test->pass_percent)<li>Pass mark: {{ rtrim(rtrim(number_format($test->pass_percent, 2), '0'), '.') }}%</li>@endif
+          @if($test->max_attempts)<li>Attempts allowed: {{ $test->max_attempts }}</li>@endif
+          @if($test->end_at)<li>Closes {{ \Illuminate\Support\Carbon::parse($test->end_at)->format('d M Y, H:i') }}</li>@endif
+        </ul>
+      @endif
       @if ($live)
         <a class="btn" href="{{ route('exam.run', $live->id) }}">Resume attempt</a>
+      @elseif (!empty($blocked))
+        <p><strong>{{ $blocked }}</strong></p>
       @else
         <form method="post" action="{{ route('exam.start', $test->slug) }}" style="display:inline">@csrf
           <input type="hidden" name="mode" value="exam"><button class="btn">Start exam mode (timed)</button></form>

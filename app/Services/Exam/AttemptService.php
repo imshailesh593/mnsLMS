@@ -35,6 +35,32 @@ class AttemptService
             ->exists();
     }
 
+    /** Why this user cannot START the test right now (window / attempt limit / course access), or null. Admins are never blocked. */
+    public function blockReason(User $user, ExamTest $test): ?string
+    {
+        if ($user->role === 'admin') {
+            return null;
+        }
+        if ($test->start_at && now()->lessThan($test->start_at)) {
+            return 'Opens on ' . \Illuminate\Support\Carbon::parse($test->start_at)->format('d M Y, H:i');
+        }
+        if ($test->end_at && now()->greaterThan($test->end_at)) {
+            return 'This exam has closed';
+        }
+        if ($test->course_id && function_exists('enroll_status') && enroll_status($test->course_id, $user->id) !== 'valid') {
+            $title = DB::table('courses')->where('id', $test->course_id)->value('title');
+            return 'For students enrolled in ' . ($title ?: 'the linked course');
+        }
+        if ($test->max_attempts) {
+            $used = ExamAttempt::where('user_id', $user->id)->where('test_id', $test->id)->whereNull('part_id')->where('status', 'submitted')->count();
+            $live = ExamAttempt::where('user_id', $user->id)->where('test_id', $test->id)->whereNull('part_id')->where('status', 'in_progress')->exists();
+            if (!$live && $used >= $test->max_attempts) {
+                return 'All ' . $test->max_attempts . ' attempt' . ($test->max_attempts == 1 ? '' : 's') . ' used';
+            }
+        }
+        return null;
+    }
+
     /** Start or resume. Never creates two live attempts for the same user+test. */
     public function start(User $user, ExamTest $test, string $mode, ?int $partId = null): ExamAttempt
     {
@@ -61,13 +87,18 @@ class AttemptService
                 'mode'         => $mode,
                 'status'       => 'in_progress',
                 'started_at'   => now(),
-                'deadline_at'  => $mode === 'exam' ? now()->addMinutes($test->duration_minutes + (int) $test->transfer_minutes) : null,
+                'deadline_at'  => $mode === 'exam' ? $this->capToWindow(now()->addMinutes($test->duration_minutes + (int) $test->transfer_minutes), $test) : null,
                 // practice mode is never locked and has no transfer phase
                 'lock_sections'    => $mode === 'exam' && (bool) $test->lock_sections,
                 'current_section'  => 0,
                 'transfer_seconds' => $mode === 'exam' ? (int) $test->transfer_minutes * 60 : 0,
             ]);
         });
+    }
+
+    private function capToWindow($deadline, ExamTest $test)
+    {
+        return ($test->end_at && \Illuminate\Support\Carbon::parse($test->end_at)->lessThan($deadline)) ? \Illuminate\Support\Carbon::parse($test->end_at) : $deadline;
     }
 
     public function remainingSeconds(ExamAttempt $a): ?int
@@ -196,6 +227,7 @@ class AttemptService
             $answers = ExamAnswer::where('attempt_id', $a->id)->get()->keyBy('question_id');
 
             $raw = 0.0; $max = 0.0; $bySection = []; $byType = []; $pendingEssays = [];
+            $negPct = (int) ($test->negative_percent ?? 0);
             foreach ($rows as $r) {
                 $marks   = (float) $r->marks;
                 $config  = json_decode($r->config ?? 'null', true) ?: [];
@@ -216,6 +248,10 @@ class AttemptService
                         'text'   => is_array($given) ? '' : (string) $given,
                     ];
                     continue;
+                }
+                if ($res !== null && $negPct > 0 && !$res[1] && in_array($r->qtype, ['mcq_single', 'tfng', 'ynng'], true)
+                    && trim((string) (is_array($given) ? ($given[0] ?? '') : $given)) !== '') {
+                    $res = [-round($marks * $negPct / 100, 2), false];   // wrong (not blank) answer costs a share of the question's marks
                 }
                 if ($res !== null) {
                     [$score, $ok] = $res;
@@ -248,6 +284,7 @@ class AttemptService
                 }
             }
 
+            $raw = max(0.0, $raw);   // negative marking never takes the total below zero
             $a->forceFill([
                 'status' => 'submitted', 'submitted_at' => now(),
                 'raw_score' => round($raw, 2), 'max_score' => round($max, 2), 'band' => $band,
