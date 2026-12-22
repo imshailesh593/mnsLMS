@@ -57,6 +57,13 @@ class AdminExamController extends Controller
         return back()->with('success', 'Status updated.');
     }
 
+    public function setDifficulty(Request $request, ExamTest $test)
+    {
+        $data = $request->validate(['difficulty' => 'nullable|in:easy,medium,hard']);
+        $test->forceFill(['difficulty' => $data['difficulty'] ?: null])->save();   // validated above
+        return back()->with('success', 'Difficulty updated.');
+    }
+
     public function destroy(ExamTest $test)
     {
         // published tests with attempts are immutable: unpublish instead

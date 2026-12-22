@@ -75,7 +75,7 @@ class PortalTest extends TestCase
         $r = $this->actingAs($this->user)->get('/exams/mock-tests');
         $r->assertOk()->assertSee('Mock Easy One')->assertSee('Mock Hard Two')->assertDontSee('Listening Only Test')->assertSee('Total : 2');
 
-        $this->actingAs($this->user)->get('/exams/mock-tests?difficulty=hard')->assertSee('Mock Hard Two')->assertDontSee('Mock Easy One');
+        $this->actingAs($this->user)->get('/exams/mock-tests?difficulty=hard')->assertSee('Mock Hard Two')->assertSee('Hard')->assertDontSee('Mock Easy One');
 
         ExamAttempt::forceCreate(['user_id' => $this->user->id, 'test_id' => $a, 'status' => 'in_progress', 'mode' => 'exam', 'started_at' => now(), 'deadline_at' => now()->addHour()]);
         $this->actingAs($this->user)->get('/exams/mock-tests?status=paused')->assertSee('Mock Easy One')->assertDontSee('Mock Hard Two');
@@ -110,5 +110,38 @@ class PortalTest extends TestCase
         ExamAttempt::forceCreate(['user_id' => $other->id, 'test_id' => $t, 'status' => 'submitted', 'mode' => 'exam', 'started_at' => now(), 'submitted_at' => now(), 'raw_score' => 5, 'max_score' => 10, 'band' => 6.5]);
         $this->actingAs($this->user)->get('/exams/my-results')->assertDontSee('Their Private Mock');
         $this->actingAs($this->user)->get('/exams/mock-tests')->assertSee('1 students');
+    }
+
+    public function test_admin_can_set_difficulty_and_it_shows_in_the_list(): void
+    {
+        $t = $this->make('full', 'Rated Mock');
+        $admin = User::forceCreate(['role' => 'admin', 'email' => 'a@example.com', 'name' => 'Adm', 'status' => 1, 'password' => bcrypt('x'), 'email_verified_at' => now()]);
+
+        $this->actingAs($admin)->post("/admin/exams/tests/$t/difficulty", ['difficulty' => 'hard'])->assertSessionHas('success');
+        $this->assertSame('hard', DB::table('exam_tests')->where('id', $t)->value('difficulty'));
+
+        $this->actingAs($admin)->post("/admin/exams/tests/$t/difficulty", ['difficulty' => 'bogus'])->assertSessionHasErrors('difficulty');
+        $this->actingAs($admin)->post("/admin/exams/tests/$t/difficulty", ['difficulty' => ''])->assertSessionHas('success');
+        $this->assertNull(DB::table('exam_tests')->where('id', $t)->value('difficulty'));
+    }
+
+    public function test_students_cannot_set_difficulty(): void
+    {
+        $t = $this->make('full', 'Guarded Mock');
+        $this->actingAs($this->user)->post("/admin/exams/tests/$t/difficulty", ['difficulty' => 'hard'])->assertRedirect('/login');
+        $this->assertNull(DB::table('exam_tests')->where('id', $t)->value('difficulty'));
+    }
+
+    public function test_legacy_chat_routes_answer_404_instead_of_crashing(): void
+    {
+        $this->withoutExceptionHandling();
+        foreach ([['post', '/chat/save'], ['get', '/chat/inbox/5']] as [$m, $url]) {
+            try {
+                $this->actingAs($this->user)->$m($url);
+                $this->fail("$url should have been 404");
+            } catch (\Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e) {
+                $this->assertTrue(true);
+            }
+        }
     }
 }

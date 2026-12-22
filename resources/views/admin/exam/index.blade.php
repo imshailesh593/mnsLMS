@@ -19,9 +19,9 @@
 
 <div class="ol-card mt-3"><div class="ol-card-body p-3">
 <h5>Tests</h5>
-<table class="table eTable"><thead><tr><th>Title</th><th>Exam</th><th>Skill</th><th>Min</th><th>Free</th><th>Attempts</th><th>Status</th><th></th></tr></thead><tbody>
+<table class="table eTable"><thead><tr><th>Title</th><th>Exam</th><th>Skill</th><th>Difficulty</th><th>Min</th><th>Free</th><th>Attempts</th><th>Status</th><th></th></tr></thead><tbody>
 @foreach ($tests as $t)
-<tr><td>{{ $t->title }}</td><td>{{ $t->examType->name }}</td><td>{{ $t->skill }}</td><td>{{ $t->duration_minutes }}</td><td>{{ $t->is_free ? 'Yes' : 'No' }}</td>
+<tr><td>{{ $t->title }}</td><td>{{ $t->examType->name }}</td><td>{{ $t->skill }}</td><td><form method="post" action="{{ route('admin.exam.difficulty', $t->id) }}">@csrf<select name="difficulty" class="form-select form-select-sm" onchange="this.form.submit()"><option value="">—</option>@foreach(['easy','medium','hard'] as $d)<option value="{{ $d }}" @selected($t->difficulty===$d)>{{ ucfirst($d) }}</option>@endforeach</select></form></td><td>{{ $t->duration_minutes }}</td><td>{{ $t->is_free ? 'Yes' : 'No' }}</td>
 <td>{{ $counts[$t->id] ?? 0 }}</td><td>{{ $t->status }}</td>
 <td class="d-flex gap-2">
   <form method="post" action="{{ route('admin.exam.publish', $t->id) }}">@csrf<button class="btn btn-sm btn-primary">{{ $t->status === 'published' ? 'Unpublish' : 'Publish' }}</button></form>

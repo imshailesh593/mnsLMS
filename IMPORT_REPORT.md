@@ -151,3 +151,20 @@ Own courses only (the 17 resold courses are not imported). Course status mirrors
 - Comparisons|Unsorted (missing folder)|OET
 - Policy Guidance ( New Zealand )|Unsorted (missing folder)|OET
 - BROCHURE|Unsorted (missing folder)|PTE Academic
+
+---
+
+## Live server import (Dec 21-22, 2026) — what actually happened
+
+The sections above describe the **local** run. The live site (`lms.mnsinstitutejobs.com`) was handled differently, on the owner's instructions:
+
+| Step | Result |
+|---|---|
+| Scope chosen | Content only. **No students, enrolments, payments or results** were imported (waiting on the decision about the 65 students with no email). |
+| Full content import | 34 own courses + 38 batch containers, 257 sections, 629 YouTube lessons, 1,008 documents, 121 draft tests / 3,752 questions. Resold courses skipped. |
+| Afterwards (owner decision) | **Only courses that have YouTube lessons were kept.** The 34 main courses, the 19 batch courses with no YouTube lessons, and the 5 original sample courses were deleted, together with their sections, lessons, live classes, batch rows, SEO rows, the 121 imported draft tests with their questions, and 978 document files (about 2.4 GB). |
+| What remains on live | 19 `[Batch] ...` courses (all `active`), 26 sections, 670 lessons (636 YouTube, 30 documents, a few text), 20 batch rows. |
+| Authorship | All courses, sections, lessons, live classes and exam tests are owned by the new admin "Mr. Vaibhav"; all other users (except the root admin and the owner account) were deleted. |
+| Backups (on the server, `~/backups/`) | `lms_before_classplus_20261221_0712.sql`, `lms_before_authors_20261221.sql`, `lms_before_prune_20261221.sql`, `lms_before_portal_20261222.sql`. |
+
+The deleted documents and tests still exist in the source export (`F:\Classplus`) and can be re-imported with the importer if wanted.

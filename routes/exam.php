@@ -49,6 +49,7 @@ Route::prefix('admin/exams')->name('admin.exam.')->middleware(['auth', 'admin'])
     Route::post('import', [AdminExamController::class, 'import'])->name('import');
     Route::post('audio', [AdminExamController::class, 'uploadAudio'])->name('audio');
     Route::post('tests/{test}/publish', [AdminExamController::class, 'togglePublish'])->name('publish');
+    Route::post('tests/{test}/difficulty', [AdminExamController::class, 'setDifficulty'])->name('difficulty');
     Route::delete('tests/{test}', [AdminExamController::class, 'destroy'])->name('destroy');
     Route::get('series/create', [AdminExamController::class, 'seriesCreate'])->name('series.create');
     Route::post('series', [AdminExamController::class, 'seriesStore'])->name('series.store');
