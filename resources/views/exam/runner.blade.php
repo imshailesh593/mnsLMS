@@ -34,6 +34,8 @@ body{font:15px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;colo
 #main{flex:1;display:flex;min-height:0}
 .pane{flex:1;overflow:auto;padding:26px 34px;background:#fff}
 #passage{max-width:50%;border-right:1px solid var(--line);background:#fcfcfe}#passage.hide{display:none}
+#cover{position:fixed;left:0;right:0;top:128px;bottom:56px;background:rgba(255,255,255,.55);backdrop-filter:blur(7px);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;font-weight:700;color:#0b1530}
+#cover .go{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 8px 30px rgba(11,21,48,.18);display:grid;place-items:center}
 #notes{width:300px;border-left:1px solid var(--line);background:#fcfcfe;padding:18px;display:none;flex-direction:column;gap:10px;flex-shrink:0}#notes.open{display:flex}
 #notes h4{margin:0;color:var(--ink)}#notes textarea{flex:1;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:none;font:inherit}
 .partpill{display:inline-block;background:var(--g);border-radius:10px;padding:8px 16px;font-weight:700;color:var(--ink);margin:6px 0 14px}
@@ -88,7 +90,7 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
   const DATA_URL = @json(route('exam.data', $attempt->id));
   const CSRF = document.querySelector('meta[name=csrf-token]').content;
   const EXAM_MODE = @json($attempt->mode === 'exam');
-  let curQ = null, D = null, answers = {}, dirty = new Set(), blur = 0, remaining = null, curSection = 0, submitting = false;
+  let startedAt = 0, curQ = null, D = null, answers = {}, dirty = new Set(), blur = 0, remaining = null, curSection = 0, submitting = false;
   const el = (tag, attrs = {}, kids = []) => { const e = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k === 'html') e.innerHTML = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
     (Array.isArray(kids) ? kids : [kids]).forEach(c => c && e.appendChild(c)); return e; };
@@ -379,7 +381,10 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
   function fmt(s) { const m = Math.floor(s / 60), r = s % 60; return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0'); }
   function tick() {
     const t = document.getElementById('timer');
-    if (remaining === null) { t.textContent = 'Practice'; return; }
+    if (remaining === null) {
+      if (D && D.part) { if (startedAt) { const e = Math.floor((Date.now() - startedAt) / 1000); t.textContent = fmt(e); } else t.textContent = '00:00'; return; }
+      t.textContent = 'Practice'; return;
+    }
     remaining = Math.max(0, remaining - 1); t.textContent = fmt(remaining); document.getElementById('timerBox').classList.toggle('low', remaining <= 300);
     if (D && D.transfer > 0 && remaining <= D.transfer) {
       const b = document.getElementById('transferBanner');
@@ -419,6 +424,11 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
 
   (async function init() {
     if (!(await loadData())) return;
+    if (D.part) {
+      const c = el('div', { id: 'cover' }, [el('div', { class: 'go', html: '<svg width="34" height="34" viewBox="0 0 24 24" fill="#0b1530"><path d="M7 4l13 8-13 8z"/></svg>' }), el('div', { text: 'Click to Start' })]);
+      c.onclick = () => { startedAt = Date.now(); c.remove(); };
+      document.body.appendChild(c);
+    }
     tick();
     setInterval(tick, 1000); setInterval(save, 8000);
     document.getElementById('submitBtn').onclick = () => doSubmit(false);
