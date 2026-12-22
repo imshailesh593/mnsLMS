@@ -31,12 +31,12 @@ body{font:15px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;colo
 #transferBanner{background:#fff7e0;border-bottom:1px solid #f1d28a;color:#6b4e00;padding:9px 24px;font-weight:600;font-size:14px;flex-shrink:0}
 #transferBanner.hide{display:none}
 .finishSec{margin:22px 0 8px}
-#main{flex:1;display:flex;min-height:0}
-.pane{flex:1;overflow:auto;padding:28px 40px;background:#fff;scrollbar-width:thin}
-#passage{max-width:50%;border-right:1px solid var(--line);background:#fcfcfe}#passage.hide{display:none}
+#main{flex:1;display:flex;min-height:0;gap:14px;padding:12px 16px;background:#f6f7fb}
+.pane{flex:1;overflow:auto;padding:26px 34px;background:#fff;scrollbar-width:thin;border:1px solid var(--line);border-radius:16px}
+#passage{max-width:50%;background:#fff}#passage.hide{display:none}
 #cover{position:fixed;left:0;right:0;top:128px;bottom:56px;background:rgba(255,255,255,.55);backdrop-filter:blur(7px);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;font-weight:700;color:#0b1530}
 #cover .go{width:84px;height:84px;border-radius:50%;background:#fff;box-shadow:0 8px 30px rgba(11,21,48,.18);display:grid;place-items:center}
-#notes{width:300px;border-left:1px solid var(--line);background:#fcfcfe;padding:18px;display:none;flex-direction:column;gap:10px;flex-shrink:0}#notes.open{display:flex}
+#notes{width:300px;border:1px solid var(--line);border-radius:16px;background:#fff;padding:18px;display:none;flex-direction:column;gap:10px;flex-shrink:0}#notes.open{display:flex}
 #notes h4{margin:0;color:var(--ink)}#notes textarea{flex:1;min-height:200px;border:1px solid var(--line);border-radius:12px;padding:12px;resize:none;font:inherit}
 .ph{margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}.ph small{display:block;font-weight:700;letter-spacing:.08em;color:#5b6784;font-size:12px;text-transform:uppercase}
 .ph h2{margin:6px 0 0;font-size:23px;line-height:1.25;color:var(--ink);letter-spacing:-.01em}
@@ -44,10 +44,12 @@ body{font:15px/1.6 "Plus Jakarta Sans",system-ui,Segoe UI,Roboto,sans-serif;colo
 .grange{font-weight:800;color:var(--ink);font-size:17px;margin:22px 0 8px}.grange:first-child{margin-top:0}
 .chip{display:inline-block;background:var(--pl);color:var(--p2);border-radius:99px;padding:3px 13px;font-size:12.5px;font-weight:700;margin-left:10px;vertical-align:middle}
 .gins{color:#1f2a44;margin:0 0 14px;line-height:1.7}.gins p{margin:0 0 4px}
-.blank{display:inline-block;vertical-align:baseline}
-.q input[type=text].inl{width:170px;height:34px;padding:4px 12px;margin:0 6px;background:#fff;border:1.5px solid #cfd5e6;border-radius:9px}
+.blank{display:inline-block;vertical-align:middle}
+.optrow{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 0 52px}.optrow button{width:40px;height:40px;border-radius:50%;border:1.5px solid #cfd5e6;background:#fff;color:#1f2a44;font:700 14px inherit;cursor:pointer}
+.optrow button:hover{border-color:var(--p2);color:var(--p2)}.optrow button.on{background:var(--p2);border-color:var(--p2);color:#fff}
+.q input[type=text].inl{width:140px;height:32px;padding:3px 10px;margin:0 4px;background:#fff;border:1.5px solid #cfd5e6;border-radius:9px}
 .q input[type=text].inl:focus{border-color:var(--p2)}
-.qh{display:flex;gap:10px;align-items:baseline;line-height:2.1}.qh .n{flex-shrink:0}.qh .pt{flex:1;min-width:0}
+.qh{display:flex;gap:12px;align-items:flex-start;line-height:1.75}.qh .n{margin-top:1px}.qh .n{flex-shrink:0}.qh .pt{flex:1;min-width:0}
 .partpill{display:inline-block;background:var(--g);border-radius:10px;padding:8px 16px;font-weight:700;color:var(--ink);margin:6px 0 14px}
 .qrange{font-weight:700;color:var(--ink);margin-bottom:10px}
 .partbox{margin-bottom:18px}
@@ -180,9 +182,19 @@ textarea{font-family:inherit;border:1px solid var(--line);border-radius:12px;pad
         wrap.appendChild(s);
       }
     } else if (g.qtype === 'matching') {
-      const s = el('select', {}); s.appendChild(el('option', { value: '', text: '— choose —' }));
-      (g.options || q.options || []).forEach(o => { const op = el('option', { value: o, text: o }); if (cur === o) op.selected = true; s.appendChild(op); });
-      s.onchange = () => setAnswer(q.id, s.value); wrap.appendChild(s);
+      const opts = g.options || q.options || [];
+      if (opts.length && opts.every(o => String(o).length <= 3)) {   // A-E style: round letter buttons like Gurully's grid
+        const row = el('div', { class: 'optrow' });
+        opts.forEach(o => { const b = el('button', { type: 'button', text: o, title: 'Choose ' + o });
+          if (cur === o) b.classList.add('on');
+          b.onclick = () => { const on = !b.classList.contains('on'); row.querySelectorAll('button').forEach(x => x.classList.remove('on')); if (on) b.classList.add('on'); setAnswer(q.id, on ? o : null); };
+          row.appendChild(b); });
+        wrap.appendChild(row);
+      } else {
+        const s = el('select', {}); s.appendChild(el('option', { value: '', text: '— choose —' }));
+        opts.forEach(o => { const op = el('option', { value: o, text: o }); if (cur === o) op.selected = true; s.appendChild(op); });
+        s.onchange = () => setAnswer(q.id, s.value); wrap.appendChild(s);
+      }
     } else if (g.qtype === 'essay') {
       const ta = el('textarea', { rows: '18', style: 'width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit', spellcheck: 'true' });
       ta.value = cur || '';
